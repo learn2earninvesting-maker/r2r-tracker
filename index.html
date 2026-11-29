@@ -507,6 +507,15 @@
   .table-wrap { overflow-x:auto;margin-bottom:24px; }
   .table-wrap .data-table { margin-bottom:0; }
   /* Asset Allocation Help */
+  /* ULIP cost check (FinHealth) — hidden until the backend sends a ULIPs tab (Ulip.gs installed) */
+  body.no-ulip .seg button[data-k="ulipcheck"] { display:none; }
+  .uc-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px; }
+  .uc-v { background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px; }
+  .uc-v span { display:block;font-size:11px;color:var(--text3); } .uc-v b { display:block;font-size:18px;font-weight:800;color:var(--text);margin-top:2px; } .uc-v b.gain-neg { color:var(--neg); } .uc-v b.gain-pos { color:var(--pos); }
+  .uc-v small { display:block;font-size:11px;color:var(--text3);margin-top:2px; }
+  .uc-term { margin-top:10px;padding:10px 12px;border-radius:10px;border:1px dashed var(--border);font-size:13px;color:var(--text2);line-height:1.5; }
+  .uc-term input { font:inherit;width:120px;margin-left:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text); }
+  .uc-term div { margin-top:6px; }
   .aa-rule { background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:14px; }
   .aa-rule b { color:var(--text); }
   .aa-chip.c.on { background:rgba(59,130,246,.18);border-color:#3b82f6; }
@@ -1204,6 +1213,7 @@ details.xr-acc[open] summary::after { content:'−'; }
   <section class="panel" id="panel-goals"><div id="goals-body"></div></section>
   <section class="panel" id="panel-xray"><div id="xray-body"></div></section>
   <section class="panel" id="panel-uploads"><div id="uploads-body"></div></section>
+  <section class="panel" id="panel-ulipcheck"><div id="ulipcheck-body"></div></section>
   <section class="panel" id="panel-profile"><div id="profile-body"></div></section>
 
   <!-- HEALTH CHECK -->
@@ -1252,7 +1262,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwe1MW6W7Q_vl9a4yznOJk8
 //  TABS
 // ═══════════════════════════════════════════════════════
 const TABS = [['overview','Home'],['hold','Holdings'],['plan','Plan'],['xray','Stocks X-ray'],['returns','Returns'],['insurance','Insurance'],['goals','Goals'],['more','FinHealth'],['profile','Profile']];
-const SUBS = { hold: [['stocks','Stocks & ETFs'],['funds','Mutual funds'],['other','Other assets']], plan: [['allocate','Asset classes'],['rebalance','Stocks']], more: [['parameters','Health check'],['uploads','Uploads']] };   // "more" is shown as FinHealth
+const SUBS = { hold: [['stocks','Stocks & ETFs'],['funds','Mutual funds'],['other','Other assets']], plan: [['allocate','Asset classes'],['rebalance','Stocks']], more: [['parameters','Health check'],['ulipcheck','ULIP cost check'],['uploads','Uploads']] };   // "more" is shown as FinHealth
 const PANELS = { overview: ['overview'], xray: ['xray'], returns: ['returns'], insurance: ['insurance','payments'], goals: ['goals'], profile: ['profile'] };
 const OLD_TO_NEW = { payments: 'insurance', holdings: 'hold' };
 Object.keys(SUBS).forEach(t => SUBS[t].forEach(s => { OLD_TO_NEW[s[0]] = t; }));
@@ -1339,6 +1349,10 @@ function hybridSplitText(a) {
 }
 function allocParts(a) {
   const v = a.value || 0;
+  if (a.kind === 'ulip') {                                    // a ULIP fund: split by its own Equity %
+    const e = Math.max(0, Math.min(1, (a.equityPct ?? 0) / 100));
+    return [['Equity', e], ['Debt', 1 - e]].filter(x => x[1] > 0).map(([k, w]) => ({ cls: k, v: v * w, type: 'ULIPs (' + k.toLowerCase() + ' part)' }));
+  }
   if (a.kind === 'mf' && a.mfClass === 'Hybrid') {
     const mix = hybridSplit(a).mix;
     return Object.keys(mix).filter(k => mix[k] > 0).map(k => ({ cls: k, v: v * mix[k], type: 'Hybrid funds (' + k.toLowerCase() + ' part)' }));
@@ -1413,7 +1427,7 @@ function famKey(v, self) {
   if (!s || /^(self|me|mine|my|own|myself)$/i.test(s) || (self && s.toLowerCase() === self.toLowerCase())) return '';
   return s.toLowerCase();
 }
-const FAM_COLS = [['Stocks', 'Holder'], ['Mutual Funds', 'Holder'], ['Assets', 'Holder']];
+const FAM_COLS = [['Stocks', 'Holder'], ['Mutual Funds', 'Holder'], ['Assets', 'Holder'], ['ULIPs', 'Holder'], ['ULIP Check', 'Holder']];
 // Names added with "+ Add member" on the Profile tab, kept in the Profile row "Family Members" (comma-separated)
 function pfExtraNames(api) {
   const row = rowsOf(((api || {}).tabs || {}).Profile).find(r => String(r.Field).trim() === 'Family Members');
@@ -1573,6 +1587,32 @@ function model(api) {
     for (let i = assets.length - 1; i >= 0; i--) if (!assets[i].fromFile && /^(equity|debt|hybrid|gold) mf$/i.test(assets[i].type)) assets.splice(i, 1);
     assets.push(...funds);
   }
+  // ULIPs (ULIPs tab, Ulip.gs): one asset per fund, counted under Equity / Debt by its Equity %. Kept apart from Assets.
+  const ulipChecks = rowsOf(t['ULIP Check']).map(r => ({ policy: String(r['Policy Name'] ?? '').trim(), holder: String(r['Holder'] ?? '').trim(), insurer: String(r['Insurer'] ?? ''),
+    from: parseDate(r['From']), paid: num(r['Premiums Paid (₹)']), value: num(r['Fund Value (₹)']), xirr: blank(r['XIRR %']) ? null : num(r['XIRR %']), gainPct: blank(r['Gain %']) ? null : num(r['Gain %']),
+    eq: num(r['Equity %']), idxValue: blank(r['Index Value (₹)']) ? null : num(r['Index Value (₹)']), idxXirr: blank(r['Index XIRR %']) ? null : num(r['Index XIRR %']),
+    gap: blank(r['Gap (₹)']) ? null : num(r['Gap (₹)']), annual: num(r['Annual Premium (₹)']), cover: num(r['Sum Assured (₹)']), basis: String(r['Basis'] ?? ''), note: String(r['Note'] ?? ''), updated: parseDate(r['Updated']) }));
+  const ulipFunds = rowsOf(t['ULIPs']).map(r => {
+    const units = blank(r['Units']) ? null : num(r['Units']), nav = blank(r['NAV']) ? null : num(r['NAV']);
+    const value = !blank(r['Fund Value (₹)']) ? num(r['Fund Value (₹)']) : (units !== null && nav ? units * nav : 0);
+    const ftype = String(r['Fund Type'] ?? '').trim() || 'Equity';
+    const eq = !blank(r['Equity %']) ? num(r['Equity %']) : ({ Equity: 100, Balanced: 50 }[ftype] ?? 0);
+    const policy = String(r['Policy Name'] ?? '').trim() || 'ULIP', fund = String(r['Fund Name'] ?? '').trim();
+    return { cls: eq >= 50 ? 'Equity' : 'Debt', type: 'ULIP', name: policy + (fund ? ' · ' + fund : ''), holder: r['Holder'] ?? '', platform: r['Insurer'] ?? '',
+      units, avg: null, cmp: nav, invested: null, value, pnl: null, ticker: '', notes: r['Notes'] ?? '', fromFile: true, kind: 'ulip', equityPct: eq,
+      policy, fund, fundType: ftype, sfin: String(r['SFIN'] ?? '').trim(), navDate: parseDate(r['NAV Date']), lockEnds: parseDate(r['Lock-in Ends']),
+      start: parseDate(r['Policy Start']), premium: num(r['Premium (₹)']), freq: String(r['Frequency'] ?? '').trim(), cover: num(r['Sum Assured (₹)']), insurer: String(r['Insurer'] ?? '').trim() };
+  }).filter(a => a.value || a.units);
+  assets.push(...ulipFunds);
+  const ulips = [];
+  ulipFunds.forEach(a => {
+    let p = ulips.find(x => x.policy.toLowerCase() === a.policy.toLowerCase() && String(x.holder).toLowerCase() === String(a.holder).toLowerCase());
+    if (!p) { p = { policy: a.policy, holder: a.holder, insurer: a.insurer, start: a.start, premium: a.premium, freq: a.freq, cover: a.cover, lockEnds: a.lockEnds, funds: [], value: 0 }; ulips.push(p); }
+    p.funds.push(a); p.value += a.value;
+  });
+  ulips.forEach(p => { p.check = ulipChecks.find(c => c.policy.toLowerCase() === p.policy.toLowerCase() && c.holder.toLowerCase() === String(p.holder).toLowerCase()) || null;
+    p.locked = !!(p.lockEnds && p.lockEnds > today); p.eq = p.value ? p.funds.reduce((s, f) => s + f.value * f.equityPct, 0) / p.value : 0;
+    p.navDate = p.funds.map(f => f.navDate).filter(Boolean).sort((a, b) => a - b)[0] || null; });
   const byClass = {};
   assets.forEach(a => allocParts(a).forEach(p => { byClass[p.cls] = (byClass[p.cls] || 0) + p.v; }));
   const classes = Object.keys(byClass).sort((a, b) => (CLASS_ORDER.indexOf(a)+99*(CLASS_ORDER.indexOf(a)<0)) - (CLASS_ORDER.indexOf(b)+99*(CLASS_ORDER.indexOf(b)<0)));
@@ -1660,7 +1700,7 @@ function model(api) {
     gain: num(r['Gain (₹)']), invested: num(r['Invested (₹)']), value: num(r['Value (₹)']), basis: String(r['Basis'] ?? ''), note: String(r['Note'] ?? ''), updated: parseDate(r['Updated']) }));
   const snapshots = rowsOf(t.Snapshots).map(r => ({ date: parseDate(r['Date']) })).filter(x => x.date);
   const trend = trendModel(t.Trend);
-  return { client: api.client || profile['Client Name'] || '', famMember: api.famMember || '', updated: api.updated, pricesAsOf: api.pricesAsOf || '', navAsOf: api.navAsOf || '', profile, P, today, returns, snapshots, trend,
+  return { client: api.client || profile['Client Name'] || '', famMember: api.famMember || '', updated: api.updated, pricesAsOf: api.pricesAsOf || '', navAsOf: api.navAsOf || '', profile, P, today, returns, snapshots, trend, ulips, ulipChecks, ulipOn: !!t['ULIPs'],
     assets, byClass, classes, totalAssets, liabilities, loans, cards, totalLiab, netWorth: totalAssets - totalLiab,
     emiMonthly, homeEmi, insurance, cfItems, months, annual, monthlyIncome, monthlySpend, annualSpend, fire };
 }
@@ -1707,7 +1747,7 @@ function renderAll(d) {
   const pl = pricesLine(d);
   setHTML('prices-asof', pl ? '⏱ ' + pl + '<br><span style="font-size:10px">Updates every hour on weekdays · share prices run about 20 min behind the market</span>' : '');
   renderOverview(d); renderAllocation(d); renderHoldings(d); renderAllocate(d); renderStocks(d); renderRebalance(d); renderOther(d); renderFunds(d); renderReturns(d); renderInsurance(d);
-  renderPayments(d); renderParameters(d.famMember && RAW_API ? model(famFilter(RAW_API, '*')) : d); renderOtherTiles(d); renderGoals(d); renderMore(d); renderXray(d); renderProfile(d); renderHome(d); subActions(); askExtras();   // Health Check is always the whole family · renderFIRE / renderCashflow kept below, switched off
+  renderPayments(d); renderParameters(d.famMember && RAW_API ? model(famFilter(RAW_API, '*')) : d); renderOtherTiles(d); renderGoals(d); renderMore(d); renderUlipCheck(d); document.body.classList.toggle('no-ulip', !d.ulipOn); renderXray(d); renderProfile(d); renderHome(d); subActions(); askExtras();   // Health Check is always the whole family · renderFIRE / renderCashflow kept below, switched off
   requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('[data-w]').forEach(el => el.style.width = el.dataset.w), 60));
 }
 
@@ -2121,6 +2161,10 @@ function aaBuild(d) {
       allocParts(a).forEach(p => { const k = p.cls.toUpperCase(); rows[k].value += p.v; rows[k].parts[p.type] = (rows[k].parts[p.type] || 0) + p.v; });
       return;
     }
+    if (a.kind === 'ulip') {                                         // ULIPs: split by each fund's equity %, counted but locked
+      allocParts(a).forEach(p => { const k = p.cls.toUpperCase(); rows[k].value += p.v; rows[k].parts[p.type] = (rows[k].parts[p.type] || 0) + p.v; rows[k].locked += p.v; rows[k].lockNames['ULIP'] = 1; });
+      return;
+    }
     let k, part = a.kind === 'stock' ? (a.type === 'Stocks' ? 'Stocks' : a.type === 'ETF' ? 'ETFs' : a.type) : a.type;
     if (a.cls === 'Real Estate') {
       if (/^property$/i.test(a.type)) plain.push(a.name);
@@ -2215,7 +2259,7 @@ function renderAllocate(d) {
   const notes = `<div class="muted tg-notes">
       <div id="aa-status" style="color:var(--teal);margin-bottom:4px"></div>
       <div>• Corpus = all your assets except the home you live in. Hybrid mutual funds are split into equity, debt and gold by fund type (e.g. aggressive 75/25, balanced advantage 55/45, conservative 20/80, arbitrage counted as debt), the same as on Home and the Breakdown tab.</div>
-      <div>• 🔒 EPF, PPF, NPS, SSY and similar are counted in your %, but this page never asks you to take money out of them. A property is never asked to be sold in parts.</div>
+      <div>• 🔒 EPF, PPF, NPS, SSY, ULIPs and similar are counted in your %, but this page never asks you to take money out of them. A property is never asked to be sold in parts.</div>
       ${D.plain.length ? `<div>• 🏠 ${D.plain.map(esc).join(', ')} ${D.plain.length === 1 ? 'is' : 'are'} listed only as “Property”, so ${D.plain.length === 1 ? 'it is' : 'they are'} treated as ${aaPropKind({ type: 'Property', name: D.plain[0] }) === 'home' && D.plain.length === 1 ? 'your own home' : 'described by the name'}. To change it, set the Type in your sheet to <b>Home (self-occupied)</b> or <b>Rented / second property</b>.</div>` : ''}
       <div>• “Add only” shares your new money between the classes that are short, in proportion to how short each one is.</div>
       <div>• Brokerage, charges, exit loads and taxes are not included. Selling can create capital-gains tax, so check that before you sell.</div>
@@ -2615,7 +2659,7 @@ const RESET_TEXT = {
     what: 'every fund on your mutual fund list', also: '', again: 'your mutual fund holdings statement' },
   other: { btn: 'Reset other assets', head: '⚠️ All other asset entries will be deleted',
     what: 'every item you added under Other assets — savings accounts, FDs, gold, property, EPF/PPF/SSY, NPS and the rest',
-    also: 'Gold bonds, gold ETFs and REITs/InvITs from your broker\'s holdings file, and gold funds from your fund statement, are not touched — they reset with Stocks & ETFs or Mutual funds.',
+    also: 'Gold bonds, gold ETFs and REITs/InvITs from your broker\'s holdings file, and gold funds from your fund statement, are not touched — they reset with Stocks & ETFs or Mutual funds. ULIPs are not touched either.',
     again: 'your other assets', next: 'Then add your other assets again — tell the R2R Tracker bot (e.g. <i>HDFC savings 2.4 lakh</i>) or fill them in your Google Sheet.' } };
 // One row of buttons at the top right of Stocks & ETFs, Mutual funds and Other assets
 function tabActions(which, hasItems) {
@@ -2623,6 +2667,7 @@ function tabActions(which, hasItems) {
   const b = [];
   if (which !== 'other') b.push(`<button class="ta-up" onclick="askUpload('', '${which}')" title="${which === 'funds' ? 'Upload your CAMS / KFintech statement (PDF)' : 'Upload a holdings file, tradebook or contract notes'}">📤 Upload file</button>`);
   if (which === 'stocks') b.push(`<button class="ta-corp" onclick="askCorp()" title="Check NSE/BSE filings for bonus issues and stock splits">🎁 Apply bonus / split</button>`);
+  if (which === 'other' && LAST_MODEL && LAST_MODEL.ulipOn) b.push(`<button class="ta-up" onclick="askUlip()" title="Add or update a ULIP from its statement or a screenshot">🛡 Add / update ULIP</button>`);
   if (hasItems) b.push(`<button class="ta-reset" onclick="askReset('${which}')" title="${esc(RESET_TEXT[which].btn)}">🗑 Reset holdings</button>`);
   return b.length ? `<div class="tab-actions">${b.join('')}</div>` : '';
 }
@@ -3271,6 +3316,7 @@ function drawAssetClasses() {
   const row = (id, on, label, sub, fn) => `<label class="ac-row"><input type="checkbox" ${on ? 'checked' : ''} onchange="${fn}"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
   setHTML('ac-list', row('all', all, 'All asset classes', '', 'acToggle(\'all\')') +
     PF_AC_LIST.map(([k, label, , sub]) => row(k, D[k], esc(label), esc(sub), `acToggle('${k}')`)).join('') +
+    `<div class="ac-row off"><span>ULIPs<small>Shown in their own card at the bottom of Returns: XIRR from the premiums you paid to today's fund value.</small></span></div>` +
     `<div class="ac-row off"><span>EPF, PPF, NPS, FDs, gold &amp; other assets<small>No XIRR for these yet — they don't have transaction histories in the tracker.</small></span></div>`);
   setHTML('ac-n', n ? n + ' selected' : 'Pick at least one');
   const go = document.getElementById('ac-go'); if (go) go.disabled = !n;
@@ -3428,8 +3474,8 @@ function renderReturns(d) {
     <b>Periods</b> — <i>All to date</i> runs from your first transaction (or first month-end); 1, 2, 3 and 5 years are trailing: from the month-end that many years ago to today. <b>📅 Custom period</b> — a financial year, a calendar year, a month, trailing 1–5 years or your own dates. These are worked out from your weekly values (start and end rounded to the week), so they can differ slightly from the nightly figures, and per-holding figures aren't shown for them.<br>
     <b>Total investment</b> — every rupee you put in (all buys and SIPs). <b>Total gain</b> — today's value plus everything you took out, minus everything you put in, so profits already booked count too.<br>
     <b>My XIRR vs the market</b> — your XIRR next to what the same money, on the same dates, would have earned in each index. Pick which indices to compare with the <b>Compare with</b> buttons — the bars at the top and the trend charts each have their own, and both choices are remembered on this phone.<br>
-    Shares and mutual funds only — EPF, PPF, NPS, FDs and other assets are not in these figures.${upd ? ` Worked out ${fmtDate(upd)}, updated every night.` : ''}</div></details>`;
-  setHTML('returns-body', html + uploadBlock('tradebook'));
+    Shares and mutual funds only — EPF, PPF, NPS, FDs and other assets are not in these figures. ULIPs have their own card below.${upd ? ` Worked out ${fmtDate(upd)}, updated every night.` : ''}</div></details>`;
+  setHTML('returns-body', html + ulipReturnsCard(d) + uploadBlock('tradebook'));
   drawTrends();
 }
 
@@ -3452,9 +3498,9 @@ function liquidBlock(list) {
 
 function renderInsurance(d) {
   const ins = d.insurance;
-  const cats = ['Term','Health','Critical Illness','Personal Accident','Motor','Life (Savings)','Home','Other'];
+  const cats = ['Term','Health','Critical Illness','Personal Accident','Motor','Life (Savings)','ULIP','Home','Other'];
   const present = [...cats.filter(c => ins.some(p => p.cat === c)), ...[...new Set(ins.map(p => p.cat))].filter(c => !cats.includes(c))];
-  const colors = { 'Term':'#3b82f6', 'Health':'#22c55e', 'Critical Illness':'#ef4444', 'Personal Accident':'#f97316', 'Motor':'#94a3b8', 'Life (Savings)':'#a855f7', 'Home':'#06b6d4', 'Other':'#64748b' };
+  const colors = { 'Term':'#3b82f6', 'Health':'#22c55e', 'Critical Illness':'#ef4444', 'Personal Accident':'#f97316', 'Motor':'#94a3b8', 'Life (Savings)':'#a855f7', 'ULIP':'#8b5cf6', 'Home':'#06b6d4', 'Other':'#64748b' };
   const sumCover = c => ins.filter(p => p.cat === c).reduce((s, p) => s + (p.cover || 0), 0);
   const totPrem = ins.reduce((s, p) => s + p.annual, 0);
   setHTML('ins-summary', ins.length ? [
@@ -3545,7 +3591,7 @@ function renderParameters(d) {
   const health = d.insurance.filter(p => p.cat === 'Health').reduce((s, p) => s + (p.cover || 0), 0);
   const noInc = !annInc;
   // Life cover (whole family): Term + Life (Savings) sum assured vs 10× yearly income + loans outstanding
-  const lifeTerm = term, lifeSav = d.insurance.filter(p => p.cat === 'Life (Savings)').reduce((s, p) => s + (p.cover || 0), 0), lifeCover = lifeTerm + lifeSav;
+  const lifeTerm = term, lifeSav = d.insurance.filter(p => p.cat === 'Life (Savings)' || p.cat === 'ULIP').reduce((s, p) => s + (p.cover || 0), 0), lifeCover = lifeTerm + lifeSav;
   const lcInc = d.P('Annual Income (₹)', 0) || annInc || 0, lcLoans = d.loans.reduce((s, l) => s + (l.outstanding || 0), 0);
   const lcNeed = lcInc ? lcInc * 10 + lcLoans : 0;
   const efExp = d.P('Monthly Expenses (₹)', 0), efMonths = d.P('Emergency Fund (months)', 0) || 6, efNeed = efExp * efMonths;
@@ -3578,9 +3624,9 @@ function renderParameters(d) {
       note: `Health cover (base + top-ups) of ${fmtCr(health)}.`, derivation:'Sum of health policies incl. super top-ups',
       suggestion: 'A super top-up is a low-cost way to raise cover above the base policy.' }),
     mk({ icon:'🛡️', label:'Life Cover', benchmark: lcNeed ? `≥ ${fmtCr(lcNeed)} (10× income + loans)` : '≥ 10× yearly income + loans', hib:true, pass:100, warn:70, na: !lcNeed, value: pctOf(lifeCover, lcNeed), f: () => fmtCr(lifeCover), bar: v => v,
-      note: lcNeed ? `Life cover of ${fmtCr(lifeCover)}${lifeSav ? ` (term ${fmtCr(lifeTerm)} + savings policies ${fmtCr(lifeSav)})` : ''} against a need of ${fmtCr(lcNeed)}: 10 × yearly income of ${fmtCr(lcInc)}${lcLoans ? ` + loans of ${fmtCr(lcLoans)}` : ''}. That is ${pctOf(lifeCover, lcNeed).toFixed(0)}% of the need${lifeCover < lcNeed ? `, short by ${fmtCr(lcNeed - lifeCover)}` : ''}.`
+      note: lcNeed ? `Life cover of ${fmtCr(lifeCover)}${lifeSav ? ` (term ${fmtCr(lifeTerm)} + savings policies and ULIPs ${fmtCr(lifeSav)})` : ''} against a need of ${fmtCr(lcNeed)}: 10 × yearly income of ${fmtCr(lcInc)}${lcLoans ? ` + loans of ${fmtCr(lcLoans)}` : ''}. That is ${pctOf(lifeCover, lcNeed).toFixed(0)}% of the need${lifeCover < lcNeed ? `, short by ${fmtCr(lcNeed - lifeCover)}` : ''}.`
         : `Life cover of ${fmtCr(lifeCover)}${lcLoans ? ` · loans of ${fmtCr(lcLoans)}` : ''}. Add your family's yearly income in the Profile tab (“Annual Income (₹)”) to see the cover you need.`,
-      derivation:'(Term + Life savings sum assured) ÷ (10 × yearly income + loans)',
+      derivation:'(Term + Life savings + ULIP sum assured) ÷ (10 × yearly income + loans)',
       suggestion: lcNeed > lifeCover ? `A pure term plan is the low-cost way to close the gap of ${fmtCr(lcNeed - lifeCover)}. Cover should sit on the earning members.` : '' }),
   ];
   params.forEach((p, i) => p.no = i + 1);
@@ -3685,12 +3731,24 @@ renderFunds = function (d) {
 function isNps(a) { return /\bnps\b|national pension/i.test(a.type + ' ' + a.name); }
 function npsTier(a) { const s = a.type + ' ' + a.name; return /tier\s*-?\s*(2|ii)\b/i.test(s) ? 2 : 1; }
 function otherGroup(a) {
+  if (a.kind === 'ulip') return 'ULIPs';
   if (isNps(a)) return 'NPS';
   if (a.cls === 'Liquid') return 'Liquid assets';
   if (a.cls === 'Gold') return 'Gold';
   if (a.cls === 'REITs/InvITs' || a.cls === 'Real Estate') return 'REITs / InvITs / Real estate';
   if (a.cls === 'Debt') return /epf|ppf|vpf|nps|ssy|sukanya|gratuity|superann|provident/i.test(a.type + ' ' + a.name) ? 'Debt locked' : 'Debt (other)';
   return a.cls === 'Equity' ? 'Equity (other)' : 'Other';
+}
+// ULIPs tile: one line per policy (its funds, lock-in and returns underneath)
+function ulipTileRows(d) {
+  return (d.ulips || []).slice().sort((a, b) => b.value - a.value).map(p => {
+    const c = p.check, mix = Math.round(p.eq);
+    const ret = c && c.xirr !== null ? `XIRR <span class="${c.xirr >= 0 ? 'gain-pos' : 'gain-neg'}">${c.xirr.toFixed(1)}%</span> since ${MONTHS[c.from.getMonth()]} ${c.from.getFullYear()}` : c && c.gainPct !== null ? `Gain ${c.gainPct.toFixed(1)}% on premiums paid` : '';
+    return [p.policy + (p.holder ? ' · ' + p.holder : ''),
+      [esc(p.insurer), p.funds.length === 1 ? esc(p.funds[0].fund || p.funds[0].fundType) : p.funds.length + ' funds', mix === 100 ? 'all equity' : mix === 0 ? 'all debt' : mix + '% equity · ' + (100 - mix) + '% debt'].filter(Boolean).join(' · ') +
+      '<br>' + [p.lockEnds ? (p.locked ? '🔒 Locked till ' : '🔓 Lock-in ended ') + fmtDate(p.lockEnds) : '', ret, p.navDate ? 'NAV ' + fmtDate(p.navDate) : ''].filter(Boolean).join(' · '),
+      fmtCr(p.value)];
+  });
 }
 // "See every holding in detail": each Other-assets item listed once, in the same groups as the tiles
 function renderOtherDetail(g, keys) {
@@ -3700,7 +3758,8 @@ function renderOtherDetail(g, keys) {
       const sub = [a.type, a.holder, a.platform].filter(x => x && String(x).trim()).map(x => esc(String(x))).join(' · ');
       const u = a.units !== null && a.units !== undefined ? [n(a.units, 3) + ' units', a.avg ? 'avg ' + n(a.avg, 2) : '', a.cmp ? 'CMP ' + n(a.cmp, 2) : ''].filter(Boolean).join(' · ') : '';
       const pl = a.pnl !== null && a.invested ? `Invested ${fmtCr(a.invested)} · <span class="${a.pnl >= 0 ? 'gain-pos' : 'gain-neg'}">${a.pnl >= 0 ? '+' : ''}${fmtCr(a.pnl)} (${(a.pnl / a.invested * 100).toFixed(1)}%)</span>` : '';
-      return `<div class="rowx"><div><div class="a">${esc(a.name)}</div><div class="b">${[sub, u, pl, isHome(a) ? 'Home you live in · outside corpus' : ''].filter(Boolean).join('<br>')}</div></div><div class="c">${a.value ? fmtCr(a.value) : '₹0'}</div></div>`;
+      const ul = a.kind === 'ulip' ? [a.fundType + (a.fundType === 'Balanced' ? ' · ' + Math.round(a.equityPct) + '% equity' : ''), a.navDate ? 'NAV as of ' + fmtDate(a.navDate) : 'NAV updates by itself each morning', a.sfin ? 'SFIN ' + a.sfin : ''].filter(Boolean).map(esc).join(' · ') : '';
+      return `<div class="rowx"><div><div class="a">${esc(a.name)}</div><div class="b">${[sub, u, ul, pl, isHome(a) ? 'Home you live in · outside corpus' : ''].filter(Boolean).join('<br>')}</div></div><div class="c">${a.value ? fmtCr(a.value) : '₹0'}</div></div>`;
     }).join('')}</div>`).join('') : '');
 }
 // Liquid assets tile shows one total per type (savings accounts, FDs …); each account is listed under "See every holding in detail"
@@ -3721,13 +3780,13 @@ function renderOtherTiles(d) {
   const counted = list.filter(a => !isHome(a)), total = counted.reduce((s, a) => s + a.value, 0), homeVal = list.filter(isHome).reduce((s, a) => s + a.value, 0), g = {};
   list.forEach(a => { const k = otherGroup(a); (g[k] = g[k] || []).push(a); });
   const liqRows = liquidSummary(g['Liquid assets'] || []);
-  const bg = { 'Liquid assets': 'var(--p-blue)', 'Gold': 'var(--p-butter)', 'REITs / InvITs / Real estate': 'var(--p-lilac)', 'Debt locked': 'var(--p-mint)', 'NPS': 'var(--p-blush)', 'Debt (other)': 'var(--p-mint)', 'Equity (other)': 'var(--p-butter)', 'Other': 'var(--card)' };
-  const locked = (g['Debt locked'] || []).concat((g['NPS'] || []).filter(a => npsTier(a) === 1)).reduce((s, a) => s + a.value, 0);
+  const bg = { 'Liquid assets': 'var(--p-blue)', 'Gold': 'var(--p-butter)', 'REITs / InvITs / Real estate': 'var(--p-lilac)', 'Debt locked': 'var(--p-mint)', 'NPS': 'var(--p-blush)', 'ULIPs': 'var(--p-lilac)', 'Debt (other)': 'var(--p-mint)', 'Equity (other)': 'var(--p-butter)', 'Other': 'var(--card)' };
+  const locked = (g['Debt locked'] || []).concat((g['NPS'] || []).filter(a => npsTier(a) === 1)).concat((g['ULIPs'] || []).filter(a => a.lockEnds && a.lockEnds > d.today)).reduce((s, a) => s + a.value, 0);
   renderOtherDetail(g, Object.keys(bg).filter(k => g[k]));
   setHTML('other-tiles', `<div class="pg-head"><div><div class="pg-kicker">Other assets · outside stocks and mutual funds</div><div class="pg-big">${fmtCr(total)}</div></div>
     <div class="pills"><div class="pill blue"><span>Locked</span><b>${fmtCr(locked) === '—' ? '₹0' : fmtCr(locked)}</b></div><div class="pill mint"><span>Not locked</span><b>${fmtCr(total - locked)}</b></div>${homeVal ? `<div class="pill lilac"><span>Home, not counted</span><b>${fmtCr(homeVal)}</b></div>` : ''}</div></div>
     <div class="tiles">${Object.keys(bg).filter(k => g[k]).map(k => { const v = g[k].filter(a => !isHome(a)).reduce((s, a) => s + a.value, 0);
-      return tileHTML(k, v, pctOf(v, total).toFixed(0) + '% of other assets' + (g[k].some(isHome) ? ' · home not counted' : ''), bg[k], k === 'Liquid assets' ? liqRows : g[k].sort((a, b) => isHome(a) - isHome(b) || b.value - a.value).map(a => [a.name,
+      return tileHTML(k, v, pctOf(v, total).toFixed(0) + '% of other assets' + (g[k].some(isHome) ? ' · home not counted' : '') + (k === 'ULIPs' ? ' · each fund counted by its own equity / debt mix' : ''), bg[k], k === 'Liquid assets' ? liqRows : k === 'ULIPs' ? ulipTileRows(d) : g[k].sort((a, b) => isHome(a) - isHome(b) || b.value - a.value).map(a => [a.name,
         isHome(a) ? 'Home you live in · outside corpus' : esc([k === 'NPS' ? '' : a.type, a.kind === 'mf' ? 'counted here, not under Mutual funds' : '', k === 'Debt locked' ? 'locked asset' : '', k === 'NPS' ? (npsTier(a) === 1 ? 'Tier 1 · locked' : 'Tier 2 · not locked') : '', a.platform].filter(Boolean).join(' · ')), fmtCr(a.value)])); }).join('')}</div>`);
 }
 // ── Goals (reads a "Goals" tab from the sheet when there is one)
@@ -3815,6 +3874,100 @@ async function gfSave() {
   } catch (e) { GF_BUSY = false; renderGoals(LAST_MODEL); gfRefill(keep); err('No connection. Check your internet and try again.'); }
 }
 function gfRefill(k) { const set = (id, v) => { const e = document.getElementById(id); if (e && v !== undefined) e.value = v; }; set('gf-name', k.name); set('gf-target', k.target); set('gf-year', k.year); set('gf-saved', k.saved); set('gf-status', k.status); set('gf-notes', k.notes); gfCalc(); }
+
+// ═══════════════════════════════════════════════════════
+//  ULIPs (29 Nov 2026) — Returns card, FinHealth → ULIP cost check, Add / update ULIP (Ulip.gs on the backend)
+// ═══════════════════════════════════════════════════════
+const pct1 = v => v === null || v === undefined ? '—' : (v >= 0 ? '' : '−') + Math.abs(v).toFixed(1) + '%';
+function ulipReturnsCard(d) {
+  const L = d.ulips || [];
+  if (!L.length) return '';
+  const rows = L.slice().sort((a, b) => b.value - a.value).map(p => { const c = p.check;
+    return `<div class="rowx"><div><div class="a">${esc(p.policy)}${p.holder ? ' · ' + esc(p.holder) : ''}</div><div class="b">${c ? `Premiums paid ${fmtCr(c.paid)}${c.from ? ' since ' + fmtDate(c.from) : ''} · value ${fmtCr(p.value)}` : 'Worked out after the next save or tomorrow morning'}${c && c.note ? '<br>' + esc(c.note) : ''}</div></div>
+      <div class="c">${c && c.xirr !== null ? `<span class="${c.xirr >= 0 ? 'gain-pos' : 'gain-neg'}">${pct1(c.xirr)}</span><div class="muted" style="font-size:10px;font-weight:600">XIRR / yr</div>` : c && c.gainPct !== null ? `${pct1(c.gainPct)}<div class="muted" style="font-size:10px;font-weight:600">gain</div>` : '—'}</div></div>`; }).join('');
+  return `<div class="cardx" style="margin-top:16px"><div class="card-title"><span>🛡 ULIPs</span><span style="font-size:13px;font-weight:600">${fmtCr(L.reduce((s, p) => s + p.value, 0))}</span></div>${rows}
+    <div class="note" style="margin:8px 0 0">Since each policy started: every premium you paid against today's fund value. Premiums also pay for the life cover and the policy's charges, so this is the return on everything you paid in. Not part of the share and fund figures above. Compare with an index in <a href="#" onclick="switchTab('more','ulipcheck');return false">FinHealth → ULIP cost check</a>.</div></div>`;
+}
+const UC_LS = () => 'r2r_ulterm_' + (DEMO ? 'demo' : (AUTH && AUTH.c) || 'x');
+let UC_TERM = (() => { try { return JSON.parse(localStorage.getItem(UC_LS()) || '{}') || {}; } catch (e) { return {}; } })();
+function ucKey(p) { return (p.policy + '|' + (p.holder || '')).toLowerCase(); }
+function ucSetTerm(i, v) {
+  const p = (LAST_MODEL && LAST_MODEL.ulips || []).slice().sort((a, b) => b.value - a.value)[i]; if (!p) return;
+  const n = Math.max(0, Number(String(v).replace(/[^\d.]/g, '')) || 0);
+  if (n) UC_TERM[ucKey(p)] = n; else delete UC_TERM[ucKey(p)];
+  try { localStorage.setItem(UC_LS(), JSON.stringify(UC_TERM)); } catch (e) {}
+  const el = document.getElementById('uc-term-out-' + i); if (el) el.innerHTML = ucTermLine(p);
+}
+function ucTermLine(p) {
+  const c = p.check, T = UC_TERM[ucKey(p)] || 0;
+  if (!c || c.idxValue === null || !T) return T && c && c.idxValue === null ? '<span class="muted">The index comparison isn\'t ready for this policy yet.</span>' : '';
+  if (!(c.annual > 0)) return '<span class="muted">Add the yearly premium to the policy to use this.</span>';
+  if (T >= c.annual) return '<span class="muted">That term premium is as big as the whole ULIP premium, so nothing would be left to invest.</span>';
+  const alt = c.idxValue * (1 - T / c.annual), diff = alt - p.value;
+  return `Term plan of ${fmtINR(T)} a year + the rest of each premium in the same index mix: about <b>${fmtCr(alt)}</b> today, with ${c.cover ? 'the same ' + fmtCr(c.cover) + ' cover' : 'life cover'} all along. That is <b class="${diff > 0 ? 'gain-neg' : 'gain-pos'}">${fmtCr(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}</b> than your ULIP's ${fmtCr(p.value)}.`;
+}
+function renderUlipCheck(d) {
+  const L = (d.ulips || []).slice().sort((a, b) => b.value - a.value);
+  const head = `<div class="pg-head"><div><div class="pg-kicker">FinHealth · ULIP cost check</div><div class="pg-big">${L.length ? L.length + ' ULIP' + (L.length === 1 ? '' : 's') + ' · ' + fmtCr(L.reduce((s, p) => s + p.value, 0)) : 'No ULIPs yet'}</div></div></div>`;
+  if (!L.length) { setHTML('ulipcheck-body', head + `<div class="note">A ULIP mixes life cover and investment in one policy. Add yours and this page shows what it has earned on the premiums you paid, next to what the same premiums would be worth in a simple index fund.</div>
+    <div class="reset-zone up-zone"><button class="up-btn" onclick="askUlip()">🛡 Add a ULIP</button><div class="muted">Upload the ULIP statement (PDF) or a screenshot of the insurer's app. You check it on Telegram and tap ✅ before anything is saved.</div></div>`); return; }
+  const cards = L.map((p, i) => { const c = p.check;
+    if (!c) return `<div class="cardx" style="margin-bottom:12px"><div class="card-title"><span>${esc(p.policy)}${p.holder ? ' · ' + esc(p.holder) : ''}</span><span>${fmtCr(p.value)}</span></div><div class="note" style="margin:0">Worked out after the next save, or tomorrow morning.</div></div>`;
+    const v = (l, x, s, cls) => `<div class="uc-v"><span>${l}</span><b class="${cls || ''}">${x}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+    const idxOk = c.idxValue !== null, better = idxOk && c.gap > 0;
+    return `<div class="cardx uc-card" style="margin-bottom:12px"><div class="card-title"><span>${esc(p.policy)}${p.holder ? ' · ' + esc(p.holder) : ''}</span><span style="font-size:12px;font-weight:600">${esc(p.insurer)}</span></div>
+      <div class="uc-grid">${v('Premiums paid', fmtCr(c.paid), c.from ? 'since ' + fmtDate(c.from) : '')}${v('Your ULIP today', fmtCr(p.value), c.xirr !== null ? 'XIRR ' + pct1(c.xirr) + ' a year' : c.gainPct !== null ? 'gain ' + pct1(c.gainPct) : '')}
+      ${idxOk ? v('Same premiums in an index mix', fmtCr(c.idxValue), c.idxXirr !== null ? 'XIRR ' + pct1(c.idxXirr) + ' a year' : '') + v('Difference', fmtCr(Math.abs(c.gap)), better ? 'the index mix is ahead' : 'your ULIP is ahead', better ? 'gain-neg' : 'gain-pos') : ''}</div>
+      ${idxOk ? `<div class="note" style="margin:8px 0 0">The index mix puts each premium, on the day you paid it, ${Math.round(c.eq) >= 100 ? 'all into a Nifty 50 index fund — like your ULIP\'s all-equity funds today' : Math.round(c.eq) <= 0 ? 'all into debt growing at 7% a year — like your ULIP\'s debt funds today' : Math.round(c.eq) + '% into a Nifty 50 index fund and ' + (100 - Math.round(c.eq)) + '% into debt growing at 7% a year — the same equity / debt mix as your ULIP\'s funds today'}. ${better ? 'The difference is roughly what the policy\'s charges and its life cover have cost so far, plus how its funds did against the index.' : 'Your ULIP\'s funds have done better than this simple mix so far.'}</div>` : ''}
+      ${c.note ? `<div class="note" style="margin:8px 0 0">${esc(c.note)}</div>` : ''}
+      ${idxOk && c.annual > 0 ? `<div class="uc-term"><label>Got a term plan quote for the same cover? Yearly premium (₹): <input inputmode="numeric" value="${UC_TERM[ucKey(p)] || ''}" placeholder="e.g. 9000" oninput="ucSetTerm(${i}, this.value)"></label><div id="uc-term-out-${i}">${ucTermLine(p)}</div></div>` : ''}
+      <div class="muted" style="font-size:11px;margin-top:8px">${p.cover ? 'Life cover ' + fmtCr(p.cover) + ' · ' : ''}${p.lockEnds ? (p.locked ? '🔒 locked till ' : '🔓 lock-in ended ') + fmtDate(p.lockEnds) + ' · ' : ''}${c.annual ? 'premium ' + fmtCr(c.annual) + ' a year · ' : ''}${c.updated ? 'worked out ' + fmtDate(c.updated) : ''}</div></div>`; }).join('');
+  setHTML('ulipcheck-body', head + cards + `<div class="aa-disc">⚠️ For education only — not advice to keep, stop, switch or surrender any policy. Surrendering a ULIP can carry charges, tax and the loss of its life cover. Past returns don't show future ones. Talk it through in your next R2R session before acting.</div>`);
+}
+// 🛡 Add / update ULIP: a PDF statement, a screenshot, or typed details → the R2R Tracker bot (Ulip.gs), ✅ on Telegram
+function askUlip() {
+  UP_WHO = null;
+  showModal(`<h3>🛡 Add / update a ULIP</h3>
+    <p class="muted" style="font-size:12px">Upload the ULIP statement (PDF) or a screenshot of the fund value page in the insurer's app. A new statement replaces that policy's fund list; NAVs then update by themselves every morning.</p>
+    <label class="up-field"><span>Choose the file</span> (PDF, JPG or PNG, max 8 MB)<input type="file" id="ul-file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*"></label>
+    <label class="up-field">Or type the details <span class="muted">(optional, or add a note to the file)</span><textarea id="ul-note" rows="3" maxlength="200" style="width:100%;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text);margin-top:6px;resize:vertical" placeholder="e.g. HDFC Click 2 Wealth, 1 lakh a year since March 2019, fund value 9.2 lakh in the Equity Plus fund"></textarea></label>
+    <div class="up-field" id="up-who-wrap"><b style="color:var(--text)">Whose ULIP is this?</b>
+      <div class="up-who" id="up-who" role="group" aria-label="Whose ULIP">${upWhoChips()}</div>
+      <input type="text" id="up-other" maxlength="40" placeholder="Their first name, e.g. Priya" style="display:none" aria-label="Family member's first name"></div>
+    <p class="muted" style="font-size:11px">It goes to your R2R Tracker bot on Telegram, which shows you what it read. Nothing is saved until you tap ✅ there. A password-locked PDF can't be read: open it, Print → Save as PDF, and upload that copy.</p>
+    <div id="up-result"></div>
+    <div class="r2r-modal-btns" id="up-btns"><button onclick="closeModal()">Cancel</button><button class="up-go" id="up-go" onclick="doUlipUpload()">Send</button></div>`);
+  const card = document.querySelector('#r2r-modal .r2r-modal-card'); if (card) card.classList.add('up');
+}
+async function doUlipUpload() {
+  const go = document.getElementById('up-go'), out = document.getElementById('up-result');
+  const show = (cls, msg, bot) => { out.innerHTML = `<p class="${cls}">${esc(msg).replace(/\n/g, '<br>')}</p>${bot ? `<div class="up-bot">${esc(bot)}</div>` : ''}`; };
+  const finish = (cls, msg, bot) => { show(cls, msg, bot); document.getElementById('up-btns').innerHTML = '<button onclick="closeModal()">Close</button>'; };
+  const f = (document.getElementById('ul-file').files || [])[0], note = (document.getElementById('ul-note').value || '').trim();
+  if (!f && !note) return show('err-msg', 'Please choose the statement or a screenshot, or type the details.');
+  if (f && !/\.(pdf|jpe?g|png|webp)$/i.test(f.name)) return show('err-msg', `${f.name} isn't a PDF or a photo (JPG / PNG).`);
+  if (f && f.size > 8 * 1024 * 1024) return show('err-msg', 'That file is too large (max 8 MB).');
+  let holder = UP_WHO;
+  if (holder === '+') holder = (document.getElementById('up-other').value || '').replace(/['’]s\b.*$/i, '').replace(/[^\p{L} .\-]/gu, '').trim().slice(0, 40);
+  if (holder === null || holder === undefined || (UP_WHO === '+' && !holder)) {
+    const w = document.getElementById('up-who-wrap'); if (w) { w.classList.add('need'); w.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return show('err-msg', UP_WHO === '+' ? 'Please type the family member\'s first name.' : 'Please choose whose ULIP this is — you, or a family member.');
+  }
+  if (DEMO || !AUTH) return finish('err-msg', 'This is the demo — files can\'t be uploaded here.');
+  go.disabled = true; go.textContent = 'Reading… (up to a minute)';
+  try {
+    const payload = { cid: AUTH.c, k: AUTH.k, what: 'ulip', holder, whoSet: true, note, files: f ? [{ name: f.name, data: await readAsBase64(f) }] : [] };
+    const r = await fetch(`${API_URL}?act=upload&t=${Date.now()}`, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
+    const txt = await r.text();
+    let j = null; try { j = JSON.parse(txt); } catch (e) { /* older backend */ }
+    if (!j || (!j.ok && /csv|excel|xlsx/i.test(j.error || ''))) return finish('err-msg', 'Adding ULIPs from the dashboard isn\'t switched on yet — please ask Manuel. You can send the statement to the Tracker bot on Telegram with the caption ULIP.');
+    if (!j.ok) { go.disabled = false; go.textContent = 'Send'; return show('err-msg', j.error || 'Something went wrong. Please try again.'); }
+    finish(j.asked ? 'ok-msg' : 'err-msg', j.message, j.bot || '');
+  } catch (e) {
+    go.disabled = false; go.textContent = 'Send';
+    show('err-msg', 'Could not reach the server — check your internet connection and try again.');
+  }
+}
 
 function renderMore(d) {   // FinHealth tab: Health check + Uploads (the X-ray is its own tab now: renderXray)
   setHTML('uploads-body', `<div class="pg-head"><div><div class="pg-kicker">Uploads</div><div class="pg-big">Send your files</div></div></div>${uploadBlock('holdings')}${uploadBlock('tradebook')}
