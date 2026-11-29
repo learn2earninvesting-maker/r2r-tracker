@@ -1,0 +1,34 @@
+{
+ "season": "Q2FY27",
+ "label": "Q2 FY27",
+ "folder": "Q2FY27-2611291413-ss",
+ "built": "2026-11-29T14:13:07Z",
+ "source": "StockScans",
+ "csvStocks": 46,
+ "concall": 45,
+ "concallLatest": 45,
+ "catalysts": 46,
+ "noConcall": [
+  "Marine Electricals (India) Ltd"
+ ],
+ "olderConcall": [],
+ "noCatalysts": [],
+ "refreshed": {
+  "concall": [
+   "GMMPFAUDLR",
+   "PDSL"
+  ],
+  "catalysts": [
+   "GMMPFAUDLR",
+   "PDSL"
+  ]
+ },
+ "unmatched": {
+  "concall": [],
+  "catalysts": []
+ },
+ "extras": [
+  "GMMPFAUDLR",
+  "PDSL"
+ ]
+}
