@@ -27,7 +27,9 @@
   input[type=file] { width:100%; font-size:14px; }
   .pw { position:relative; } .pw button { position:absolute; right:6px; top:6px; background:none; border:0; color:var(--teal); font:inherit; font-size:13px; padding:6px 8px; }
   .btn { display:block; width:100%; margin-top:16px; padding:13px 16px; border-radius:12px; border:0; background:var(--teal); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  a.btn { text-align:center; text-decoration:none; }
   .btn.ghost { background:transparent; color:var(--teal); border:1px solid var(--line); font-weight:600; }
+  .btn.slim { margin-top:10px; padding:11px 14px; }
   .btn:disabled { opacity:.5; cursor:default; }
   .msg { border-radius:12px; padding:12px 14px; margin:12px 0; font-size:14px; white-space:pre-line; }
   .msg.info { background:var(--teal-soft); } .msg.warn { background:var(--gold-soft); } .msg.err { background:var(--red-soft); color:var(--red); }
@@ -41,6 +43,17 @@
   @keyframes s { to { transform:rotate(360deg); } }
   .foot { color:var(--muted); font-size:12px; text-align:center; margin-top:20px; }
   a { color:var(--teal); }
+  /* "Get your statement" card */
+  details > summary { cursor:pointer; font-weight:700; list-style:none; }
+  details > summary::-webkit-details-marker { display:none; }
+  details > summary::after { content:'▾'; float:right; color:var(--muted); transition:transform .2s; }
+  details:not([open]) > summary::after { transform:rotate(-90deg); }
+  .steps { margin:14px 0 6px; padding-left:20px; font-size:14px; }
+  .steps li { margin:6px 0; }
+  .amc { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+  .amc > summary { font-weight:600; font-size:14px; color:var(--teal); }
+  .amc h3 { font-size:13px; margin:12px 0 4px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .amc p { margin:0; font-size:13px; line-height:1.6; }
 </style>
 </head>
 <body>
@@ -50,6 +63,32 @@
   <p class="sub">CAMS / KFintech Consolidated Account Statement (CAS), the PDF that comes by email.</p>
 
   <div id="m-top"></div>
+
+  <section class="card" id="s-get">
+    <details id="get" open>
+      <summary>📥 Don't have the statement yet? Get it free in 2 minutes</summary>
+      <p class="hint" style="margin-top:10px">One statement covers <b>all</b> your mutual funds, whichever registrar (CAMS or KFintech) your fund house uses. You only need to ask for it once, from either site.</p>
+      <a class="btn slim" href="https://www.camsonline.com/Investors/Statements/Consolidated-Account-Statement" target="_blank" rel="noopener">Get it from CAMS ↗</a>
+      <a class="btn ghost slim" href="https://mfs.kfintech.com/investor/General/ConsolidatedAccountStatement" target="_blank" rel="noopener">Or from KFintech ↗</a>
+      <ol class="steps">
+        <li>Statement type: <b>Detailed</b> (includes transactions)</li>
+        <li>Period: <b>Specific period</b>, from <b>01-Jan-1990</b> to today</li>
+        <li>Folio listing: <b>With zero balance folios</b></li>
+        <li>Enter the email ID registered with your funds and your PAN, then <b>set a password</b> and note it down</li>
+        <li>The PDF arrives by email, usually within minutes. Come back here, pick it below and type that password.</li>
+      </ol>
+      <div class="hint">Funds held in a <b>demat account</b> (bought through a stockbroker) are not in this statement. They appear in your NSDL / CDSL CAS instead.</div>
+
+      <details class="amc">
+        <summary>Which fund houses does it cover?</summary>
+        <h3>Serviced by CAMS</h3>
+        <p>360 ONE, Aditya Birla Sun Life, Angel One, Bandhan, Choice, DSP, Franklin Templeton, HDFC, Helios, HSBC, ICICI Prudential, Jio BlackRock, Kotak, Mahindra Manulife, Navi, PPFAS, SBI, Shriram, Tata, Taurus, Unifi, Union, WhiteOak, Zerodha</p>
+        <h3>Serviced by KFintech</h3>
+        <p>Abakkus, Axis, Bajaj Finserv, Bank of India, Baroda BNP Paribas, Canara Robeco, Capitalmind, Edelweiss, Groww, Invesco, ITI, JM Financial, LIC, Mirae Asset, Motilal Oswal, Nippon India, NJ, Old Bridge, PGIM India, Quant, Quantum, Samco, Sundaram, The Wealth Company, Trust, UTI</p>
+        <div class="hint">List as of Nov 2026. Fund houses occasionally change registrar, but the statement from either site still includes funds from both.</div>
+      </details>
+    </details>
+  </section>
 
   <section class="card" id="s-pick">
     <div id="from-tg" class="hide">
@@ -274,6 +313,8 @@ var R2R_API = 'https://script.google.com/macros/s/AKfycbwe1MW6W7Q_vl9a4yznOJk8JM
   var $ = function (id) { return document.getElementById(id); };
   if (CID && KEY) $('back').href = 'index.html?c=' + encodeURIComponent(CID) + '&k=' + encodeURIComponent(KEY);
   var bytes = null, fileName = 'statement.pdf', parsed = null;
+  // Came from Telegram with the PDF already in hand: keep the "how to get it" help folded away
+  if (TOKEN) $('get').open = false;
 
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -289,7 +330,7 @@ var R2R_API = 'https://script.google.com/macros/s/AKfycbwe1MW6W7Q_vl9a4yznOJk8JM
   $('pw-eye').onclick = function () { var p = $('pw'); p.type = p.type === 'password' ? 'text' : 'password'; this.textContent = p.type === 'password' ? 'Show' : 'Hide'; };
   $('f').onchange = function () {
     var f = this.files && this.files[0]; if (!f) return;
-    if (f.size > 30 * 1024 * 1024) { msg('m-top', 'err', 'That PDF is very large (' + Math.round(f.size / 1048576) + ' MB). The real CAS is usually under 2 MB; a big file is usually a scanned copy, which can\'t be read. Please download the statement again from CAMS.'); this.value = ''; return; }
+    if (f.size > 30 * 1024 * 1024) { msg('m-top', 'err', 'That PDF is very large (' + Math.round(f.size / 1048576) + ' MB). The real CAS is usually under 2 MB; a big file is usually a scanned copy, which can\'t be read. Please download the statement again using the "Get it from CAMS" button above.'); this.value = ''; $('get').open = true; return; }
     fileName = f.name; msg('m-top');
     var r = new FileReader(); r.onload = function () { bytes = new Uint8Array(r.result); }; r.readAsArrayBuffer(f);
   };
@@ -315,7 +356,7 @@ var R2R_API = 'https://script.google.com/macros/s/AKfycbwe1MW6W7Q_vl9a4yznOJk8JM
 
   $('go').onclick = async function () {
     msg('m-top');
-    if (!bytes) { msg('m-top', 'err', TOKEN ? 'The statement is still loading. Please wait a moment.' : 'Please choose the statement PDF first.'); return; }
+    if (!bytes) { msg('m-top', 'err', TOKEN ? 'The statement is still loading. Please wait a moment.' : 'Please choose the statement PDF first. No statement yet? Use the "Get it from CAMS" button above.'); return; }
     busy(this, true, 'Reading…');
     try {
       var doc;
@@ -330,15 +371,15 @@ var R2R_API = 'https://script.google.com/macros/s/AKfycbwe1MW6W7Q_vl9a4yznOJk8JM
         pages.push(tc.items.map(function (it) { return { str: it.str, x: it.transform[4], y: it.transform[5], w: it.width }; }));
       }
       var r = CASCORE.parse(pages);
-      if (r.textChars < doc.numPages * 40) throw new Error('This PDF is a scan (pictures of the pages), so the figures can\'t be read reliably.\n\nPlease download the original statement: camsonline.com → Statements → CAS – CAMS+KFintech → Detailed (with transactions) → period from the start. It arrives by email as a small, password-locked PDF.');
-      if (!r.rows.length) throw new Error(r.funds.length ? 'I found ' + r.funds.length + ' funds but no transactions. This looks like the Summary statement. Please ask for the Detailed one (with transactions).' : 'This doesn\'t look like a CAMS / KFintech account statement. No fund transactions were found.');
+      if (r.textChars < doc.numPages * 40) { $('get').open = true; throw new Error('This PDF is a scan (pictures of the pages), so the figures can\'t be read reliably.\n\nPlease download the original statement using the "Get it from CAMS" button above: Detailed, from 01-Jan-1990 to today. It arrives by email as a small, password-locked PDF.'); }
+      if (!r.rows.length) { $('get').open = true; throw new Error(r.funds.length ? 'I found ' + r.funds.length + ' funds but no transactions. This looks like the Summary statement. Please ask for the Detailed one (with transactions) using the button above.' : 'This doesn\'t look like a CAMS / KFintech account statement. No fund transactions were found.'); }
       parsed = r; show(r);
     } catch (e) { msg('m-top', 'err', e.message); }
     finally { busy(this, false, 'Read statement'); }
   };
 
   function show(r) {
-    $('s-pick').classList.add('hide'); $('s-result').classList.remove('hide');
+    $('s-get').classList.add('hide'); $('s-pick').classList.add('hide'); $('s-result').classList.remove('hide');
     var dates = r.rows.map(function (x) { return x.date; }).sort();
     $('t-n').textContent = r.rows.length.toLocaleString('en-IN');
     $('t-f').textContent = r.funds.filter(function (f) { return f.n; }).length;
@@ -360,7 +401,7 @@ var R2R_API = 'https://script.google.com/macros/s/AKfycbwe1MW6W7Q_vl9a4yznOJk8JM
     });
   }
 
-  $('again').onclick = function () { parsed = null; if (!TOKEN) { bytes = null; $('f').value = ''; } $('s-result').classList.add('hide'); $('s-pick').classList.remove('hide'); };
+  $('again').onclick = function () { parsed = null; if (!TOKEN) { bytes = null; $('f').value = ''; } $('s-result').classList.add('hide'); $('s-get').classList.remove('hide'); $('s-pick').classList.remove('hide'); };
 
   $('send').onclick = function () {
     if (!parsed) return;
