@@ -485,6 +485,12 @@
   .pf-sec { font-family:var(--syne);font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin:8px 0 8px; }
   body[data-tab="returns"] .fam-bar, body[data-tab="rebalance"] .fam-bar, body[data-tab="allocate"] .fam-bar, body[data-tab="parameters"] .fam-bar { display:none !important; }   /* Performance and Stock Allocation Help are always the whole family */   /* Performance is always the whole family, so no name buttons there */
   .fam-bar { display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px; }
+  /* (3 Dec 2026) R2R Watchlist Universe button, top right of Home, in line with the family names */
+  .top-row { display:flex;align-items:flex-start;gap:12px; } .top-row .fam-bar { flex:1;min-width:0; }
+  .wl-top { display:none;margin:0 0 16px auto;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:var(--p-lilac);color:var(--ink);text-decoration:none;flex:none; }
+  body:not([data-tab]) .wl-top, body[data-tab=""] .wl-top, body[data-tab="overview"] .wl-top { display:flex; }
+  .wl-top:hover { filter:brightness(.97); } .wl-top .i { font-size:18px; } .wl-top b { display:block;font-size:14px;font-weight:800; } .wl-top small { display:block;font-size:11px;color:var(--text2, var(--text3)); } .wl-top .ar { font-size:18px;font-weight:800; }
+  @media (max-width:699px) { .wl-top { padding:7px 10px;gap:6px;border-radius:12px; } .wl-top small { display:none; } .wl-top b { font-size:12px; } .wl-top .i, .wl-top .ar { font-size:14px; } .top-row { flex-direction:column-reverse;gap:0; } .wl-top { margin:0 0 10px auto; } }
   .fam-lbl { font-size:12px;color:var(--text2);font-weight:600;margin-right:2px; }
   .fam-chip { font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:0 14px 0 5px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;gap:8px; }
   .fam-chip .ava { width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 11px var(--syne);background:var(--bg3);color:var(--amber); }
@@ -1240,7 +1246,8 @@ details.xr-acc[open] summary::after { content:'−'; }
 <div class="subbar" id="subbar"></div>
 
 <main class="main">
-  <div class="fam-bar" id="fam-bar" style="display:none" role="group" aria-label="Family member"></div>
+  <div class="top-row"><div class="fam-bar" id="fam-bar" style="display:none" role="group" aria-label="Family member"></div>
+    <a class="wl-top" href="https://live-stock-watchlist.netlify.app/" target="_blank" rel="noopener" title="Star ratings, thesis and best value ranges"><span class="i">📋</span><span><b>R2R Watchlist Universe</b><small>Star ratings, thesis and best value ranges</small></span><span class="ar">↗</span></a></div>
 
   <!-- ASSETS OVERVIEW AND ALLOCATION (Overview + Allocation merged into one tab) -->
   <section class="panel active" id="panel-overview">
@@ -3877,7 +3884,7 @@ function homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) {
     : `<div class="hw-top">${money}${side}</div><div class="hw-quick">${quick}</div>${stocks}`;
 }
 function homeStocks(d, cards, open, card, oc, phone) {
-  return `<div class="hs-head"><span>Your stocks today</span><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a></div>
+  return `<div class="hs-head"><span>Your stocks today</span></div>
     ${cards.length ? `<div class="hs-cards" style="grid-template-columns:repeat(${cards.length},minmax(0,1fr))">${cards.map(card).join('')}</div>
     <div class="hs-hint">${phone ? (oc ? `${oc.ic} ${oc.t} is open below · swipe the cards for more` : 'Swipe the cards · tap one to see its stocks') : oc ? `▲ ${oc.ic} ${oc.t} is open below · tap another card to switch, or the same card to close` : 'Tap a card to see its stocks'}</div>
     ${oc ? `<div class="hs-panel">${homeFold(oc.html(d))}</div>` : ''}` : '<div class="note">Your stock lists appear here after the daily market-close update.</div>'}`;
