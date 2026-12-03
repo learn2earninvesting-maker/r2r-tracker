@@ -2046,10 +2046,14 @@ const tgSym = a => String(a.ticker || a.name || '').toUpperCase().replace(/^(NSE
 (function tgInit() { try { TG = JSON.parse(localStorage.getItem(TG_LS()) || '{}') || {}; } catch (e) { TG = {}; } })();
 // ⭐ star ratings from the R2R watchlist (Targets.gs reads the watchlist sheet) and the suggested % for each rating.
 // TG_RULES comes from TG_STAR_RULES in Targets.gs, so R2R tutorial support can change the bands there; this is only the fallback.
-let TG_STARS = { codes: {}, names: {}, list: [] }, TG_RULES = { 4: [6, 8], 3: [4, 4], 2: [2, 2] };
+let TG_STARS = { codes: {}, names: {}, list: [] }, TG_RULES = { 4: [6, 8], 3: [4, 4], 2: [2, 2], 1: [0, 1.5] };
+// 1★ = a ceiling, not a target (3 Dec 2026): keep it below 1.5%. A band that starts at 0 means "up to", so a 1★ stock is
+// never raised: its suggestion is min(its current %, 1.5%), it is never a top-up candidate, and a new 1★ stock gets 1.5%.
+const TG_ONE_STAR = [0, 1.5];
+const tgWithOne = r => { const o = Object.assign({}, r || {}); if (!o[1] && !o['1']) o[1] = TG_ONE_STAR; return o; };
 const tgNameKey = s => String(s || '').toLowerCase().replace(/\b(ltd|limited|the|india|co|company|corp|corporation)\b/g, '').replace(/[^a-z0-9]/g, '');
 (function tgStarInit() {
-  try { const o = JSON.parse(localStorage.getItem('r2r_stars') || 'null'); if (o && o.codes) { TG_STARS = { codes: o.codes, names: o.names || {}, list: o.list || [] }; if (o.rules) TG_RULES = o.rules; } } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem('r2r_stars') || 'null'); if (o && o.codes) { TG_STARS = { codes: o.codes, names: o.names || {}, list: o.list || [] }; if (o.rules) TG_RULES = tgWithOne(o.rules); } } catch (e) {}
   if (DEMO) TG_STARS = { codes: { HDFCBANK: 4, RELIANCE: 3, ITC: 3, INFY: 4, LT: 4, BAJFINANCE: 2, TITAN: 3, TRENT: 4, POLYCAB: 3, DIXON: 2 }, names: {}, list: [['BAJFINANCE','Bajaj Finance',2,7050],['DIXON','Dixon Technologies',2,16200],['HDFCBANK','HDFC Bank',4,1740],['INFY','Infosys',4,1880],['ITC','ITC',3,468],['KAYNES','Kaynes Technology',0,5980],['LT','Larsen & Toubro',4,3620],['POLYCAB','Polycab India',3,7110],['RELIANCE','Reliance Industries',3,1295],['TITAN','Titan Company',3,3480],['TRENT','Trent',4,5200]] };   // demo only
 })();
 // Loose matching between a holding and the watchlist: broker codes can carry -EQ / -BE / .NS, and
@@ -2071,8 +2075,11 @@ const wlWords = s => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(w 
 function wlAbbr(a, b) { if (!b || a[0] !== b[0]) return false; let j = 0; for (const ch of b) if (ch === a[j]) j++; return j === a.length; }
 const tgStarOf = r => { const d = TG_STARS.codes[r.sym] || TG_STARS.names[tgNameKey(r.name)]; if (d) return d; const x = (TG_STARS.list || []).length ? wlFind(r, nsList()) : null; return x ? x.s : 0; };
 const tgRule = n => TG_RULES[n] || TG_RULES[String(n)] || null;
-const tgSuggest = n => { const b = tgRule(n); return b ? Math.round((Number(b[0]) + Number(b[1])) / 2 * 100) / 100 : null; };   // middle of the band
-const tgBand = n => { const b = tgRule(n); return !b ? '' : Number(b[0]) === Number(b[1]) ? b[0] + '%' : b[0] + '–' + b[1] + '%'; };
+const tgCap = n => { const b = tgRule(n); return !!b && Number(b[0]) === 0; };   // "up to" band (1★)
+const tgSuggest = n => { const b = tgRule(n); return !b ? null : tgCap(n) ? Number(b[1]) : Math.round((Number(b[0]) + Number(b[1])) / 2 * 100) / 100; };   // middle of the band; a ceiling for "up to" bands
+// suggestion for a stock the family holds at cur %: an "up to" band never raises it, only brings it down to the ceiling
+const tgSuggestAt = (n, cur) => { const v = tgSuggest(n); return v === null ? null : tgCap(n) ? Math.round(Math.min(cur, v) * 100) / 100 : v; };
+const tgBand = n => { const b = tgRule(n); return !b ? '' : Number(b[0]) === 0 ? 'below ' + b[1] + '%' : Number(b[0]) === Number(b[1]) ? b[0] + '%' : b[0] + '–' + b[1] + '%'; };
 const tgStarsTxt = n => n ? '⭐'.repeat(Math.min(5, n)) : '';
 function tgKeepLocal(dirty) {
   try { localStorage.setItem(TG_LS(), JSON.stringify(TG)); if (dirty !== undefined) localStorage.setItem(TG_LS() + '_dirty', dirty ? '1' : ''); } catch (e) {}
@@ -2086,7 +2093,7 @@ async function tgLoadServer() {
     TG_SERVER = 'on';
     if (j.stars) {
       TG_STARS = { codes: j.stars.codes || {}, names: j.stars.names || {}, list: j.stars.list || [] };
-      if (j.rules && Object.keys(j.rules).length) TG_RULES = j.rules;
+      if (j.rules && Object.keys(j.rules).length) TG_RULES = tgWithOne(j.rules);
       try { localStorage.setItem('r2r_stars', JSON.stringify({ codes: TG_STARS.codes, names: TG_STARS.names, list: TG_STARS.list, rules: TG_RULES })); } catch (e) {}
       if (LAST_MODEL) try { renderHome(LAST_MODEL); } catch (e) {}   // Home: stocks not on the watchlist
     }
@@ -2424,7 +2431,8 @@ function renderRebalance(d) {
     <div class="tg-meter-wrap"><div class="tg-meter"><div class="tg-meter-fill" id="tg-meter-fill"></div></div><div id="tg-meter-txt" class="tg-meter-txt"></div></div>
     <div class="kpi-grid" id="tg-kpis"></div>`;
   const cols = ['#', 'Stock', 'CMP', 'Current value', 'Current %', 'Suggested', 'Target %', 'Gap', 'Add / remove (₹)', 'Add / remove at CMP', 'Value after', '% after'];
-  const sugCell = (r, i) => { const n = tgStarOf(r), v = n ? tgSuggest(n) : null;
+  const T0 = TG_ROWS.reduce((s, r) => s + r.value, 0);
+  const sugCell = (r, i) => { const n = tgStarOf(r), v = n ? tgSuggestAt(n, pctOf(r.value, T0)) : null;
     if (!n) return '<span class="muted" style="font-size:10px">not on watchlist</span>';
     if (v === null) return `<span class="muted" style="font-size:10px">no band for ${n}★</span>`;
     return `<button class="tg-sug" onclick="tgUse(${i})" title="Use ${v}% as the target">${v}%</button><div class="muted" style="font-size:10px">${n}★ band ${tgBand(n)}</div>`; };
@@ -2448,7 +2456,7 @@ function renderRebalance(d) {
       <div>• Covers your Indian stocks and equity ETFs (as on the Indian Stocks tab). Gold bonds, gold ETFs and REITs are on the Other Assets tab and are not included.</div>
       <div>• Prices are today's CMP from your tracker; the price you actually get will differ a little. Brokerage, charges and taxes are not included — selling can create capital-gains tax, so check that before you sell.</div>
       ${noPrice ? `<div>• ${noPrice} stock${noPrice === 1 ? ' has' : 's have'} no price yet, so no share count is shown for ${noPrice === 1 ? 'it' : 'them'}.</div>` : ''}
-      <div>• ⭐ Stars come from the R2R watchlist. Suggested % by rating: ${Object.keys(TG_RULES).sort((a, b) => b - a).map(n => `${n}★ ${tgBand(n)}`).join(' · ')} (the middle of each band is used). A stock not on the watchlist gets no suggestion — set its target yourself or leave it blank to keep it.</div>
+      <div>• ⭐ Stars come from the R2R watchlist. Suggested % by rating: ${Object.keys(TG_RULES).sort((a, b) => b - a).map(n => `${n}★ ${tgBand(n)}`).join(' · ')} (the middle of each band is used; a 1★ stock is only ever brought down to its ceiling, never raised). A stock not on the watchlist gets no suggestion — set its target yourself or leave it blank to keep it.</div>
       <div>• This is a calculator for your own planning, not a recommendation to add or remove.</div></div>`;
   setHTML('rebalance-body', head + nsCard() + `<div class="table-wrap"><table class="data-table tg-table"><thead><tr>${cols.map((c, i) => `<th class="${[i && i !== 1 && i !== 9 ? 'num' : '', [0, 3, 7, 10].includes(i) ? 'tg-hm' : '', i === 1 ? 'tg-stk' : ''].join(' ').trim()}">${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>` + notes);
   tgRefresh(); tgStatus(); nsRefresh();
@@ -2472,7 +2480,7 @@ function tgRefresh() {
     const tr = document.getElementById('tg-r' + i); if (tr) tr.classList.toggle('tg-set', x.has);
   });
   set('tg-f-val', fmtINR(Math.round(c.T)));
-  const sugT = TG_ROWS.reduce((s, r) => s + (tgSuggest(tgStarOf(r)) || 0), 0);
+  const sugT = TG_ROWS.reduce((s, r) => s + (tgSuggestAt(tgStarOf(r), pctOf(r.value, c.T)) || 0), 0);
   set('tg-f-sug', sugT ? sugT.toFixed(2) + '%' : '—');
   set('tg-f-tgt', c.setN ? c.rows.filter(x => x.has).reduce((s, x) => s + Number(x.tgt), 0).toFixed(2) + '%' : '—');
   setHTML('tg-f-amt', c.net ? `<span class="${c.net > 0 ? 'gain-pos' : 'gain-neg'}">${tgSign(c.net, v => fmtINR(Math.round(v)))}</span>` : '₹0');
@@ -2502,7 +2510,7 @@ function tgSet(i, v) {
   tgRefresh(); tgSave();
 }
 function tgUse(i) {
-  const r = TG_ROWS[i], v = r && tgSuggest(tgStarOf(r)); if (v === null || v === undefined) return;
+  const T = TG_ROWS.reduce((s, x) => s + x.value, 0), r = TG_ROWS[i], v = r && tgSuggestAt(tgStarOf(r), pctOf(r.value, T)); if (v === null || v === undefined) return;
   const el = document.getElementById('tg-in' + i); if (el) el.value = v;
   tgSet(i, String(v));
 }
@@ -2523,7 +2531,7 @@ function tgFill(how) {
   if (how === 'stars') {
     const got = TG_ROWS.filter(r => tgSuggest(tgStarOf(r)) !== null);
     if (!got.length) { alert('None of your stocks has a star rating on the R2R watchlist yet.'); return; }
-    got.forEach(r => { t[r.sym] = tgSuggest(tgStarOf(r)); });   // stocks without a rating stay blank = keep as is
+    got.forEach(r => { t[r.sym] = tgSuggestAt(tgStarOf(r), pctOf(r.value, T)); });   // stocks without a rating stay blank = keep as is; 1★ never raised
   }
   if (how === 'current') TG_ROWS.forEach(r => { t[r.sym] = Math.round(pctOf(r.value, T) * 100) / 100; });
   if (how === 'equal') { const e = Math.floor(10000 / TG_ROWS.length) / 100; TG_ROWS.forEach(r => { t[r.sym] = e; }); }
@@ -2621,7 +2629,7 @@ function nbFill(i, v) {
   const r = NS.rows[i]; if (!r) return;
   r.sym = v; const k = nsKey(v), n = nsStarLookup(k) || ((nsList().find(x => x.c === k) || {}).s || 0), cmp = k ? nsCmp(k) : null;
   if (r.priceAuto || !r.price) { r.price = cmp ? String(cmp.p) : ''; r.priceAuto = true; }
-  if (n) { r.star = n; r.starFrom = 'wl'; const s = tgSuggest(n); if (s !== null) r.pct = String(s); }
+  if (n) { r.star = n; r.starFrom = 'wl'; const h = nsHeld(k), s = h ? tgSuggestAt(n, pctOf(h.value, nsT())) : tgSuggest(n); if (s !== null) r.pct = String(s); }
   else if (r.starFrom === 'wl') { r.star = 0; r.starFrom = ''; }
 }
 function nbSym(i, v) {   // typing: update the row without redrawing (keeps the keyboard open)
@@ -2631,7 +2639,7 @@ function nbSym(i, v) {   // typing: update the row without redrawing (keeps the 
   set('nb-sub' + i, h ? 'you hold it · ' + tgFmtPct(pctOf(h.value, nsT())) + ' now' : v ? 'new stock' : '');
   nsRefresh();
 }
-function nbStar(i, v) { const r = NS.rows[i]; r.star = Number(v) || 0; r.starFrom = ''; const s = r.star ? tgSuggest(r.star) : null; if (s !== null) { r.pct = String(s); const p = document.getElementById('nb-pct' + i); if (p) p.value = r.pct; } nsRefresh(); }
+function nbStar(i, v) { const r = NS.rows[i]; r.star = Number(v) || 0; r.starFrom = ''; const h = nsHeld(nsKey(r.sym)), s = !r.star ? null : h ? tgSuggestAt(r.star, pctOf(h.value, nsT())) : tgSuggest(r.star); if (s !== null) { r.pct = String(s); const p = document.getElementById('nb-pct' + i); if (p) p.value = r.pct; } nsRefresh(); }
 function nbPct(i, v) { NS.rows[i].pct = v; nsRefresh(); }
 function nbPrice(i, v) { const r = NS.rows[i], c = nsCmp(nsKey(r.sym)); r.price = v; r.priceAuto = !v || !!(c && Number(v) === c.p); nsRefresh(); }
 function nbMoney(v) { NS.money = v; nsRefresh(); }
