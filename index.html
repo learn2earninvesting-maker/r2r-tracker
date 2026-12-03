@@ -862,6 +862,20 @@
     .hs-cards .hs-card { grid-column:span 2;min-height:132px; }
     .hs-cards .hs-card:nth-child(4):nth-last-child(2), .hs-cards .hs-card:nth-child(5):last-child { grid-column:span 3; }
   }
+  /* phones: swipe cards, smaller (#home-body so these win over the laptop sizes) */
+  @media (max-width:699px) {
+    #home-body .hw-side { margin-top:18px; } #home-body .hw-side > .stack { display:flex;flex-direction:column;gap:14px; }
+    #home-body .hw-quick .qcards { grid-template-columns:minmax(0,1fr) !important;gap:10px; }
+    #home-body .hs-head { flex-direction:column;align-items:stretch;gap:8px;margin:20px 0 10px; } #home-body .hs-head > span { text-align:left; }
+    #home-body .hs-head .wl-btn { max-width:none;width:auto; }
+    #home-body .hs-cards { display:flex !important;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none; }
+    #home-body .hs-cards::-webkit-scrollbar { display:none; }
+    #home-body .hs-card { flex:0 0 31%;width:31%;min-width:0;max-width:31%;scroll-snap-align:start;min-height:0;padding:8px 9px;gap:2px;border-radius:12px;border-width:1.5px; }
+    #home-body .hs-card .t { font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    #home-body .hs-card .n { font-size:20px; } #home-body .hs-card .s { font-size:9px;line-height:1.25; }
+    #home-body .hs-card .chips { gap:3px;margin-top:4px; } #home-body .hs-chip { font-size:8.5px;padding:1px 5px; }
+    #home-body .hs-hint { margin:6px 0 8px; }
+  }
   .hw-quick .qcards { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px; }
   .hs-head { display:flex;justify-content:space-between;align-items:center;gap:16px;margin:26px 0 12px; }
   .hs-head > span { font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text3); }
@@ -3801,12 +3815,14 @@ function upcomingHTML(ev, emptyMsg) {
 // ── Home on laptops (3 Dec 2026, "Option C"): your money on top (donut | upcoming + liabilities), the quick links in a row,
 //    then "Your stocks today" as equal summary cards (count + names). Tap a card to open its full list underneath; one list
 //    open at a time. Long tile explanations fold into "ⓘ How this list is made". Phones and tablets keep the single column.
-let HOME_WIDE = window.matchMedia('(min-width:700px)').matches;   // laptops and tablets (3 Dec 2026: tablets too)
+let HOME_WIDE = true;   // 3 Dec 2026: the card layout on every screen (laptops, tablets, and phones with swipe cards)
 let HOME_SIG = (() => { try { return localStorage.getItem('r2r_home_sig') || ''; } catch (e) { return ''; } })();
-window.matchMedia('(min-width:700px)').addEventListener('change', m => { HOME_WIDE = m.matches; if (LAST_MODEL) renderHome(LAST_MODEL); });
+window.matchMedia('(min-width:700px)').addEventListener('change', () => { if (LAST_MODEL) renderHome(LAST_MODEL); });   // phone ↔ tablet: different order
 function homeSig(k) {
   HOME_SIG = HOME_SIG === k ? 'none' : k; try { localStorage.setItem('r2r_home_sig', HOME_SIG); } catch (e) {}
-  const y = window.scrollY; if (LAST_MODEL) renderHome(LAST_MODEL); window.scrollTo(0, y);
+  const y = window.scrollY, sc = document.querySelector('.hs-cards'), x = sc ? sc.scrollLeft : 0;
+  if (LAST_MODEL) renderHome(LAST_MODEL); window.scrollTo(0, y);
+  const sc2 = document.querySelector('.hs-cards'); if (sc2) sc2.scrollLeft = x;   // phones: keep the swipe position
 }
 function homeCards(d) {
   const cut = E40D && E40D.cut ? E40D.cut : 4;
@@ -3827,17 +3843,22 @@ function homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) {
   const chip = (c, n) => `<span class="hs-chip" style="color:${c.c}">${esc(n)}</span>`;
   const card = c => { const n = c.list.length, on = open === c.k;
     return `<button type="button" class="hs-card${on ? ' on' : ''}${n ? '' : ' zero'}" style="--c:${c.c};--bg:${c.bg}" ${n ? `onclick="homeSig('${c.k}')" aria-expanded="${on}"` : 'disabled'}>
-      <span class="t">${c.ic} ${c.t}</span><span class="n">${n}</span><span class="s">${n ? c.sub : 'None today'}</span>
+      <span class="t" title="${c.t}">${c.ic} ${c.t}</span><span class="n">${n}</span><span class="s">${n ? c.sub : 'None today'}</span>
       <span class="chips">${c.list.slice(0, 4).map(x => chip(c, c.nm(x))).join('')}${n > 4 ? chip(c, '+' + (n - 4)) : ''}</span></button>`; };
   const oc = cards.find(c => c.k === open);
-  return `<div class="hw-top"><div class="stack">
-      <div class="home-donut">${`<div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div>`}</div>
-      <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack">${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}</div></div>
-    <div class="hw-quick">${quick}</div>
-    <div class="hs-head"><span>Your stocks today</span><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a></div>
+  const phone = !window.matchMedia('(min-width:700px)').matches;
+  const money = `<div class="stack"><div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
+      <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div></div>`;
+  const side = `<div class="stack">${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}</div>`;
+  const stocks = homeStocks(d, cards, open, card, oc, phone);
+  // phones: money → your stocks today (swipe cards) → upcoming + liabilities → quick links; tablets and laptops: money | upcoming + liabilities, quick links, your stocks today
+  return phone ? `${money}${stocks}<div class="hw-side">${side}</div><div class="hw-quick">${quick}</div>`
+    : `<div class="hw-top">${money}${side}</div><div class="hw-quick">${quick}</div>${stocks}`;
+}
+function homeStocks(d, cards, open, card, oc, phone) {
+  return `<div class="hs-head"><span>Your stocks today</span><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a></div>
     ${cards.length ? `<div class="hs-cards" style="grid-template-columns:repeat(${cards.length},minmax(0,1fr))">${cards.map(card).join('')}</div>
-    <div class="hs-hint">${oc ? `▲ ${oc.ic} ${oc.t} is open below · tap another card to switch, or the same card to close` : 'Tap a card to see its stocks'}</div>
+    <div class="hs-hint">${phone ? (oc ? `${oc.ic} ${oc.t} is open below · swipe the cards for more` : 'Swipe the cards · tap one to see its stocks') : oc ? `▲ ${oc.ic} ${oc.t} is open below · tap another card to switch, or the same card to close` : 'Tap a card to see its stocks'}</div>
     ${oc ? `<div class="hs-panel">${homeFold(oc.html(d))}</div>` : ''}` : '<div class="note">Your stock lists appear here after the daily market-close update.</div>'}`;
 }
 function renderHome(d) {
