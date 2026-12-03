@@ -590,11 +590,21 @@
   .ns-card > summary { list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;font-size:14px;color:var(--text); }
   .ns-card > summary::-webkit-details-marker { display:none; }
   .ns-card > summary { flex-wrap:wrap; }
-  .ns-card > summary::after { content:'➕ Plan a new stock';margin-left:auto;font-size:13px;font-weight:800;color:#fff;background:var(--green);border-radius:999px;padding:9px 16px;white-space:nowrap;box-shadow:0 2px 8px rgba(34,197,94,.35); }
+  .ns-card > summary::after { content:'➕ Plan new money';margin-left:auto;font-size:13px;font-weight:800;color:#fff;background:var(--green);border-radius:999px;padding:9px 16px;white-space:nowrap;box-shadow:0 2px 8px rgba(34,197,94,.35); }
   .ns-card > summary:hover::after { filter:brightness(1.07); }
   .ns-card[open] > summary::after { content:'Close ✕';background:var(--bg3);color:var(--text);box-shadow:none;border:1px solid var(--border); }
   .ns-card > summary > span:nth-child(2) { flex:1 1 220px;min-width:0; }
   @media (max-width:560px) { .ns-card > summary::after { margin-left:0;width:100%;text-align:center;box-sizing:border-box;padding:11px 16px;font-size:14px; } }
+  .nb-money { max-width:320px;margin-bottom:14px; }
+  .nb-head, .nb-row { display:grid;grid-template-columns:minmax(0,1.7fr) minmax(64px,.6fr) minmax(70px,.7fr) minmax(80px,.8fr) 36px;gap:8px;align-items:start; }
+  .nb-head { font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px; }
+  .nb-row { margin-bottom:8px; } .nb-row input, .nb-row select { width:100%;box-sizing:border-box;min-height:40px; }
+  .nb-sub { font-size:10px;color:var(--teal);margin-top:2px;min-height:12px; }
+  .nb-x { min-height:40px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text3);cursor:pointer; }
+  .nb-adds { display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px; }
+  .nb-tu { background:var(--p-mint) !important;color:#1E6B3F !important;border-color:transparent !important;font-weight:700; }
+  .nb-table td, .nb-table th { padding:6px 8px; } .nb-table td.num { white-space:nowrap; }
+  @media (max-width:560px) { .nb-table .tg-hm { display:none; } .nb-head { display:none; } .nb-row { grid-template-columns:1fr 1fr 36px;padding-bottom:8px;border-bottom:1px solid var(--border); } .nb-row .ns-pick { grid-column:1 / -1; } .nb-row select { grid-column:1; } .nb-row input[id^=nb-pct] { grid-column:2; } .nb-row input[id^=nb-price] { grid-column:1 / 3; } .nb-row .nb-x { grid-column:3;grid-row:2 / 4; } }
   .ns-pick { position:relative; }
   .ns-dd { position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:30;max-height:300px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);display:none; }
   .ns-dd.on { display:block; }
@@ -2520,10 +2530,15 @@ function tgFill(how) {
   if (LAST_MODEL) renderRebalance(LAST_MODEL);
   tgSave();
 }
-// ── ➕ New stock planner (Plan → Stocks). For a stock the family does not hold yet: how many shares to add
-// for the % you want (from its star rating, or typed), or what % a chosen amount becomes. Sized on the whole
-// family's current stock total (same total as the table). A calculator only: nothing is saved or sent.
-let NS = { open: false, sym: '', star: 0, starFrom: '', pct: '', amt: '', price: '', priceAuto: true, src: 'new', last: 'pct' };
+// ── ➕ New money planner (Plan → Stocks), 3 Dec 2026: several stocks at once — new ones, or top-ups of ones the
+// family already holds. Each stock gets a target % (filled in from its star rating, can be changed).
+//   • No amount typed → how much new money each stock needs to reach its target (all at once, after the money goes in).
+//   • An amount typed → if it covers everything, each stock gets what it needs and the rest is left over; if not,
+//     the money is shared in proportion to how short each stock is (nothing is removed).
+//   • "My existing stocks" → the total stays the same; the money comes out of the other stocks (use the table).
+// Sized on the whole family's current stock total (same total as the table). A calculator only: nothing is saved or sent.
+const nbRow = () => ({ sym: '', star: 0, starFrom: '', pct: '', price: '', priceAuto: true });
+let NS = { open: false, src: 'new', money: '', rows: [nbRow()] };
 const nsT = () => TG_ROWS.reduce((s, r) => s + r.value, 0);
 const nsKey = v => String(v || '').toUpperCase().replace(/^(NSE|BSE|BOM):/, '').trim();
 const nsStarLookup = sym => sym ? (TG_STARS.codes[sym] || TG_STARS.names[tgNameKey(sym)] || 0) : 0;
@@ -2534,128 +2549,167 @@ function nsCmp(k) {
   const x = nsList().find(y => y.c === k); if (x && x.p > 0) return { p: x.p, from: 'the R2R watchlist' };
   return null;
 }
-const nsPriceNote = () => { const k = nsKey(NS.sym), c = k && nsCmp(k);
-  return c && NS.priceAuto && Number(NS.price) === c.p ? `CMP from ${c.from}. You can change it` : k && !c ? 'No price found yet. Type today\'s price' : 'Filled in with the CMP when you pick a stock'; };
-function nsCard() {
-  const starOpts = [0, 5, 4, 3, 2, 1].map(n => `<option value="${n}"${Number(NS.star) === n ? ' selected' : ''}>${n ? n + '★' + (tgRule(n) ? ' · suggests ' + tgSuggest(n) + '%' : ' · no band set') : 'Choose…'}</option>`).join('');
-  const num = (id, val, ph, fn, extra) => `<input type="number" inputmode="decimal" step="any" min="0" id="${id}" value="${esc(String(val))}" placeholder="${ph}" oninput="${fn}(this.value)"${extra || ''}>`;
-  return `<details class="ns-card" id="ns-card"${NS.open ? ' open' : ''} ontoggle="NS.open=this.open">
-    <summary><span class="ns-plus">🆕</span><span><b>Adding a stock?</b><small>A new stock, or more of one you hold: see how many shares to add for the % you want, based on your current stock total of <b id="ns-tot">${fmtCr(nsT())}</b></small></span></summary>
-    <div class="ns-body">
-      <div class="ns-grid">
-        <div class="ns-pick"><label class="tg-fresh">Stock<small>Tap to see all ${nsList().length || ''} R2R watchlist stocks, or type to search</small>
-          <input id="ns-sym" autocomplete="off" value="${esc(NS.sym)}" placeholder="Tap to choose" oninput="nsSym(this.value);nsDD(true)" onfocus="nsDD(true)" onclick="nsDD(true)" onblur="setTimeout(()=>nsDD(false),180)" onkeydown="if(event.key==='Escape')nsDD(false)"></label>
-          <div class="ns-dd" id="ns-dd" role="listbox"></div></div>
-        <label class="tg-fresh">Star rating<small id="ns-star-src">${NS.starFrom === 'wl' ? 'From the R2R watchlist' : 'Choose one if the stock is not on the watchlist'}</small>
-          <select id="ns-star" onchange="nsStar(this.value)">${starOpts}</select></label>
-        <label class="tg-fresh">Target % of your stocks<small>Filled in from the star rating. You can change it</small>
-          ${num('ns-pct', NS.pct, 'e.g. 4', 'nsPct', ' max="90"')}</label>
-        <label class="tg-fresh"><span><span class="ns-or">or</span> an amount (₹)</span><small>Type an amount instead to see the % it becomes</small>
-          ${num('ns-amt', NS.amt, '₹', 'nsAmt')}</label>
-        <label class="tg-fresh">Price per share (₹)<small id="ns-price-src">${nsPriceNote()}</small>
-          ${num('ns-price', NS.price, 'CMP', 'nsPrice')}</label>
-      </div>
-      <div id="ns-have"></div>
-      <div class="ns-src"><span class="tg-ql">Money comes from</span>
-        <div class="seg" role="group"><button id="ns-src-new" class="${NS.src === 'new' ? 'on' : ''}" onclick="nsSrc('new')">New money</button><button id="ns-src-old" class="${NS.src === 'old' ? 'on' : ''}" onclick="nsSrc('old')">My existing stocks</button></div></div>
-      <div id="ns-out" class="ns-out"></div>
-      <div class="muted tg-notes" style="margin:10px 0 0">
-        <div>• If your family already holds the stock, what you hold is counted: the shares shown are only the extra needed to reach the target.</div>
-        <div>• <b>New money</b>: the amount is worked out so the stock is exactly that % of your stocks <i>after</i> the new money goes in.</div>
-        <div>• <b>My existing stocks</b>: the total stays the same; the money comes out of stocks you already hold. Use the table below to choose which ones. Removing can create capital-gains tax.</div>
-        <div>• Price is the CMP (your tracker's price for stocks you hold, else the watchlist price), refreshed during market hours. The price you actually get will differ a little.</div>
-        <div>• Whole shares only, rounded down. Brokerage, charges and taxes are not included. Covers Indian stocks and equity ETFs, for the whole family together.</div>
-        <div>• This is a calculator for your own planning, not a recommendation to add any stock.</div></div>
-    </div></details>`;
-}
 // every Active watchlist stock: [code, name, stars, price] — from Targets.gs; older backend sends only rated codes
 function nsList() {
   const L = (TG_STARS.list || []).length ? TG_STARS.list : Object.keys(TG_STARS.codes || {}).sort().map(c => [c, '', TG_STARS.codes[c]]);
   return L.map(x => ({ c: nsKey(x[0]), n: x[1] || '', s: Number(x[2]) || 0, p: Number(x[3]) || 0 }));
 }
-function nsDD(show) {
-  const dd = document.getElementById('ns-dd'); if (!dd) return;
+// the client's own watchlist stocks in 🟢 today (same list as the Home tile), for the quick-add chip
+function nbTopUps() {
+  const e = E40D; if (!e || !e.ok || !Array.isArray(e.add) || !TG_ROWS.length) return [];
+  const L = nsList();
+  return e.add.map(x => TG_ROWS.find(y => y.sym === x.s) || TG_ROWS.find(y => wlCode(y.sym) === wlCode(x.s)))
+    .filter(r => r && !r.etf && ((TG_STARS.codes || {})[r.sym] || wlFind(r, L))).map(r => r.sym);
+}
+function nsCard() {
+  return `<details class="ns-card" id="ns-card"${NS.open ? ' open' : ''} ontoggle="NS.open=this.open">
+    <summary><span class="ns-plus">🆕</span><span><b>Adding money to stocks?</b><small>New stocks, or topping up ones you hold, one or several at a time: see how much to put in each to reach its target %, based on your current stock total of <b id="ns-tot">${fmtCr(nsT())}</b></small></span></summary>
+    <div class="ns-body">
+      <div class="ns-src"><span class="tg-ql">Money comes from</span>
+        <div class="seg" role="group"><button id="ns-src-new" class="${NS.src === 'new' ? 'on' : ''}" onclick="nsSrc('new')">New money</button><button id="ns-src-old" class="${NS.src === 'old' ? 'on' : ''}" onclick="nsSrc('old')">My existing stocks</button></div></div>
+      <label class="tg-fresh nb-money" id="nb-money-wrap"${NS.src === 'old' ? ' style="display:none"' : ''}>New money to invest (₹)<small>Leave blank to see how much each stock needs to reach its target</small>
+        <input type="number" inputmode="decimal" step="any" min="0" id="nb-money" value="${esc(String(NS.money))}" placeholder="₹" oninput="nbMoney(this.value)"></label>
+      <div class="nb-head"><span>Stock</span><span>Stars</span><span>Target %</span><span>Price (₹)</span><span></span></div>
+      <div id="nb-rows">${nbRowsHTML()}</div>
+      <div class="nb-adds" id="nb-adds">${nbAddsHTML()}</div>
+      <div id="ns-out" class="ns-out"></div>
+      <div class="muted tg-notes" style="margin:10px 0 0">
+        <div>• Target % = the stock's share of <b>all</b> your stocks once the money is in. It is filled in from the star rating; you can change it.</div>
+        <div>• Stocks your family already holds are counted: only the extra needed to reach the target is shown. A stock already at or above its target gets nothing.</div>
+        <div>• <b>New money</b>, nothing typed: the amount each stock needs, worked out together, because adding to one stock makes the total bigger for the others too.</div>
+        <div>• <b>New money</b>, amount typed: if it is more than needed, each stock reaches its target and the rest is left over. If it is less, it is shared in proportion to how short each stock is.</div>
+        <div>• <b>My existing stocks</b>: the total stays the same; the money comes out of stocks you already hold. Use the table below to choose which ones. Removing can create capital-gains tax.</div>
+        <div>• Price is the CMP (your tracker's price for stocks you hold, else the watchlist price). Whole shares only, rounded down. Brokerage, charges and taxes are not included.</div>
+        <div>• This is a calculator for your own planning, not a recommendation to add any stock.</div></div>
+    </div></details>`;
+}
+function nbAddsHTML() {
+  const tu = nbTopUps();
+  return `<button type="button" class="sort-chip" onclick="nbAdd()">＋ Add another stock</button>${tu.length ? `<button type="button" class="sort-chip nb-tu" onclick="nbAddTopUps()" title="${esc(tu.join(', '))}">🟢 Add my top-up candidates (${tu.length})</button>` : ''}`;
+}
+function nbRowsHTML() {
+  const starOpts = s => [0, 5, 4, 3, 2, 1].map(n => `<option value="${n}"${Number(s) === n ? ' selected' : ''}>${n ? n + '★' : '—'}</option>`).join('');
+  const num = (id, val, ph, fn) => `<input type="number" inputmode="decimal" step="any" min="0" id="${id}" value="${esc(String(val))}" placeholder="${ph}" oninput="${fn}">`;
+  return NS.rows.map((r, i) => { const h = nsHeld(nsKey(r.sym));
+    return `<div class="nb-row">
+      <div class="ns-pick"><input id="nb-sym${i}" autocomplete="off" value="${esc(r.sym)}" placeholder="Tap to choose" aria-label="Stock ${i + 1}" oninput="nbSym(${i},this.value);nsDD(${i},true)" onfocus="nsDD(${i},true)" onclick="nsDD(${i},true)" onblur="setTimeout(()=>nsDD(${i},false),180)" onkeydown="if(event.key==='Escape')nsDD(${i},false)">
+        <div class="nb-sub" id="nb-sub${i}">${h ? 'you hold it · ' + tgFmtPct(pctOf(h.value, nsT())) + ' now' : r.sym ? 'new stock' : ''}</div><div class="ns-dd" id="ns-dd${i}" role="listbox"></div></div>
+      <select id="nb-star${i}" aria-label="Star rating" onchange="nbStar(${i},this.value)">${starOpts(r.star)}</select>
+      ${num('nb-pct' + i, r.pct, 'e.g. 4', `nbPct(${i},this.value)`)}
+      ${num('nb-price' + i, r.price, 'CMP', `nbPrice(${i},this.value)`)}
+      <button type="button" class="nb-x" onclick="nbDel(${i})" aria-label="Remove this stock" title="Remove">✕</button></div>`; }).join('');
+}
+function nbRedraw() { setHTML('nb-rows', nbRowsHTML()); nsRefresh(); }
+function nbAdd() { NS.rows.push(nbRow()); nbRedraw(); const el = document.getElementById('nb-sym' + (NS.rows.length - 1)); if (el) el.focus(); }
+function nbAddTopUps() {
+  const have = new Set(NS.rows.map(r => nsKey(r.sym)).filter(Boolean)), add = nbTopUps().filter(s => !have.has(s));
+  if (!add.length) return;
+  NS.rows = NS.rows.filter(r => r.sym);
+  add.forEach(s => { NS.rows.push(nbRow()); nbFill(NS.rows.length - 1, s); });
+  NS.open = true; nbRedraw();
+}
+function nbDel(i) { NS.rows.splice(i, 1); if (!NS.rows.length) NS.rows.push(nbRow()); nbRedraw(); }
+function nsDD(i, show) {
+  const dd = document.getElementById('ns-dd' + i); if (!dd) return;
   if (!show) { dd.classList.remove('on'); return; }
-  const q = String(NS.sym || '').trim(), qk = q.toUpperCase(), qn = tgNameKey(q), all = nsList();
+  const q = String((NS.rows[i] || {}).sym || '').trim(), qk = q.toUpperCase(), qn = tgNameKey(q), all = nsList();
   const hits = !q ? all : all.filter(x => x.c.includes(qk) || (qn && tgNameKey(x.n).includes(qn)))
     .sort((x, y) => (y.c === qk) - (x.c === qk) || (y.c.startsWith(qk)) - (x.c.startsWith(qk)));
   dd.innerHTML = !all.length ? '<div class="e">The watchlist has not loaded yet. Type the stock name instead.</div>'
-    : !hits.length ? '<div class="e">Not on the R2R watchlist. You can still use it: choose a star rating below.</div>'
-    : hits.map(x => `<button type="button" onmousedown="event.preventDefault()" onclick="nsPick('${esc(x.c)}')"><span class="c">${esc(x.c)}</span><span class="n">${esc(x.n && x.n.toUpperCase() !== x.c ? x.n : '')}</span>${nsHeld(x.c) ? '<span class="h">you hold it</span>' : ''}<span class="s">${x.s ? tgStarsTxt(x.s) : '<span class="muted" style="letter-spacing:0">no stars</span>'}</span></button>`).join('');
+    : !hits.length ? '<div class="e">Not on the R2R watchlist. You can still use it: choose a star rating or type a target %.</div>'
+    : hits.map(x => `<button type="button" onmousedown="event.preventDefault()" onclick="nsPick(${i},'${esc(x.c)}')"><span class="c">${esc(x.c)}</span><span class="n">${esc(x.n && x.n.toUpperCase() !== x.c ? x.n : '')}</span>${nsHeld(x.c) ? '<span class="h">you hold it</span>' : ''}<span class="s">${x.s ? tgStarsTxt(x.s) : '<span class="muted" style="letter-spacing:0">no stars</span>'}</span></button>`).join('');
   dd.classList.add('on');
 }
-function nsPick(c) {
-  const el = document.getElementById('ns-sym'); if (el) { el.value = c; el.blur(); }
-  nsDD(false); nsSym(c);
+function nsPick(i, c) { const el = document.getElementById('nb-sym' + i); if (el) { el.value = c; el.blur(); } nsDD(i, false); nbFill(i, c); nbRedraw(); }
+// set a row's stock and fill in its star, target % and CMP
+function nbFill(i, v) {
+  const r = NS.rows[i]; if (!r) return;
+  r.sym = v; const k = nsKey(v), n = nsStarLookup(k) || ((nsList().find(x => x.c === k) || {}).s || 0), cmp = k ? nsCmp(k) : null;
+  if (r.priceAuto || !r.price) { r.price = cmp ? String(cmp.p) : ''; r.priceAuto = true; }
+  if (n) { r.star = n; r.starFrom = 'wl'; const s = tgSuggest(n); if (s !== null) r.pct = String(s); }
+  else if (r.starFrom === 'wl') { r.star = 0; r.starFrom = ''; }
 }
-function nsSym(v) {
-  NS.sym = v; const k = nsKey(v), n = nsStarLookup(k), cmp = k ? nsCmp(k) : null;
-  if (NS.priceAuto || !NS.price) {   // follow the CMP unless the client typed their own price
-    NS.price = cmp ? String(cmp.p) : ''; NS.priceAuto = true;
-    const pe = document.getElementById('ns-price'); if (pe) pe.value = NS.price;
-  }
-  if (n) { NS.starFrom = 'wl'; nsStar(n, true); }
-  else { if (NS.starFrom === 'wl') { NS.starFrom = ''; } set('ns-star-src', 'Choose one if the stock is not on the watchlist'); nsRefresh(); }
-}
-function nsStar(v, fromWl) {
-  NS.star = Number(v) || 0; if (!fromWl) NS.starFrom = NS.starFrom === 'wl' && NS.star === nsStarLookup(nsKey(NS.sym)) ? 'wl' : '';
-  const el = document.getElementById('ns-star'); if (el) el.value = String(NS.star);
-  set('ns-star-src', NS.starFrom === 'wl' ? 'From the R2R watchlist' : 'Choose one if the stock is not on the watchlist');
-  const sug = NS.star ? tgSuggest(NS.star) : null;
-  if (sug !== null) { NS.pct = String(sug); NS.last = 'pct'; NS.amt = ''; const p = document.getElementById('ns-pct'), a = document.getElementById('ns-amt'); if (p) p.value = NS.pct; if (a) a.value = ''; }
+function nbSym(i, v) {   // typing: update the row without redrawing (keeps the keyboard open)
+  nbFill(i, v); const r = NS.rows[i], h = nsHeld(nsKey(v));
+  const s = document.getElementById('nb-star' + i), p = document.getElementById('nb-pct' + i), pr = document.getElementById('nb-price' + i);
+  if (s) s.value = String(r.star); if (p) p.value = r.pct; if (pr) pr.value = r.price;
+  set('nb-sub' + i, h ? 'you hold it · ' + tgFmtPct(pctOf(h.value, nsT())) + ' now' : v ? 'new stock' : '');
   nsRefresh();
 }
-function nsPct(v) { NS.pct = v; NS.last = 'pct'; NS.amt = ''; const a = document.getElementById('ns-amt'); if (a) a.value = ''; nsRefresh(); }
-function nsAmt(v) { NS.amt = v; NS.last = 'amt'; NS.pct = ''; const p = document.getElementById('ns-pct'); if (p) p.value = ''; nsRefresh(); }
-function nsPrice(v) { NS.price = v; const c = nsCmp(nsKey(NS.sym)); NS.priceAuto = !v || !!(c && Number(v) === c.p); nsRefresh(); }
-function nsSrc(s) { NS.src = s; ['new', 'old'].forEach(x => { const b = document.getElementById('ns-src-' + x); if (b) b.classList.toggle('on', x === s); }); nsRefresh(); }
-// h = what the family already holds of this stock (₹). The calculator sizes only the extra.
-function nsCalc(h) {
-  const T = nsT(), P = parseFloat(NS.price), old = NS.src === 'old';
-  let w, A;
-  if (NS.last === 'amt') {
-    A = parseFloat(NS.amt); if (!(A > 0)) return { T, h, need: 'amt' };
-    if (old && A >= T - h) return { T, h, err: `That is more than the rest of your stocks (${fmtINR(Math.round(T - h))}). Choose “New money”, or a smaller amount.` };
-    w = old ? (h + A) / T : (h + A) / (T + A);
-  } else {
-    w = parseFloat(NS.pct) / 100; if (!(w > 0)) return { T, h, need: 'pct' };
-    if (w >= 0.9) return { T, h, err: 'Please use a target under 90%.' };
-    A = old ? w * T - h : (w * T - h) / (1 - w);   // new money: (h + A) / (T + A) = w
-    if (A < 0) A = w * T - h;                      // already above the target: take some out, total unchanged
+function nbStar(i, v) { const r = NS.rows[i]; r.star = Number(v) || 0; r.starFrom = ''; const s = r.star ? tgSuggest(r.star) : null; if (s !== null) { r.pct = String(s); const p = document.getElementById('nb-pct' + i); if (p) p.value = r.pct; } nsRefresh(); }
+function nbPct(i, v) { NS.rows[i].pct = v; nsRefresh(); }
+function nbPrice(i, v) { const r = NS.rows[i], c = nsCmp(nsKey(r.sym)); r.price = v; r.priceAuto = !v || !!(c && Number(v) === c.p); nsRefresh(); }
+function nbMoney(v) { NS.money = v; nsRefresh(); }
+function nsSrc(s) { NS.src = s; ['new', 'old'].forEach(x => { const b = document.getElementById('ns-src-' + x); if (b) b.classList.toggle('on', x === s); });
+  const w = document.getElementById('nb-money-wrap'); if (w) w.style.display = s === 'old' ? 'none' : ''; nsRefresh(); }
+
+// The sums. Each stock i: held h_i, target w_i. New money: (h_i + a_i) / (T + S) = w_i for every stock in the plan,
+// S = Σa_i  →  S = (W·T − H) / (1 − W). A stock already at or above its target drops out and the rest is worked out again.
+function nbCalc() {
+  const T = nsT(), old = NS.src === 'old', seen = {}, items = [], skipped = [];
+  NS.rows.forEach(r => {
+    const k = nsKey(r.sym); if (!k) return;
+    const w = parseFloat(r.pct) / 100, held = nsHeld(k), key = held ? held.sym : k;
+    if (seen[key]) { skipped.push(key + ' (listed twice)'); return; } seen[key] = 1;
+    if (!(w > 0)) { skipped.push(key + ' (no target %)'); return; }
+    items.push({ k: key, w, h: held ? held.value : 0, held: !!held, P: parseFloat(r.price) > 0 ? parseFloat(r.price) : 0, star: r.star });
+  });
+  const W = items.reduce((s, x) => s + x.w, 0);
+  if (!items.length) return { T, items, skipped, need: true };
+  if (W >= 0.9) return { T, items, skipped, err: `Your targets add up to ${(W * 100).toFixed(1)}%. Please keep them under 90% in total.` };
+  let act = items.slice(), S = 0;
+  for (let g = 0; g < items.length + 1; g++) {   // drop stocks already at / above target, then work it out again
+    const Wa = act.reduce((s, x) => s + x.w, 0), Ha = act.reduce((s, x) => s + x.h, 0);
+    S = old ? Wa * T - Ha : (Wa * T - Ha) / (1 - Wa);
+    const base = old ? T : T + S, over = act.filter(x => x.w * base - x.h <= 0);
+    if (!over.length) break;
+    act = act.filter(x => !over.includes(x));
+    if (!act.length) { S = 0; break; }
   }
-  const out = A < 0, sh = P > 0 ? (out ? -Math.floor(-A / P) : Math.floor(A / P)) : null;
-  const spend = sh === null ? A : sh * P, total = old || out ? T : T + spend, after = h + spend;
-  return { T, h, P, w, A, sh, spend, total, after, pAfter: total ? after / total * 100 : 0, old, out };
+  const base = old ? T : T + S;
+  items.forEach(x => { x.need = act.includes(x) ? Math.max(0, x.w * base - x.h) : 0; x.full = !act.includes(x); });
+  const M = parseFloat(NS.money), money = !old && M > 0 ? M : 0;
+  const scale = money && S > 0 && money < S ? money / S : 1;      // short of money: share it by how short each stock is
+  items.forEach(x => { x.A = x.need * scale; x.sh = x.P > 0 ? Math.floor(x.A / x.P) : null; x.spend = x.sh === null ? x.A : x.sh * x.P; });
+  const spend = items.reduce((s, x) => s + x.spend, 0), total = old ? T : T + spend;
+  items.forEach(x => { x.after = x.h + x.spend; x.pNow = pctOf(x.h, T); x.pAfter = total ? x.after / total * 100 : 0; });
+  return { T, items, skipped, old, S, money, scale, spend, total, left: money ? money - spend : 0, short: scale < 1 };
 }
 function nsRefresh() {
   const out = document.getElementById('ns-out'); if (!out) return;
   set('ns-tot', fmtCr(nsT()));
-  set('ns-price-src', nsPriceNote());
-  const k = nsKey(NS.sym), held = nsHeld(k), name = k ? esc(held ? held.sym : k) : 'the stock', h = held ? held.value : 0;
-  const pa = document.getElementById('ns-pct'), am = document.getElementById('ns-amt');
-  if (!TG_ROWS.length || !(nsT() > 0)) { setHTML('ns-have', ''); out.innerHTML = 'Once your stock holdings are in, this works out the shares to add based on your stock total.'; return; }
-  setHTML('ns-have', held ? `<div class="ns-have">📌 Your family already holds <b>${held.units.toLocaleString('en-IN', { maximumFractionDigits: 3 })} shares</b> of ${esc(held.sym)}, worth <b>${fmtINR(Math.round(h))}</b> = <b>${tgFmtPct(pctOf(h, nsT()))}</b> of your stocks. This is counted below.</div>` : '');
-  const c = nsCalc(h);
-  if (pa) pa.placeholder = NS.last === 'amt' && c.w ? (c.w * 100).toFixed(2) : 'e.g. 4';
-  if (am) am.placeholder = NS.last === 'pct' && c.A > 0 ? '≈ ' + fmtINR(Math.round(c.A)) : '₹';
-  if (c.err) { out.innerHTML = `<span class="gain-neg">${c.err}</span>`; return; }
-  if (c.need) { out.innerHTML = 'Pick a star rating or type a target % (or an amount) to start.'; return; }
-  const pctTxt = (c.w * 100).toFixed(2) + '%', cell = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
-  if (c.out) {   // already above the target
-    out.innerHTML = `<div class="ns-big">Already above ${pctTxt}</div>${name} is ${tgFmtPct(pctOf(h, c.T))} of your stocks now, more than the ${pctTxt} target, so nothing needs to be added.` +
-      (c.sh ? ` To bring it down to the target you would remove about <b>${(-c.sh).toLocaleString('en-IN')} share${c.sh === -1 ? '' : 's'}</b> (${fmtINR(Math.round(-c.spend))}). Removing can create capital-gains tax.` : '');
-    return;
+  if (!TG_ROWS.length || !(nsT() > 0)) { out.innerHTML = 'Once your stock holdings are in, this works out how much to add based on your stock total.'; return; }
+  const c = nbCalc(), sk = c.skipped.length ? `<div class="ns-why">Left out: ${c.skipped.map(esc).join(', ')}.</div>` : '';
+  if (c.err) { out.innerHTML = `<span class="gain-neg">${c.err}</span>${sk}`; return; }
+  if (c.need) { out.innerHTML = `Pick one or more stocks. The target % fills in from the star rating, or type your own.${sk}`; return; }
+  const inr = n => fmtINR(Math.round(n)), noP = c.items.some(x => x.sh === null);
+  const rows = c.items.map(x => `<tr><td class="tg-stk">${esc(x.k)}${x.star ? ' <span style="font-size:10px">' + tgStarsTxt(x.star) + '</span>' : ''}<div class="muted" style="font-size:10px">${x.held ? 'you hold ' + inr(x.h) : 'new stock'} · target ${(x.w * 100).toFixed(1)}%</div></td>
+      <td class="num tg-hm">${tgFmtPct(x.pNow)}</td><td class="num tg-hm">${(x.w * 100).toFixed(2)}%</td>
+      <td class="num">${x.full ? '<span class="muted">already there</span>' : x.spend > 0 ? `<span class="gain-pos">+${inr(x.spend)}</span>` : '<span class="muted">₹0</span>'}</td>
+      <td class="num">${x.full ? '—' : x.sh === null ? '<span class="muted">type price</span>' : x.sh ? `<span class="tg-act buy">Add ${x.sh.toLocaleString('en-IN')}</span>` : '<span class="muted">under 1 share</span>'}</td>
+      <td class="num"><b>${x.pAfter.toFixed(2)}%</b></td></tr>`).join('');
+  const table = `<div class="table-wrap" style="margin-top:10px"><table class="data-table nb-table"><thead><tr><th class="tg-stk">Stock</th><th class="num tg-hm">Now</th><th class="num tg-hm">Target</th><th class="num">Add (₹)</th><th class="num">Shares</th><th class="num">After</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td class="tg-stk">Total</td><td class="tg-hm"></td><td class="num tg-hm">${(c.items.reduce((s, x) => s + x.w, 0) * 100).toFixed(2)}%</td><td class="num"><b>${inr(c.spend)}</b></td><td></td><td></td></tr></tfoot></table></div>`;
+  const cell = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
+  let big, why = '';
+  if (!(c.S > 0)) {
+    big = `<div class="ns-big">Already at the targets</div>${c.items.length === 1 ? esc(c.items[0].k) + ' is' : 'Every stock here is'} already at or above ${c.items.length === 1 ? 'its' : 'its own'} target %, so nothing needs to be added. Raise a target, or add another stock.`;
+  } else if (c.old) {
+    big = `<div class="ns-big">Move about <span class="gain-pos">${inr(c.spend)}</span> into ${c.items.length === 1 ? esc(c.items[0].k) : 'these ' + c.items.length + ' stocks'}</div>`;
+    why = `<div class="ns-why">To keep your total the same, take about ${inr(c.spend)} out of your other stocks: about ${(c.spend / Math.max(1, c.T - c.items.reduce((s, x) => s + x.h, 0)) * 100).toFixed(1)}% of each if you spread it evenly, or from the ones that are over target in the table below. Removing can create capital-gains tax.</div>`;
+  } else if (!c.money) {
+    const nNeed = c.items.filter(x => !x.full).length;
+    big = c.S > 0 ? `<div class="ns-big">You need about <span class="gain-pos">${inr(noP ? c.S : c.spend)}</span> of new money</div>to bring ${nNeed === 1 ? esc(c.items.find(x => !x.full).k) : nNeed + ' stocks'} to their target %${noP ? '' : ` in whole shares (${inr(c.S)} for the exact %)`}.${c.items.length > nNeed ? ' ' + (c.items.length - nNeed) + ' already at or above target.' : ''} Have less? Type the amount above and it will be shared out.`
+      : `<div class="ns-big">Already at the targets</div>Every stock here is already at or above its target %, so no new money is needed.`;
+    why = c.S > 0 ? `<div class="ns-why">Why not just target % × ${fmtCr(c.T)}? Because the new money makes your total bigger, so each stock needs a little more to keep up.</div>` : '';
+  } else if (c.short) {
+    big = `<div class="ns-big">${inr(c.money)} shared across ${c.items.filter(x => !x.full).length} stock${c.items.filter(x => !x.full).length === 1 ? '' : 's'}</div>Reaching every target needs about <b>${inr(c.S)}</b>, so the money is shared in proportion to how short each stock is (${(c.scale * 100).toFixed(0)}% of the way there). Add more later to close the gap.`;
+  } else {
+    big = `<div class="ns-big">All targets reached with <span class="gain-pos">${inr(c.spend)}</span></div>${c.left >= 1 ? `<b>${inr(c.left)}</b> of your ${inr(c.money)} is left over: add another stock, or raise a target.` : 'That uses your money.'}`;
   }
-  if (c.sh === null) { out.innerHTML = `<div class="ns-big">About <span class="gain-pos">${fmtINR(Math.round(c.A))}</span> more for ${name}</div>That makes it <b>${pctTxt}</b> of your stocks. Type the price per share to see how many shares that is.`; return; }
-  if (c.sh === 0) { out.innerHTML = held && NS.last === 'pct' && c.A < c.P
-      ? `<div class="ns-big">Already at about ${pctTxt}</div>${name} is ${tgFmtPct(pctOf(h, c.T))} of your stocks now. Reaching the target exactly needs less than one more share, so nothing needs to be added.`
-      : `At ${fmtINR(c.P)} a share, ${fmtINR(Math.round(c.A))} does not buy one whole share. One share would add <b>${(c.P / (c.old ? c.T : c.T + c.P) * 100).toFixed(2)}%</b> of your stocks.`; return; }
-  out.innerHTML = `<div class="ns-big">Add <span class="gain-pos">${c.sh.toLocaleString('en-IN')} share${c.sh === 1 ? '' : 's'}</span> of ${name}</div>
-    <div>About <b>${fmtINR(Math.round(c.spend))}</b> at ${fmtINR(c.P)} a share. ${held ? 'With what you hold, it' : 'It'} becomes <b>${c.pAfter.toFixed(2)}%</b> of your stocks${NS.last === 'pct' ? ` (target ${pctTxt}; a little under, as only whole shares are counted)` : ''}.</div>
-    <div class="ns-row">${held ? cell('You hold now', fmtINR(Math.round(h)) + ' · ' + tgFmtPct(pctOf(h, c.T))) : cell('Stocks now', fmtCr(c.T))}${cell(c.old ? 'Moved into ' + (k || 'it') : 'New money needed', fmtINR(Math.round(c.spend)))}${held ? cell(name + ' after', fmtINR(Math.round(c.after))) : ''}${cell('Stocks after', fmtCr(c.total))}${c.old ? cell('Take out of the others', fmtINR(Math.round(c.spend))) : ''}</div>
-    ${c.old
-      ? `<div class="ns-why">To keep your total the same, remove about <b>${fmtINR(Math.round(c.spend))}</b> from your other stocks: about ${(c.spend / (c.T - c.h) * 100).toFixed(1)}% of each if you spread it evenly, or from the ones that are over target in the table below.</div>`
-      : NS.last === 'pct' ? `<div class="ns-why">Why not just ${pctTxt} of ${fmtCr(c.T)} (${fmtINR(Math.round(c.w * c.T))})${held ? ' minus what you hold' : ''}? Because the new money makes your total bigger. ${fmtINR(Math.round(c.A))} is the amount that gets it to ${pctTxt} once it is added.</div>` : ''}`;
+  const kpis = `<div class="ns-row">${cell('Stocks now', fmtCr(c.T))}${cell(c.old ? 'Moved' : 'New money used', inr(c.spend))}${!c.old && c.money ? cell('Left over', inr(Math.max(0, c.left))) : ''}${cell('Stocks after', fmtCr(c.total))}</div>`;
+  out.innerHTML = big + kpis + table + (noP ? '<div class="ns-why">Type the price per share for stocks with no price to see the share count.</div>' : '') + why + sk +
+    `<div class="ns-why">Whole shares only, rounded down, so each stock ends a little under its target.</div>`;
 }
 // ── Reset buttons: delete the whole stock list or fund list, then start again from a fresh holdings file.
 // The pop-up only asks; the deleting happens after the client taps ✅ on their own Telegram (Reset.gs).
@@ -4166,6 +4220,7 @@ async function loadEma40() {
     catch (e) { /* keep the last one */ }
   }
   if (LAST_MODEL) renderHome(LAST_MODEL);
+  if (document.getElementById('nb-adds')) setHTML('nb-adds', nbAddsHTML());   // Plan → Stocks: the 🟢 quick-add chip
 }
 const E40_MIN_ALLOC = 1.5;   // the Home tile only lists stocks that are at least this % of the client's stocks (Telegram alerts list them all)
 function e40HTML(d) {
