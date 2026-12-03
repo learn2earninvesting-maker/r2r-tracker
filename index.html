@@ -487,9 +487,9 @@
   .fam-bar { display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px; }
   /* (3 Dec 2026) R2R Watchlist Universe button, top right of Home, in line with the family names */
   .top-row { display:flex;align-items:flex-start;gap:12px; } .top-row .fam-bar { flex:1;min-width:0; }
-  .wl-top { display:none;margin:0 0 16px auto;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:#E3D9FA;border:1.5px solid #6B4FBB;box-shadow:0 2px 8px rgba(107,79,187,.18);color:#3E2A8C;text-decoration:none;flex:none; }
-  .wl-top b { color:#3E2A8C; } .wl-top .ar { color:#6B4FBB; }
-  :root[data-theme="dark"] .wl-top { background:#2E2648;border-color:#A78BFA;color:#E4DBFF; } :root[data-theme="dark"] .wl-top b { color:#E4DBFF; } :root[data-theme="dark"] .wl-top .ar { color:#C3B2F5; }
+  .wl-top { display:none;margin:0 0 16px auto;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:#6B4FBB;border:1.5px solid #5A3FA8;box-shadow:0 3px 10px rgba(107,79,187,.30);color:#fff;text-decoration:none;flex:none; }
+  .wl-top b { color:#fff; } .wl-top small { color:rgba(255,255,255,.85) !important; } .wl-top .ar { color:#fff; } .wl-top:hover { filter:brightness(1.08); }
+  :root[data-theme="dark"] .wl-top { background:#7C5FD6;border-color:#A78BFA; }
   body:not([data-tab]) .wl-top, body[data-tab=""] .wl-top, body[data-tab="overview"] .wl-top { display:flex; }
   .wl-top:hover { filter:brightness(.97); } .wl-top .i { font-size:18px; } .wl-top b { display:block;font-size:14px;font-weight:800; } .wl-top small { display:block;font-size:11px;color:var(--text2, var(--text3)); } .wl-top .ar { font-size:18px;font-weight:800; }
   @media (max-width:699px) { .wl-top { padding:7px 10px;gap:6px;border-radius:12px; } .wl-top small { display:none; } .wl-top b { font-size:12px; } .wl-top .i, .wl-top .ar { font-size:14px; } .top-row { flex-direction:column-reverse;gap:0; } .wl-top { margin:0 0 10px auto; } }
