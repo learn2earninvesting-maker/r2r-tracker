@@ -846,6 +846,27 @@
   a.tv { display:inline-flex;align-items:center;justify-content:center;margin-left:6px;padding:2px 3px;border-radius:5px;color:var(--teal, #0f7f78);background:rgba(15,127,120,.08);vertical-align:-2px;text-decoration:none;line-height:0; }
   a.tv:hover { background:rgba(15,127,120,.18); } .tup a.tv { color:#6B4FBB;background:rgba(107,79,187,.1); } .brr a.tv { color:#1E6B3F;background:rgba(30,107,63,.1); } .brr.frs a.tv { color:#2B59C3;background:rgba(43,89,195,.1); }
   .e40 a.tv { color:#fff;background:rgba(255,255,255,.18); }
+  /* Home on laptops (Option C) */
+  .hw-top { display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start; }
+  .hw-top .cls-btn .amt, .hw-top .cls-btn .p { white-space:nowrap; }
+  @media (max-width:1349px) { .hw-top { grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px; } .hw-top .home-donut { grid-template-columns:190px minmax(0,1fr);gap:18px;padding:20px; } .hw-top .home-donut svg { width:180px;height:180px; } .hw-top .cls-btn { gap:9px;font-size:14px; } .hw-top .cls-btn .p { width:40px; } }
+  .hw-quick .qcards { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px; }
+  .hs-head { display:flex;justify-content:space-between;align-items:center;gap:16px;margin:26px 0 12px; }
+  .hs-head > span { font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text3); }
+  .hs-head .wl-btn { min-height:auto;padding:8px 14px;max-width:360px; } .hs-head .wl-btn .a { font-size:14px; } .hs-head .wl-btn .b { font-size:12px; }
+  .hs-cards { display:grid;gap:12px; }
+  .hs-card { text-align:left;border:2px solid transparent;border-radius:14px;padding:14px;background:var(--bg);cursor:pointer;min-height:150px;display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit;transition:transform .12s; }
+  .hs-card:hover:not(:disabled) { transform:translateY(-2px); } .hs-card.on { border-color:var(--c); }
+  .hs-card .t { font-size:12px;font-weight:800;color:var(--c); } .hs-card .n { font-size:30px;font-weight:800;color:var(--c);line-height:1; }
+  .hs-card .s { font-size:11px;color:var(--text2); } .hs-card .chips { display:flex;flex-wrap:wrap;gap:4px;margin-top:auto; }
+  .hs-chip { font-size:10px;font-weight:700;background:#fff;border-radius:99px;padding:2px 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  .hs-card.zero { opacity:.55;cursor:default; }
+  .hs-hint { font-size:11px;color:var(--text3);margin:8px 0 6px; }
+  .hs-panel > div, .hs-panel > details { margin-bottom:0; }
+  details.howto { margin-top:8px; } details.howto > summary { font-size:11px;color:var(--text3);cursor:pointer;list-style:none; } details.howto > summary::-webkit-details-marker { display:none; }
+  details.howto[open] > summary { margin-bottom:4px; } details.howto > div { margin-top:0; }
+  :root[data-theme="dark"] .hs-card { background:color-mix(in srgb, var(--c) 16%, var(--card, #1c1f22)); } :root[data-theme="dark"] .hs-card .t, :root[data-theme="dark"] .hs-card .n { color:color-mix(in srgb, var(--c) 45%, #fff); }
+  :root[data-theme="dark"] .hs-chip { background:rgba(255,255,255,.12);color:#fff !important; }
   .tup { background:#ECE6FA;border-radius:14px;padding:12px 14px;margin-bottom:14px; }
   .tup h4 { margin:0 0 2px;font-size:13px;font-weight:800;color:#6B4FBB; } .tup .tup-sub { font-size:11px;color:var(--text2);margin-bottom:6px; }
   .tup .rowx { border-top:1px solid rgba(107,79,187,.2);padding:7px 0; } .tup .a { font-weight:800; } .tup .b { font-size:11px;color:var(--text2); }
@@ -3765,6 +3786,48 @@ function upcomingMonth(d) {
 function upcomingHTML(ev, emptyMsg) {
   return `<div class="upc"><h4>Upcoming this month</h4>${ev.length ? ev.map(e => `<div class="rowx"><div><div class="a">${esc(e.a)}</div><div class="b">${e.b}</div></div><div class="c">${e.c}</div></div>`).join('') : `<div class="note" style="margin:0">${emptyMsg}</div>`}</div>`;
 }
+// ── Home on laptops (3 Dec 2026, "Option C"): your money on top (donut | upcoming + liabilities), the quick links in a row,
+//    then "Your stocks today" as equal summary cards (count + names). Tap a card to open its full list underneath; one list
+//    open at a time. Long tile explanations fold into "ⓘ How this list is made". Phones and tablets keep the single column.
+let HOME_WIDE = window.matchMedia('(min-width:1100px)').matches;
+let HOME_SIG = (() => { try { return localStorage.getItem('r2r_home_sig') || ''; } catch (e) { return ''; } })();
+window.matchMedia('(min-width:1100px)').addEventListener('change', m => { HOME_WIDE = m.matches; if (LAST_MODEL) renderHome(LAST_MODEL); });
+function homeSig(k) {
+  HOME_SIG = HOME_SIG === k ? 'none' : k; try { localStorage.setItem('r2r_home_sig', HOME_SIG); } catch (e) {}
+  const y = window.scrollY; if (LAST_MODEL) renderHome(LAST_MODEL); window.scrollTo(0, y);
+}
+function homeCards(d) {
+  const cut = E40D && E40D.cut ? E40D.cut : 4;
+  return [
+    { k: 'e40', ic: '🔻', t: 'Below 40W EMA', sub: `${cut}%+ under the 40-week average`, c: '#B3261E', bg: '#FCE9E7', list: e40Rows(d), nm: x => x.s, html: e40HTML },
+    { k: 'tup', ic: '🚀', t: 'Top-up candidates', sub: 'Your stocks at the top of their base', c: '#6B4FBB', bg: '#ECE6FA', list: tupRows(d), nm: x => x.s, html: tupHTML },
+    { k: 'brr', ic: '⭐', t: 'Best risk-reward', sub: 'In value range, near the 40W average', c: '#1E6B3F', bg: '#E3F3E8', list: brrRows(d), nm: x => x.n || x.code, html: brrHTML },
+    { k: 'frs', ic: '🛒', t: 'Fresh add zone', sub: 'Trend has just turned up', c: '#2B59C3', bg: '#E2EAFB', list: frsRows(d), nm: x => x.n || x.code, html: frsHTML },
+    { k: 'nwl', ic: '📋', t: 'Not on watchlist', sub: 'Outside R2R research', c: '#5B4B8A', bg: '#EEEAF7', list: nwlRows(d), nm: x => x.sym, html: nwlHTML },
+  ].filter(x => Array.isArray(x.list));   // a list the backend doesn't send yet → no card
+}
+// the tile's long footer → a fold-out "How this list is made" line
+const homeFold = h => String(h).replace(/<div class="(tup-foot|brr-foot)">([\s\S]*)<\/div><\/div>\s*$/, '<details class="howto"><summary>ⓘ How this list is made · for education only</summary><div class="$1">$2</div></details></div>')
+  .replace('<details class="nwl">', '<details class="nwl" open>');
+function homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) {
+  const cards = homeCards(d);
+  let open = cards.find(c => c.k === HOME_SIG && c.list.length) ? HOME_SIG : HOME_SIG === 'none' ? '' : ((cards.find(c => c.list.length) || {}).k || '');
+  const chip = (c, n) => `<span class="hs-chip" style="color:${c.c}">${esc(n)}</span>`;
+  const card = c => { const n = c.list.length, on = open === c.k;
+    return `<button type="button" class="hs-card${on ? ' on' : ''}${n ? '' : ' zero'}" style="--c:${c.c};--bg:${c.bg}" ${n ? `onclick="homeSig('${c.k}')" aria-expanded="${on}"` : 'disabled'}>
+      <span class="t">${c.ic} ${c.t}</span><span class="n">${n}</span><span class="s">${n ? c.sub : 'None today'}</span>
+      <span class="chips">${c.list.slice(0, 4).map(x => chip(c, c.nm(x))).join('')}${n > 4 ? chip(c, '+' + (n - 4)) : ''}</span></button>`; };
+  const oc = cards.find(c => c.k === open);
+  return `<div class="hw-top"><div class="stack">
+      <div class="home-donut">${`<div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div>`}</div>
+      <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
+    </div><div class="stack">${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}</div></div>
+    <div class="hw-quick">${quick}</div>
+    <div class="hs-head"><span>Your stocks today</span><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a></div>
+    ${cards.length ? `<div class="hs-cards" style="grid-template-columns:repeat(${cards.length},minmax(0,1fr))">${cards.map(card).join('')}</div>
+    <div class="hs-hint">${oc ? `▲ ${oc.ic} ${oc.t} is open below · tap another card to switch, or the same card to close` : 'Tap a card to see its stocks'}</div>
+    ${oc ? `<div class="hs-panel">${homeFold(oc.html(d))}</div>` : ''}` : '<div class="note">Your stock lists appear here after the daily market-close update.</div>'}`;
+}
 function renderHome(d) {
   const homeVal = d.assets.filter(isHome).reduce((s, a) => s + a.value, 0), corpus = d.totalAssets - homeVal;
   const m = {};
@@ -3790,10 +3853,10 @@ function renderHome(d) {
   setHTML('home-body', !d.assets.length ? empty('No assets yet. Add them in the Assets tab of your sheet.') : `
     <div class="pg-head"><div><div class="pg-kicker">${esc(d.client || 'Your family')} · net worth</div><div class="pg-big">${fmtCr(d.netWorth)}</div></div>
       <div class="pills"><div class="pill mint"><span>Assets</span><b>${fmtCr(d.totalAssets)}</b></div><div class="pill blush"><span>Loans</span><b style="color:var(--neg)">${d.totalLiab ? fmtCr(d.totalLiab) : '₹0'}</b></div><div class="pill blue"><span>Investable corpus</span><b>${fmtCr(corpus)}</b></div></div></div>
-    <div class="home-grid"><div class="stack">
+    ${HOME_WIDE ? homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) : `<div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${e40HTML(d)}${tupHTML(d)}${brrHTML(d)}${frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${e40HTML(d)}${tupHTML(d)}${brrHTML(d)}${frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
@@ -4226,6 +4289,11 @@ async function loadExtras() {
   if (LAST_MODEL) { renderGoals(LAST_MODEL); renderMore(LAST_MODEL); }
 }
 // ── Home tile: the client's shares that are not on the R2R watchlist (CLIENT WATCHLIST LIVE, Active stocks, sent by Targets.gs)
+function nwlRows(d) {
+  const L = nsList(); if (!L.length) return null;   // watchlist not loaded yet
+  const stk = tgRowsOf(d).filter(r => !r.etf);
+  return stk.filter(r => !(TG_STARS.codes || {})[r.sym] && !wlFind(r, L));
+}
 function nwlHTML(d) {
   const L = nsList(); if (!L.length) return '';   // watchlist not loaded yet
   const rows = tgRowsOf(d), stk = rows.filter(r => !r.etf), tot = stk.reduce((s, r) => s + r.value, 0);
@@ -4254,6 +4322,11 @@ async function loadEma40() {
   if (document.getElementById('nb-adds')) setHTML('nb-adds', nbAddsHTML());   // Plan → Stocks: the 🟢 quick-add chip
 }
 const E40_MIN_ALLOC = 1.5;   // the Home tile only lists stocks that are at least this % of the client's stocks (Telegram alerts list them all)
+function e40Rows(d) {
+  const e = E40D; if (!e || !e.ok || !e.checked) return null;
+  const rows = tgRowsOf(d), tot = rows.reduce((s, r) => s + r.value, 0);
+  return e.list.map(x => { const r = rows.find(y => y.sym === x.s); return r ? Object.assign({ al: tot ? pctOf(r.value, tot) : 0 }, x) : null; }).filter(x => x && x.al >= E40_MIN_ALLOC);
+}
 function e40HTML(d) {
   const e = E40D;
   if (!e || !e.ok || !e.checked) return '';
