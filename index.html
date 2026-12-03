@@ -843,6 +843,9 @@
   :root[data-theme="dark"] .brr h4, :root[data-theme="dark"] .brr .c { color:#7FD8A3; } :root[data-theme="dark"] .brr-go, :root[data-theme="dark"] .brr .new-tag { background:#2E8B57; }
   .brr.frs { background:#E2EAFB; } .brr.frs h4, .brr.frs .c { color:#2B59C3; } .brr.frs .rowx { border-top-color:rgba(43,89,195,.2); } .brr.frs .brr-go, .brr.frs .new-tag { background:#2B59C3; }
   :root[data-theme="dark"] .brr.frs { background:#232E4A; } :root[data-theme="dark"] .brr.frs h4, :root[data-theme="dark"] .brr.frs .c { color:#A6BEFF; } :root[data-theme="dark"] .brr.frs .brr-go, :root[data-theme="dark"] .brr.frs .new-tag { background:#2B59C3; }
+  a.tv { display:inline-flex;align-items:center;justify-content:center;margin-left:6px;padding:2px 3px;border-radius:5px;color:var(--teal, #0f7f78);background:rgba(15,127,120,.08);vertical-align:-2px;text-decoration:none;line-height:0; }
+  a.tv:hover { background:rgba(15,127,120,.18); } .tup a.tv { color:#6B4FBB;background:rgba(107,79,187,.1); } .brr a.tv { color:#1E6B3F;background:rgba(30,107,63,.1); } .brr.frs a.tv { color:#2B59C3;background:rgba(43,89,195,.1); }
+  .e40 a.tv { color:#fff;background:rgba(255,255,255,.18); }
   .tup { background:#ECE6FA;border-radius:14px;padding:12px 14px;margin-bottom:14px; }
   .tup h4 { margin:0 0 2px;font-size:13px;font-weight:800;color:#6B4FBB; } .tup .tup-sub { font-size:11px;color:var(--text2);margin-bottom:6px; }
   .tup .rowx { border-top:1px solid rgba(107,79,187,.2);padding:7px 0; } .tup .a { font-weight:800; } .tup .b { font-size:11px;color:var(--text2); }
@@ -2020,7 +2023,7 @@ function renderBrokerTab(d, tab, bodyId, filter, emptyMsg) {
   }
   html += sortBar(tab);
   const multi = plats.length > 1;
-  const cols = [['Name', a => `<span style="color:var(--text)">${esc(a.ticker || a.name)}</span>${a.company && a.company !== a.ticker ? `<div class="muted" style="font-size:10px">${esc(a.company)}</div>` : ''}`],
+  const cols = [['Name', a => `<span style="color:var(--text)">${esc(a.ticker || a.name)}</span>${a.ticker ? tvA(a.ticker) : ''}${a.company && a.company !== a.ticker ? `<div class="muted" style="font-size:10px">${esc(a.company)}</div>` : ''}`],
     multi && ['Platform', a => esc([a.platform, a.holder].filter(Boolean).join(' · '))],
     ['Qty', a => a.units === null ? '' : a.units.toLocaleString('en-IN', { maximumFractionDigits: 3 }), 1],
     ['Avg price', a => a.avg === null ? '' : a.avg.toLocaleString('en-IN', { maximumFractionDigits: 2 }), 1],
@@ -2052,6 +2055,19 @@ let TG = {}, TG_ROWS = [], TG_FRESH = 0, TG_SAVE_T = null, TG_SERVER = 'unknown'
 const TG_LS = () => 'r2r_targets_' + (DEMO ? 'demo' : (AUTH && AUTH.c) || 'x');
 const tgView = () => '*';   // Stock Allocation Help is always the whole family together (no per-member targets)
 const tgMine = () => (TG[tgView()] = TG[tgView()] || {});
+// ── TradingView chart link next to every stock (3 Dec 2026). NSE by default; a 6-digit code is BSE.
+// TradingView writes & and - in NSE codes as _ (M&M → NSE:M_M, BAJAJ-AUTO → NSE:BAJAJ_AUTO).
+function tvSym(sym) {
+  const s = String(sym || '').toUpperCase().replace(/\s+/g, ''), m = s.match(/^(NSE|BSE|BOM):(.+)$/);
+  const code = m ? m[2] : s, ex = m ? (m[1] === 'NSE' ? 'NSE' : 'BSE') : /^\d{6}$/.test(code) ? 'BSE' : 'NSE';
+  return ex + ':' + code.replace(/[&-]/g, '_');
+}
+const tvUrl = sym => 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(tvSym(sym));
+const TV_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M1.5 12.5 6 8l3 3 5.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4.5h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function tvA(sym) {
+  if (!sym || !/[A-Z0-9]/i.test(String(sym))) return '';
+  return `<a class="tv" href="${tvUrl(sym)}" target="_blank" rel="noopener" title="Open the ${esc(String(sym))} chart on TradingView" aria-label="${esc(String(sym))} chart on TradingView" onclick="event.stopPropagation()">${TV_ICON}</a>`;
+}
 const tgSym = a => String(a.ticker || a.name || '').toUpperCase().replace(/^(NSE|BOM|BSE):/, '').trim();
 (function tgInit() { try { TG = JSON.parse(localStorage.getItem(TG_LS()) || '{}') || {}; } catch (e) { TG = {}; } })();
 // ⭐ star ratings from the R2R watchlist (Targets.gs reads the watchlist sheet) and the suggested % for each rating.
@@ -2448,7 +2464,7 @@ function renderRebalance(d) {
     return `<button class="tg-sug" onclick="tgUse(${i})" title="Use ${v}% as the target">${v}%</button><div class="muted" style="font-size:10px">${n}★ band ${tgBand(n)}</div>`; };
   const body = TG_ROWS.map((r, i) => `<tr id="tg-r${i}">
       <td class="num tg-hm">${i + 1}</td>
-      <td class="tg-stk"><span style="color:var(--text)">${esc(r.sym)}</span>${r.etf ? ' <span class="tag" style="font-size:9px;padding:1px 5px;margin-left:4px">ETF</span>' : ''}${r.name && r.name.toUpperCase() !== r.sym ? `<div class="muted" style="font-size:10px">${esc(r.name)}</div>` : ''}${tgStarOf(r) ? `<div class="tg-stars" title="${tgStarOf(r)}-star on the R2R watchlist">${tgStarsTxt(tgStarOf(r))}</div>` : ''}</td>
+      <td class="tg-stk"><span style="color:var(--text)">${esc(r.sym)}</span>${tvA(r.sym)}${r.etf ? ' <span class="tag" style="font-size:9px;padding:1px 5px;margin-left:4px">ETF</span>' : ''}${r.name && r.name.toUpperCase() !== r.sym ? `<div class="muted" style="font-size:10px">${esc(r.name)}</div>` : ''}${tgStarOf(r) ? `<div class="tg-stars" title="${tgStarOf(r)}-star on the R2R watchlist">${tgStarsTxt(tgStarOf(r))}</div>` : ''}</td>
       <td class="num">${r.cmp ? r.cmp.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '<span class="muted">no price</span>'}</td>
       <td class="num tg-hm">${fmtINR(Math.round(r.value))}<div class="muted" style="font-size:10px">${r.units.toLocaleString('en-IN', { maximumFractionDigits: 3 })} sh</div></td>
       <td class="num" id="tg-cur${i}"></td>
@@ -2696,7 +2712,7 @@ function nsRefresh() {
   if (c.err) { out.innerHTML = `<span class="gain-neg">${c.err}</span>${sk}`; return; }
   if (c.need) { out.innerHTML = `Pick one or more stocks. The target % fills in from the star rating, or type your own.${sk}`; return; }
   const inr = n => fmtINR(Math.round(n)), noP = c.items.some(x => x.sh === null);
-  const rows = c.items.map(x => `<tr><td class="tg-stk">${esc(x.k)}${x.star ? ' <span style="font-size:10px">' + tgStarsTxt(x.star) + '</span>' : ''}<div class="muted" style="font-size:10px">${x.held ? 'you hold ' + inr(x.h) : 'new stock'} · target ${(x.w * 100).toFixed(1)}%</div></td>
+  const rows = c.items.map(x => `<tr><td class="tg-stk">${esc(x.k)}${tvA(x.k)}${x.star ? ' <span style="font-size:10px">' + tgStarsTxt(x.star) + '</span>' : ''}<div class="muted" style="font-size:10px">${x.held ? 'you hold ' + inr(x.h) : 'new stock'} · target ${(x.w * 100).toFixed(1)}%</div></td>
       <td class="num tg-hm">${tgFmtPct(x.pNow)}</td><td class="num tg-hm">${(x.w * 100).toFixed(2)}%</td>
       <td class="num nb-amt">${x.full ? '<span class="muted">already there</span>' : x.spend > 0 ? `<span class="gain-pos">+${inr(x.spend)}</span>` : '<span class="muted">₹0</span>'}</td>
       <td class="num">${x.full ? '<span class="muted nb-m">already there</span><span class="nb-d">—</span>' : x.sh === null ? '<span class="muted">type price</span>' : x.sh ? `<span class="tg-act buy">Add ${x.sh.toLocaleString('en-IN')}</span>` : '<span class="muted">under 1 share</span>'}${!x.full && x.spend > 0 ? `<div class="nb-m gain-pos" style="font-size:11px;margin-top:3px">+${inr(x.spend)}</div>` : ''}</td>
@@ -4218,7 +4234,7 @@ function nwlHTML(d) {
   if (!out.length) return '';
   const v = out.reduce((s, r) => s + r.value, 0);
   return `<details class="nwl"><summary><div><h4>📋 Your stocks not on the R2R watchlist</h4><div class="nwl-sub">${out.length} of your ${stk.length} stocks · ${pctOf(v, tot).toFixed(1)}% of your stock value</div></div><span class="tg"><span class="op">Show</span><span class="cl">Hide</span></span></summary>
-    ${out.map(r => `<div class="rowx"><div><div class="a">${esc(r.sym)}</div>${r.name && r.name.toUpperCase() !== r.sym ? `<div class="b">${esc(r.name)}</div>` : ''}</div><div class="c">${fmtCr(r.value)}<small style="display:block;font-weight:600;font-size:10px;color:var(--text2)">${pctOf(r.value, tot).toFixed(1)}% of your stocks</small></div></div>`).join('')}
+    ${out.map(r => `<div class="rowx"><div><div class="a">${esc(r.sym)}${tvA(r.sym)}</div>${r.name && r.name.toUpperCase() !== r.sym ? `<div class="b">${esc(r.name)}</div>` : ''}</div><div class="c">${fmtCr(r.value)}<small style="display:block;font-weight:600;font-size:10px;color:var(--text2)">${pctOf(r.value, tot).toFixed(1)}% of your stocks</small></div></div>`).join('')}
     <div class="nwl-note">These are not covered by R2R research, so they have no star rating, Stocks X-ray analysis or watchlist alerts. ETFs are left out. For education only, not a buy or sell recommendation.</div></details>`;
 }
 function askExtras() { if (Date.now() - EXTRAS_AT > 60000) { EXTRAS_AT = Date.now(); loadExtras(); loadEma40(); } }
@@ -4249,7 +4265,7 @@ function e40HTML(d) {
   const smallTxt = small ? `${small} smaller holding${small === 1 ? '' : 's'} (under ${E40_MIN_ALLOC}% of your stocks) also below, not shown` : '';
   if (!list.length) return `<div class="e40 ok"><h4>✅ None of your main stocks are ${e.cut}% or more below the 40W EMA</h4><div class="e40-sub" style="margin:0">As of ${day}'s close${smallTxt ? ' · ' + smallTxt : ''}</div></div>`;
   return `<div class="e40"><h4>🔻 Your stocks below 40W EMA as of ${day}</h4><div class="e40-sub">${list.length} stock${list.length === 1 ? '' : 's'} closed ${e.cut}% or more below the 40-week average · ${E40_MIN_ALLOC}%+ of your stocks</div>
-    ${list.map(x => `<div class="rowx"><div><div class="a">${esc(x.s)}</div><div class="b">Close ${inr2(x.px)} · 40W EMA ${inr2(x.ema)}</div></div><div class="c">−${Math.abs(x.dist).toFixed(1)}%<small>${x.al.toFixed(1)}% of your stocks</small></div></div>`).join('')}
+    ${list.map(x => `<div class="rowx"><div><div class="a">${esc(x.s)}${tvA(x.s)}</div><div class="b">Close ${inr2(x.px)} · 40W EMA ${inr2(x.ema)}</div></div><div class="c">−${Math.abs(x.dist).toFixed(1)}%<small>${x.al.toFixed(1)}% of your stocks</small></div></div>`).join('')}
     <button type="button" class="e40-note" onclick="switchTab('rebalance')"><span class="t">⚠️ Consider reviewing the allocation to these holdings to manage risk. This is not a buy or sell recommendation.</span><span class="go">Plan allocation →</span></button>
     <div class="e40-foot">${smallTxt ? smallTxt + ' · ' : ''}Updated after market close · for education only</div></div>`;
 }
@@ -4294,7 +4310,7 @@ function tupHTML(d) {
   const day = e.asOf === ymd ? 'today' : (() => { const p = String(e.asOf).split('-').map(Number); return p.length === 3 ? p[2] + ' ' + MONTHS[p[1] - 1] : 'the last market day'; })();
   return `<div class="tup"><h4>🚀 Top-up candidates in your portfolio</h4>
     <div class="tup-sub">${list.length} of your R2R watchlist stock${list.length === 1 ? '' : 's'} at the top of ${list.length === 1 ? 'its' : 'their'} base with the trend-weakens level close by (the watchlist's Top-up candidates), still under the % ${list.length === 1 ? 'its' : 'their'} star rating suggests · as of ${day}'s close</div>
-    ${list.map(x => `<div class="rowx"><div><div class="a">${esc(x.s)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}</div><div class="b">Close ${inr2(x.px)} · ${tupBase(x, inr2)}${x.stop > 0 && x.stop < x.px ? ` · ↘️ trend weakens below ${inr2(x.stop)} (${(x.down || (1 - x.stop / x.px) * 100).toFixed(1)}% away)` : ''}</div></div>
+    ${list.map(x => `<div class="rowx"><div><div class="a">${esc(x.s)}${tvA(x.s)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}</div><div class="b">Close ${inr2(x.px)} · ${tupBase(x, inr2)}${x.stop > 0 && x.stop < x.px ? ` · ↘️ trend weakens below ${inr2(x.stop)} (${(x.down || (1 - x.stop / x.px) * 100).toFixed(1)}% away)` : ''}</div></div>
       <div class="c">${x.al.toFixed(1)}%<small>of your stocks · suggested ${x.band}</small></div></div>`).join('')}
     <button type="button" class="tup-go" onclick="switchTab('rebalance')">Plan allocation →</button>
     <div class="tup-foot">Base top = the top of the price range the stock has been building · ↘️ the level where its trend weakens. Same stocks as the watchlist's Top-up candidates, from your own holdings. Suggested % comes from the star rating; stocks already at or close to it are not listed. Updated after market close · for education only, not a buy or sell recommendation.</div></div>`;
@@ -4326,7 +4342,7 @@ function brrHTML(d) {
   const range = x => x.lo != null && x.hi != null && x.lo !== x.hi ? `${inr2(x.lo)}–${inr2(x.hi)}` : x.hi != null ? inr2(x.hi) : '';
   return `<div class="brr"><h4>⭐ Best risk-reward on the R2R watchlist</h4>
     <div class="brr-sub">${list.length} stock${list.length === 1 ? '' : 's'} at good risk reward right now${nNew ? ` · ${nNew === list.length ? 'none' : nNew} ${nNew === list.length ? 'of them in your portfolio yet' : 'not in your portfolio yet'}` : ''}${list.length > nNew ? ` · ${list.length - nNew} you hold below the % ${list.length - nNew === 1 ? 'its' : 'their'} star rating suggests` : ''}</div>
-    ${show.map(x => `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${x.held ? '' : '<span class="new-tag">NEW FOR YOU</span>'}</div><div class="b">Close ${inr2(x.cmp)}${range(x) ? ' · best value range ' + range(x) : ''} · ${esc(x.why)}${x.sec ? ' · ' + esc(x.sec) : ''}</div></div>
+    ${show.map(x => `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${x.held ? '' : '<span class="new-tag">NEW FOR YOU</span>'}</div><div class="b">Close ${inr2(x.cmp)}${range(x) ? ' · best value range ' + range(x) : ''} · ${esc(x.why)}${x.sec ? ' · ' + esc(x.sec) : ''}</div></div>
       <div class="c">${x.held ? x.al.toFixed(1) + '%' : 'Not held'}<small>${x.held ? 'of your stocks · ' : ''}${x.band ? 'suggested ' + x.band : 'no star band'}</small></div></div>`).join('')}
     ${list.length > MAX ? `<div class="b" style="padding:6px 0">+${list.length - MAX} more on the <a href="${XR_WL_URL}" target="_blank" rel="noopener">R2R Watchlist Universe</a></div>` : ''}
     <button type="button" class="brr-go" onclick="brrPlan('best')">Plan new money with these →</button>
@@ -4349,7 +4365,7 @@ function frsHTML(d) {
   const range = x => x.lo != null && x.hi != null && x.lo !== x.hi ? `${inr2(x.lo)}–${inr2(x.hi)}` : x.hi != null ? inr2(x.hi) : '';
   return `<div class="brr frs"><h4>🛒 Fresh add zone on the R2R watchlist</h4>
     <div class="brr-sub">${list.length} stock${list.length === 1 ? '' : 's'} where the long-term trend has just turned up again${nNew ? ` · ${nNew === list.length ? 'none of them in your portfolio yet' : nNew + ' not in your portfolio yet'}` : ''}${list.length > nNew ? ` · ${list.length - nNew} you hold below the % ${list.length - nNew === 1 ? 'its' : 'their'} star rating suggests` : ''}</div>
-    ${show.map(x => `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${x.held ? '' : '<span class="new-tag">NEW FOR YOU</span>'}</div><div class="b">Close ${inr2(x.cmp)} · ${frsWhat(x, inr2)}${x.st > 0 && x.st < x.cmp ? ` · ↘️ trend weakens below ${inr2(x.st)} (${(x.down || (1 - x.st / x.cmp) * 100).toFixed(1)}% away)` : ''}${range(x) ? ' · best value range ' + range(x) : ''}${x.sec ? ' · ' + esc(x.sec) : ''}</div></div>
+    ${show.map(x => `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${x.held ? '' : '<span class="new-tag">NEW FOR YOU</span>'}</div><div class="b">Close ${inr2(x.cmp)} · ${frsWhat(x, inr2)}${x.st > 0 && x.st < x.cmp ? ` · ↘️ trend weakens below ${inr2(x.st)} (${(x.down || (1 - x.st / x.cmp) * 100).toFixed(1)}% away)` : ''}${range(x) ? ' · best value range ' + range(x) : ''}${x.sec ? ' · ' + esc(x.sec) : ''}</div></div>
       <div class="c">${x.held ? x.al.toFixed(1) + '%' : 'Not held'}<small>${x.held ? 'of your stocks · ' : ''}${x.band ? 'suggested ' + x.band : 'no star band'}</small></div></div>`).join('')}
     ${list.length > MAX ? `<div class="b" style="padding:6px 0">+${list.length - MAX} more on the <a href="${XR_WL_URL}" target="_blank" rel="noopener">R2R Watchlist Universe</a></div>` : ''}
     <button type="button" class="brr-go" onclick="brrPlan('fresh')">Plan new money with these →</button>
@@ -4553,7 +4569,7 @@ function xrPane(r, disc) {
   const star = tgStarOf({ sym: r.sym, name: s.n });
   const hero = `<button class="xr-back" onclick="xrBack()">‹ Stocks X-ray</button>
     <div class="xr-hero"><div class="tags"><span>${esc(s.s)}</span><span class="own">In your portfolio</span>${star ? `<span class="star">${'★'.repeat(Math.min(5, star))} on the R2R watchlist</span>` : ''}</div>
-      <h3>${esc(xrShort(s.n))}</h3>
+      <h3>${esc(xrShort(s.n))}${tvA(r.sym || t)}</h3>
       <div class="px"><b>₹${xrN(r.px, 2)}</b>${dist !== null ? `<span class="${dist >= 0 ? 'up' : 'dn'}">${dist >= 0 ? '▲' : '▼'} ${xrN(Math.abs(dist), 1)}% ${dist >= 0 ? 'above' : 'below'} 40W EMA (₹${xrN(ema, 0)})</span>` : ''}</div>
       <div class="you"><div><small>You hold</small><b>${xrN(r.units, 3)}</b></div><div><small>Value</small><b>${fmtCr(r.value)}</b></div><div><small>Of your stocks</small><b>${r.w.toFixed(1)}%</b></div></div>
       <div class="wl">Best value range: see the <a href="${XR_WL_URL}" target="_blank" rel="noopener">R2R Watchlist Universe</a></div></div>`;
