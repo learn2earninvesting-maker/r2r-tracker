@@ -841,6 +841,8 @@
   .brr-go { display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:#1E6B3F;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer; }
   .brr .brr-foot { margin-top:8px;font-size:10px;color:var(--text2);line-height:1.4; }
   :root[data-theme="dark"] .brr h4, :root[data-theme="dark"] .brr .c { color:#7FD8A3; } :root[data-theme="dark"] .brr-go, :root[data-theme="dark"] .brr .new-tag { background:#2E8B57; }
+  .brr.frs { background:#E2EAFB; } .brr.frs h4, .brr.frs .c { color:#2B59C3; } .brr.frs .rowx { border-top-color:rgba(43,89,195,.2); } .brr.frs .brr-go, .brr.frs .new-tag { background:#2B59C3; }
+  :root[data-theme="dark"] .brr.frs { background:#232E4A; } :root[data-theme="dark"] .brr.frs h4, :root[data-theme="dark"] .brr.frs .c { color:#A6BEFF; } :root[data-theme="dark"] .brr.frs .brr-go, :root[data-theme="dark"] .brr.frs .new-tag { background:#2B59C3; }
   .tup { background:#ECE6FA;border-radius:14px;padding:12px 14px;margin-bottom:14px; }
   .tup h4 { margin:0 0 2px;font-size:13px;font-weight:800;color:#6B4FBB; } .tup .tup-sub { font-size:11px;color:var(--text2);margin-bottom:6px; }
   .tup .rowx { border-top:1px solid rgba(107,79,187,.2);padding:7px 0; } .tup .a { font-weight:800; } .tup .b { font-size:11px;color:var(--text2); }
@@ -2062,7 +2064,7 @@ const tgWithOne = r => { const o = Object.assign({}, r || {}); if (!o[1] && !o['
 const tgNameKey = s => String(s || '').toLowerCase().replace(/\b(ltd|limited|the|india|co|company|corp|corporation)\b/g, '').replace(/[^a-z0-9]/g, '');
 (function tgStarInit() {
   try { const o = JSON.parse(localStorage.getItem('r2r_stars') || 'null'); if (o && o.codes) { TG_STARS = { codes: o.codes, names: o.names || {}, list: o.list || [] }; if (o.rules) TG_RULES = tgWithOne(o.rules); } } catch (e) {}
-  if (DEMO) TG_STARS = { codes: { HDFCBANK: 4, RELIANCE: 3, ITC: 3, INFY: 4, LT: 4, BAJFINANCE: 2, TITAN: 3, TRENT: 4, POLYCAB: 3, DIXON: 2 }, names: {}, list: [['BAJFINANCE','Bajaj Finance',2,7050],['DIXON','Dixon Technologies',2,16200],['HDFCBANK','HDFC Bank',4,1740],['INFY','Infosys',4,1880],['ITC','ITC',3,468],['KAYNES','Kaynes Technology',0,5980],['LT','Larsen & Toubro',4,3620],['POLYCAB','Polycab India',3,7110],['RELIANCE','Reliance Industries',3,1295],['TITAN','Titan Company',3,3480],['TRENT','Trent',4,5200]] };   // demo only
+  if (DEMO) TG_STARS = { codes: { HDFCBANK: 4, RELIANCE: 3, ITC: 3, INFY: 4, LT: 4, BAJFINANCE: 2, TITAN: 3, TRENT: 4, POLYCAB: 3, DIXON: 2, KAYNES: 3 }, names: {}, list: [['BAJFINANCE','Bajaj Finance',2,7050],['DIXON','Dixon Technologies',2,16200],['HDFCBANK','HDFC Bank',4,1740],['INFY','Infosys',4,1880],['ITC','ITC',3,468],['KAYNES','Kaynes Technology',3,5980],['LT','Larsen & Toubro',4,3620],['POLYCAB','Polycab India',3,7110],['RELIANCE','Reliance Industries',3,1295],['TITAN','Titan Company',3,3480],['TRENT','Trent',4,5200]] };   // demo only
 })();
 // Loose matching between a holding and the watchlist: broker codes can carry -EQ / -BE / .NS, and
 // broker names can be spelt or cut short differently ("International Gemmological Ins" vs "International Gemological Institute")
@@ -3775,7 +3777,7 @@ function renderHome(d) {
     <div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${e40HTML(d)}${tupHTML(d)}${brrHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${e40HTML(d)}${tupHTML(d)}${brrHTML(d)}${frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
@@ -4225,7 +4227,8 @@ function askExtras() { if (Date.now() - EXTRAS_AT > 60000) { EXTRAS_AT = Date.no
 let E40D = null;
 async function loadEma40() {
   if (DEMO) E40D = { ok: true, asOf: new Date().toISOString().slice(0, 10), checked: 8, cut: 4, list: [{ s: 'ASIANPAINT', px: 2310.5, ema: 2562.4, dist: -9.8 }, { s: 'ITC', px: 402.1, ema: 425.9, dist: -5.6 }, { s: 'TITAN', px: 3120, ema: 3301, dist: -5.5 }], add: [{ s: 'LT', px: 3620, ema: 3480, dist: 4.0, lv: 3650, st: 3470, state: 'near', down: 4.1 }, { s: 'INFY', px: 1880, ema: 1842, dist: 2.1, lv: 1850, st: 1790, state: 'lowvol', down: 4.8 }, { s: 'POLYCAB', px: 7110, ema: 6890, dist: 3.2, lv: 7020, st: 6750, state: 'above', sw: '10W average', down: 5.1 }],
-    best: [{ c: 'TRENT', n: 'Trent', sec: 'Retail', star: 4, cmp: 5200, lo: 4900, hi: 5300, e40: 5050, inRange: true, why: 'at its 40W EMA' }, { c: 'DIXON', n: 'Dixon Technologies', sec: 'Consumer Electronics', star: 2, cmp: 16200, lo: 15500, hi: 16500, e40: 15900, inRange: true, why: 'ran +18%' }, { c: 'LT', n: 'Larsen & Toubro', sec: 'Capital Goods', star: 4, cmp: 3620, lo: 3400, hi: 3700, e40: 3480, inRange: true, why: 'EMAs close together' }] };
+    best: [{ c: 'TRENT', n: 'Trent', sec: 'Retail', star: 4, cmp: 5200, lo: 4900, hi: 5300, e40: 5050, inRange: true, why: 'at its 40W EMA' }, { c: 'DIXON', n: 'Dixon Technologies', sec: 'Consumer Electronics', star: 2, cmp: 16200, lo: 15500, hi: 16500, e40: 15900, inRange: true, why: 'ran +18%' }, { c: 'LT', n: 'Larsen & Toubro', sec: 'Capital Goods', star: 4, cmp: 3620, lo: 3400, hi: 3700, e40: 3480, inRange: true, why: 'EMAs close together' }],
+    fresh: [{ c: 'KAYNES', n: 'Kaynes Technology', sec: 'Electronics Manufacturing', star: 3, cmp: 5980, lo: 5600, hi: 6100, r: 'reclaim', state: 'confirmed', lv: 5850, st: 5675, sw: '3% under its 40W average', vx: 1.6, down: 5.1 }] };
   else {
     if (!AUTH) return;
     try { const j = await (await fetch(`${API_URL}?act=ema40&cid=${encodeURIComponent(AUTH.c)}&k=${encodeURIComponent(AUTH.k)}&t=${Date.now()}`, { redirect: 'follow' })).json(); if (j && j.ok) E40D = j; }
@@ -4302,11 +4305,13 @@ function tupHTML(d) {
 //    These are mostly stocks the client does not hold yet, so all of them are listed, except a stock the family already
 //    holds at or close to its star-suggested % (same TUP_CLOSE rule as the top-up tile). Plan new money → opens the planner
 //    with these stocks filled in.
-function brrRows(d) {
-  const e = E40D; if (!e || !e.ok || !Array.isArray(e.best)) return null;   // older backend: no list yet
+function brrRows(d) { const e = E40D; return e && e.ok && Array.isArray(e.best) ? wlTileRows(e.best, d) : null; }
+function frsRows(d) { const e = E40D; return e && e.ok && Array.isArray(e.fresh) ? wlTileRows(e.fresh, d) : null; }
+// watchlist stocks for a Home tile: all of them, except ones the family already holds at or close to target
+function wlTileRows(arr, d) {
   if (FAM_SEL !== '*' && RAW_API) d = model(RAW_API);
   const stk = tgRowsOf(d), tot = stk.reduce((s, r) => s + r.value, 0);
-  return e.best.map(b => {
+  return arr.map(b => {
     const code = nsKey(b.c), held = stk.find(y => y.sym === code) || stk.find(y => wlCode(y.sym) === wlCode(code)) || (b.n && stk.find(y => tgNameKey(y.name) && tgNameKey(y.name) === tgNameKey(b.n)));
     const star = Number(b.star) || 0, rule = star ? tgRule(star) : null, sug = star ? tgSuggest(star) : null;
     const al = held && tot ? pctOf(held.value, tot) : 0;
@@ -4324,12 +4329,35 @@ function brrHTML(d) {
     ${show.map(x => `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${x.held ? '' : '<span class="new-tag">NEW FOR YOU</span>'}</div><div class="b">Close ${inr2(x.cmp)}${range(x) ? ' · best value range ' + range(x) : ''} · ${esc(x.why)}${x.sec ? ' · ' + esc(x.sec) : ''}</div></div>
       <div class="c">${x.held ? x.al.toFixed(1) + '%' : 'Not held'}<small>${x.held ? 'of your stocks · ' : ''}${x.band ? 'suggested ' + x.band : 'no star band'}</small></div></div>`).join('')}
     ${list.length > MAX ? `<div class="b" style="padding:6px 0">+${list.length - MAX} more on the <a href="${XR_WL_URL}" target="_blank" rel="noopener">R2R Watchlist Universe</a></div>` : ''}
-    <button type="button" class="brr-go" onclick="brrPlan()">Plan new money with these →</button>
+    <button type="button" class="brr-go" onclick="brrPlan('best')">Plan new money with these →</button>
     <div class="brr-foot">Same stocks as "Best risk-reward" on the R2R Watchlist Universe: in or below the best value range, near the 40-week average or with the averages close together. Stocks you already hold at or close to the % their star rating suggests are not listed. Updated through the day · for education only, not a buy or sell recommendation.</div></div>`;
 }
+// ── Home tile: 🛒 Fresh add zone on the R2R watchlist (3 Dec 2026). Same stocks as the watchlist app's "Fresh add zone":
+//    the daily run's Setup = fresh (back above the 40W average, or pulled back to the 10W–20W averages in a rising trend),
+//    leaving out stocks already shown as Best risk-reward or with a partial exit (Ema40.gs → E40D.fresh). Listed like the ⭐ tile.
+function frsWhat(x, f) {   // same words as the watchlist app
+  const lv = x.lv > 0 ? ' (' + f(x.lv) + ')' : '', thin = x.vx ? ` (${Number(x.vx).toFixed(1)}× its average)` : '', vol = x.vx ? ` on ${Number(x.vx).toFixed(1)}× its average volume` : '';
+  if (x.r === 'dip') return 'pulled back to its 10W–20W averages while the long-term trend keeps rising';
+  if (x.state === 'confirmed') return `closed the week back above its 40W average${lv}${vol}`;
+  if (x.state === 'lowvol') return `closed the week back above its 40W average${lv}, but on light volume${thin}`;
+  return `back above its 40W average${lv}; it counts once a week closes above it`;
+}
+function frsHTML(d) {
+  const list = frsRows(d); if (!list || !list.length) return '';
+  const inr2 = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
+  const nNew = list.filter(x => !x.held).length, MAX = 10, show = list.slice(0, MAX);
+  const range = x => x.lo != null && x.hi != null && x.lo !== x.hi ? `${inr2(x.lo)}–${inr2(x.hi)}` : x.hi != null ? inr2(x.hi) : '';
+  return `<div class="brr frs"><h4>🛒 Fresh add zone on the R2R watchlist</h4>
+    <div class="brr-sub">${list.length} stock${list.length === 1 ? '' : 's'} where the long-term trend has just turned up again${nNew ? ` · ${nNew === list.length ? 'none of them in your portfolio yet' : nNew + ' not in your portfolio yet'}` : ''}${list.length > nNew ? ` · ${list.length - nNew} you hold below the % ${list.length - nNew === 1 ? 'its' : 'their'} star rating suggests` : ''}</div>
+    ${show.map(x => `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${x.held ? '' : '<span class="new-tag">NEW FOR YOU</span>'}</div><div class="b">Close ${inr2(x.cmp)} · ${frsWhat(x, inr2)}${x.st > 0 && x.st < x.cmp ? ` · ↘️ trend weakens below ${inr2(x.st)} (${(x.down || (1 - x.st / x.cmp) * 100).toFixed(1)}% away)` : ''}${range(x) ? ' · best value range ' + range(x) : ''}${x.sec ? ' · ' + esc(x.sec) : ''}</div></div>
+      <div class="c">${x.held ? x.al.toFixed(1) + '%' : 'Not held'}<small>${x.held ? 'of your stocks · ' : ''}${x.band ? 'suggested ' + x.band : 'no star band'}</small></div></div>`).join('')}
+    ${list.length > MAX ? `<div class="b" style="padding:6px 0">+${list.length - MAX} more on the <a href="${XR_WL_URL}" target="_blank" rel="noopener">R2R Watchlist Universe</a></div>` : ''}
+    <button type="button" class="brr-go" onclick="brrPlan('fresh')">Plan new money with these →</button>
+    <div class="brr-foot">Same stocks as "Fresh add zone" on the R2R Watchlist Universe: back above the 40-week average, or pulled back to the 10–20 week averages in a rising trend. Stocks already in ⭐ Best risk-reward are not repeated, and ones you hold at or close to the % their star rating suggests are not listed. Updated after market close · for education only, not a buy or sell recommendation.</div></div>`;
+}
 // fill the new money planner with these stocks and open it
-function brrPlan() {
-  const list = brrRows(LAST_MODEL) || []; if (!list.length) return;
+function brrPlan(which) {
+  const list = (which === 'fresh' ? frsRows(LAST_MODEL) : brrRows(LAST_MODEL)) || []; if (!list.length) return;
   NS.rows = []; list.slice(0, 10).forEach(x => { NS.rows.push(nbRow()); nbFill(NS.rows.length - 1, x.sym); });
   NS.open = true; NS.src = 'new';
   switchTab('rebalance');
