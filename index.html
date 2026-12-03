@@ -850,6 +850,18 @@
   .hw-top { display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start; }
   .hw-top .cls-btn .amt, .hw-top .cls-btn .p { white-space:nowrap; }
   @media (max-width:1349px) { .hw-top { grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px; } .hw-top .home-donut { grid-template-columns:190px minmax(0,1fr);gap:18px;padding:20px; } .hw-top .home-donut svg { width:180px;height:180px; } .hw-top .cls-btn { gap:9px;font-size:14px; } .hw-top .cls-btn .p { width:40px; } }
+  /* tablets: donut full width, upcoming + liabilities side by side; upright: stock cards 3 + 2 */
+  @media (max-width:1099px) {
+    .hw-top { grid-template-columns:minmax(0,1fr) !important;gap:16px; }
+    .hw-top > .stack:last-child { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start; }
+    .hw-top .home-donut { grid-template-columns:220px minmax(0,1fr);gap:24px;padding:22px; } .hw-top .home-donut svg { width:200px;height:200px; }
+    .hs-head { flex-wrap:wrap; }
+  }
+  @media (max-width:999px) {
+    .hs-cards { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+    .hs-cards .hs-card { grid-column:span 2;min-height:132px; }
+    .hs-cards .hs-card:nth-child(4):nth-last-child(2), .hs-cards .hs-card:nth-child(5):last-child { grid-column:span 3; }
+  }
   .hw-quick .qcards { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px; }
   .hs-head { display:flex;justify-content:space-between;align-items:center;gap:16px;margin:26px 0 12px; }
   .hs-head > span { font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text3); }
@@ -3789,9 +3801,9 @@ function upcomingHTML(ev, emptyMsg) {
 // ── Home on laptops (3 Dec 2026, "Option C"): your money on top (donut | upcoming + liabilities), the quick links in a row,
 //    then "Your stocks today" as equal summary cards (count + names). Tap a card to open its full list underneath; one list
 //    open at a time. Long tile explanations fold into "ⓘ How this list is made". Phones and tablets keep the single column.
-let HOME_WIDE = window.matchMedia('(min-width:1100px)').matches;
+let HOME_WIDE = window.matchMedia('(min-width:700px)').matches;   // laptops and tablets (3 Dec 2026: tablets too)
 let HOME_SIG = (() => { try { return localStorage.getItem('r2r_home_sig') || ''; } catch (e) { return ''; } })();
-window.matchMedia('(min-width:1100px)').addEventListener('change', m => { HOME_WIDE = m.matches; if (LAST_MODEL) renderHome(LAST_MODEL); });
+window.matchMedia('(min-width:700px)').addEventListener('change', m => { HOME_WIDE = m.matches; if (LAST_MODEL) renderHome(LAST_MODEL); });
 function homeSig(k) {
   HOME_SIG = HOME_SIG === k ? 'none' : k; try { localStorage.setItem('r2r_home_sig', HOME_SIG); } catch (e) {}
   const y = window.scrollY; if (LAST_MODEL) renderHome(LAST_MODEL); window.scrollTo(0, y);
