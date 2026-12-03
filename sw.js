@@ -1,5 +1,5 @@
 // Bump this string whenever you deploy a change you want pushed to installed apps.
-const CACHE = 'r2r-client-v93';
+const CACHE = 'r2r-client-v94';
 const PUSH_CACHE = 'r2r-push';            // phone-alert settings of this device (kept across updates)
 const PUSH_CFG = './__r2r-push-config';
 const SHELL = ['./', './index.html', './old.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png',
@@ -30,13 +30,17 @@ self.addEventListener('fetch', (e) => {
   // instead of up to 10 minutes later from the browser's own saved copy.
   const path = new URL(req.url).pathname;
   const page = req.mode === 'navigate' || /(\/|\.html|\.webmanifest|\.json)$/.test(path);
+  const net = (page ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
+    .then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy));
+      return res;
+    });
+  // (3 Dec 2026) slow connection: if the page hasn't arrived in 2.5 s, open the saved copy now; the download
+  // carries on and the saved copy is updated for next time.
+  const slow = page ? new Promise((ok) => setTimeout(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit && ok(hit)), 2500)) : null;
   e.respondWith(
-    (page ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
-        return res;
-      })
+    (slow ? Promise.race([net, slow]) : net)
       // offline: the same page without its ?c=&k= part, else the right app's start page
       .catch(() => caches.match(req, { ignoreSearch: true })
         .then((hit) => hit || caches.match(/expenses/.test(new URL(req.url).pathname) ? './expenses.html' : /monitor/.test(new URL(req.url).pathname) ? './monitor.html' : './index.html')))
