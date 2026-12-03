@@ -833,6 +833,14 @@
   .e40-note:active { transform:scale(.99); } .e40-note:active .go { background:#FDE7E5; }
   .e40-foot { margin-top:8px;font-size:10px;opacity:.85; }
   .e40.ok { background:var(--p-mint);color:var(--text); } .e40.ok h4 { color:var(--pos); }
+  .brr { background:var(--p-mint);border-radius:14px;padding:12px 14px;margin-bottom:14px; }
+  .brr h4 { margin:0 0 2px;font-size:13px;font-weight:800;color:#1E6B3F; } .brr .brr-sub { font-size:11px;color:var(--text2);margin-bottom:6px; }
+  .brr .rowx { border-top:1px solid rgba(30,107,63,.18);padding:7px 0; } .brr .a { font-weight:800; } .brr .b { font-size:11px;color:var(--text2); }
+  .brr .c { font-weight:800;text-align:right;color:#1E6B3F;white-space:nowrap;font-size:12px; } .brr .c small { display:block;font-weight:600;font-size:10px;color:var(--text2); }
+  .brr .new-tag { display:inline-block;font-size:9px;font-weight:800;letter-spacing:.04em;color:#fff;background:#1E6B3F;border-radius:99px;padding:1px 6px;margin-left:4px;vertical-align:1px; }
+  .brr-go { display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:#1E6B3F;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer; }
+  .brr .brr-foot { margin-top:8px;font-size:10px;color:var(--text2);line-height:1.4; }
+  :root[data-theme="dark"] .brr h4, :root[data-theme="dark"] .brr .c { color:#7FD8A3; } :root[data-theme="dark"] .brr-go, :root[data-theme="dark"] .brr .new-tag { background:#2E8B57; }
   .tup { background:#ECE6FA;border-radius:14px;padding:12px 14px;margin-bottom:14px; }
   .tup h4 { margin:0 0 2px;font-size:13px;font-weight:800;color:#6B4FBB; } .tup .tup-sub { font-size:11px;color:var(--text2);margin-bottom:6px; }
   .tup .rowx { border-top:1px solid rgba(107,79,187,.2);padding:7px 0; } .tup .a { font-weight:800; } .tup .b { font-size:11px;color:var(--text2); }
@@ -3767,7 +3775,7 @@ function renderHome(d) {
     <div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${e40HTML(d)}${tupHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${e40HTML(d)}${tupHTML(d)}${brrHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
@@ -4216,7 +4224,8 @@ function askExtras() { if (Date.now() - EXTRAS_AT > 60000) { EXTRAS_AT = Date.no
 // ── Home tile: the client's shares 4%+ below their 40-week EMA, from the latest daily EMA run (Ema40.gs → ?act=ema40)
 let E40D = null;
 async function loadEma40() {
-  if (DEMO) E40D = { ok: true, asOf: new Date().toISOString().slice(0, 10), checked: 8, cut: 4, list: [{ s: 'ASIANPAINT', px: 2310.5, ema: 2562.4, dist: -9.8 }, { s: 'ITC', px: 402.1, ema: 425.9, dist: -5.6 }, { s: 'TITAN', px: 3120, ema: 3301, dist: -5.5 }], add: [{ s: 'LT', px: 3620, ema: 3480, dist: 4.0, lv: 3650, st: 3470, state: 'near', down: 4.1 }, { s: 'INFY', px: 1880, ema: 1842, dist: 2.1, lv: 1850, st: 1790, state: 'lowvol', down: 4.8 }, { s: 'POLYCAB', px: 7110, ema: 6890, dist: 3.2, lv: 7020, st: 6750, state: 'above', sw: '10W average', down: 5.1 }] };
+  if (DEMO) E40D = { ok: true, asOf: new Date().toISOString().slice(0, 10), checked: 8, cut: 4, list: [{ s: 'ASIANPAINT', px: 2310.5, ema: 2562.4, dist: -9.8 }, { s: 'ITC', px: 402.1, ema: 425.9, dist: -5.6 }, { s: 'TITAN', px: 3120, ema: 3301, dist: -5.5 }], add: [{ s: 'LT', px: 3620, ema: 3480, dist: 4.0, lv: 3650, st: 3470, state: 'near', down: 4.1 }, { s: 'INFY', px: 1880, ema: 1842, dist: 2.1, lv: 1850, st: 1790, state: 'lowvol', down: 4.8 }, { s: 'POLYCAB', px: 7110, ema: 6890, dist: 3.2, lv: 7020, st: 6750, state: 'above', sw: '10W average', down: 5.1 }],
+    best: [{ c: 'TRENT', n: 'Trent', sec: 'Retail', star: 4, cmp: 5200, lo: 4900, hi: 5300, e40: 5050, inRange: true, why: 'at its 40W EMA' }, { c: 'DIXON', n: 'Dixon Technologies', sec: 'Consumer Electronics', star: 2, cmp: 16200, lo: 15500, hi: 16500, e40: 15900, inRange: true, why: 'ran +18%' }, { c: 'LT', n: 'Larsen & Toubro', sec: 'Capital Goods', star: 4, cmp: 3620, lo: 3400, hi: 3700, e40: 3480, inRange: true, why: 'EMAs close together' }] };
   else {
     if (!AUTH) return;
     try { const j = await (await fetch(`${API_URL}?act=ema40&cid=${encodeURIComponent(AUTH.c)}&k=${encodeURIComponent(AUTH.k)}&t=${Date.now()}`, { redirect: 'follow' })).json(); if (j && j.ok) E40D = j; }
@@ -4286,6 +4295,49 @@ function tupHTML(d) {
       <div class="c">${x.al.toFixed(1)}%<small>of your stocks · suggested ${x.band}</small></div></div>`).join('')}
     <button type="button" class="tup-go" onclick="switchTab('rebalance')">Plan allocation →</button>
     <div class="tup-foot">Base top = the top of the price range the stock has been building · ↘️ the level where its trend weakens. Same stocks as the watchlist's Top-up candidates, from your own holdings. Suggested % comes from the star rating; stocks already at or close to it are not listed. Updated after market close · for education only, not a buy or sell recommendation.</div></div>`;
+}
+
+// ── Home tile: ⭐ Best risk-reward on the R2R watchlist (3 Dec 2026). Same stocks as the watchlist app's "Best risk-reward"
+//    group — worked out by Ema40.gs (e40Best_) with the app's own rule from CLIENT WATCHLIST LIVE, sent as E40D.best.
+//    These are mostly stocks the client does not hold yet, so all of them are listed, except a stock the family already
+//    holds at or close to its star-suggested % (same TUP_CLOSE rule as the top-up tile). Plan new money → opens the planner
+//    with these stocks filled in.
+function brrRows(d) {
+  const e = E40D; if (!e || !e.ok || !Array.isArray(e.best)) return null;   // older backend: no list yet
+  if (FAM_SEL !== '*' && RAW_API) d = model(RAW_API);
+  const stk = tgRowsOf(d), tot = stk.reduce((s, r) => s + r.value, 0);
+  return e.best.map(b => {
+    const code = nsKey(b.c), held = stk.find(y => y.sym === code) || stk.find(y => wlCode(y.sym) === wlCode(code)) || (b.n && stk.find(y => tgNameKey(y.name) && tgNameKey(y.name) === tgNameKey(b.n)));
+    const star = Number(b.star) || 0, rule = star ? tgRule(star) : null, sug = star ? tgSuggest(star) : null;
+    const al = held && tot ? pctOf(held.value, tot) : 0;
+    if (held) { if (!rule || sug === null) return null; if (al >= Math.min(Number(rule[0]), sug * TUP_CLOSE)) return null; }   // already at or close to its target
+    return Object.assign({}, b, { code, sym: held ? held.sym : code, held: !!held, al, star, band: rule ? tgBand(star) : '', gap: sug !== null ? sug - al : 0 });
+  }).filter(Boolean).sort((a, b) => (a.held - b.held) || (b.star - a.star) || String(a.n).localeCompare(String(b.n)));
+}
+function brrHTML(d) {
+  const list = brrRows(d); if (!list || !list.length) return '';
+  const inr2 = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
+  const nNew = list.filter(x => !x.held).length, MAX = 10, show = list.slice(0, MAX);
+  const range = x => x.lo != null && x.hi != null && x.lo !== x.hi ? `${inr2(x.lo)}–${inr2(x.hi)}` : x.hi != null ? inr2(x.hi) : '';
+  return `<div class="brr"><h4>⭐ Best risk-reward on the R2R watchlist</h4>
+    <div class="brr-sub">${list.length} stock${list.length === 1 ? '' : 's'} at good risk reward right now${nNew ? ` · ${nNew === list.length ? 'none' : nNew} ${nNew === list.length ? 'of them in your portfolio yet' : 'not in your portfolio yet'}` : ''}${list.length > nNew ? ` · ${list.length - nNew} you hold below the % ${list.length - nNew === 1 ? 'its' : 'their'} star rating suggests` : ''}</div>
+    ${show.map(x => `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${x.held ? '' : '<span class="new-tag">NEW FOR YOU</span>'}</div><div class="b">Close ${inr2(x.cmp)}${range(x) ? ' · best value range ' + range(x) : ''} · ${esc(x.why)}${x.sec ? ' · ' + esc(x.sec) : ''}</div></div>
+      <div class="c">${x.held ? x.al.toFixed(1) + '%' : 'Not held'}<small>${x.held ? 'of your stocks · ' : ''}${x.band ? 'suggested ' + x.band : 'no star band'}</small></div></div>`).join('')}
+    ${list.length > MAX ? `<div class="b" style="padding:6px 0">+${list.length - MAX} more on the <a href="${XR_WL_URL}" target="_blank" rel="noopener">R2R Watchlist Universe</a></div>` : ''}
+    <button type="button" class="brr-go" onclick="brrPlan()">Plan new money with these →</button>
+    <div class="brr-foot">Same stocks as "Best risk-reward" on the R2R Watchlist Universe: in or below the best value range, near the 40-week average or with the averages close together. Stocks you already hold at or close to the % their star rating suggests are not listed. Updated through the day · for education only, not a buy or sell recommendation.</div></div>`;
+}
+// fill the new money planner with these stocks and open it
+function brrPlan() {
+  const list = brrRows(LAST_MODEL) || []; if (!list.length) return;
+  NS.rows = []; list.slice(0, 10).forEach(x => { NS.rows.push(nbRow()); nbFill(NS.rows.length - 1, x.sym); });
+  NS.open = true; NS.src = 'new';
+  switchTab('rebalance');
+  setTimeout(() => {
+    const c = document.getElementById('ns-card'); if (!c) return;
+    c.open = true; nsSrc('new'); nbRedraw();
+    c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 120);
 }
 
 // ═══════════════════════════════════════════════════════
