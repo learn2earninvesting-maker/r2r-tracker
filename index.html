@@ -823,6 +823,14 @@
   .e40-note:active { transform:scale(.99); } .e40-note:active .go { background:#FDE7E5; }
   .e40-foot { margin-top:8px;font-size:10px;opacity:.85; }
   .e40.ok { background:var(--p-mint);color:var(--text); } .e40.ok h4 { color:var(--pos); }
+  .tup { background:var(--p-mint);border-radius:14px;padding:12px 14px;margin-bottom:14px; }
+  .tup h4 { margin:0 0 2px;font-size:13px;font-weight:800;color:#1E6B3F; } .tup .tup-sub { font-size:11px;color:var(--text2);margin-bottom:6px; }
+  .tup .rowx { border-top:1px solid rgba(30,107,63,.18);padding:7px 0; } .tup .a { font-weight:800; } .tup .b { font-size:11px;color:var(--text2); }
+  .tup .c { font-weight:800;text-align:right;color:#1E6B3F;white-space:nowrap; } .tup .c small { display:block;font-weight:600;font-size:10px;color:var(--text2); }
+  .tup .tup-at { font-size:10px;font-weight:700;color:var(--text3); }
+  .tup-go { display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:#1E6B3F;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer; }
+  .tup .tup-foot { margin-top:8px;font-size:10px;color:var(--text2);line-height:1.4; }
+  :root[data-theme="dark"] .tup h4, :root[data-theme="dark"] .tup .c { color:#7FD8A3; } :root[data-theme="dark"] .tup-go { background:#2E8B57; }
   .nwl { background:var(--p-lilac);border-radius:14px;padding:12px 14px;margin-bottom:14px; }
   .nwl summary { cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px; } .nwl summary::-webkit-details-marker { display:none; }
   .nwl h4 { margin:0 0 2px;font-size:13px;font-weight:800;color:#6C45A8; } .nwl .nwl-sub { font-size:11px;color:var(--text2); }
@@ -3702,7 +3710,7 @@ function renderHome(d) {
     <div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${e40HTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${e40HTML(d)}${tupHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
@@ -4151,7 +4159,7 @@ function askExtras() { if (Date.now() - EXTRAS_AT > 60000) { EXTRAS_AT = Date.no
 // ── Home tile: the client's shares 4%+ below their 40-week EMA, from the latest daily EMA run (Ema40.gs → ?act=ema40)
 let E40D = null;
 async function loadEma40() {
-  if (DEMO) E40D = { ok: true, asOf: new Date().toISOString().slice(0, 10), checked: 8, cut: 4, list: [{ s: 'ASIANPAINT', px: 2310.5, ema: 2562.4, dist: -9.8 }, { s: 'ITC', px: 402.1, ema: 425.9, dist: -5.6 }, { s: 'TITAN', px: 3120, ema: 3301, dist: -5.5 }] };
+  if (DEMO) E40D = { ok: true, asOf: new Date().toISOString().slice(0, 10), checked: 8, cut: 4, list: [{ s: 'ASIANPAINT', px: 2310.5, ema: 2562.4, dist: -9.8 }, { s: 'ITC', px: 402.1, ema: 425.9, dist: -5.6 }, { s: 'TITAN', px: 3120, ema: 3301, dist: -5.5 }], add: [{ s: 'LT', px: 3620, ema: 3480, dist: 4.0, up: 14.2, down: 8.7 }, { s: 'INFY', px: 1880, ema: 1842, dist: 2.1, up: 11.6, down: 7.0 }] };
   else {
     if (!AUTH) return;
     try { const j = await (await fetch(`${API_URL}?act=ema40&cid=${encodeURIComponent(AUTH.c)}&k=${encodeURIComponent(AUTH.k)}&t=${Date.now()}`, { redirect: 'follow' })).json(); if (j && j.ok) E40D = j; }
@@ -4174,6 +4182,36 @@ function e40HTML(d) {
     ${list.map(x => `<div class="rowx"><div><div class="a">${esc(x.s)}</div><div class="b">Close ${inr2(x.px)} · 40W EMA ${inr2(x.ema)}</div></div><div class="c">−${Math.abs(x.dist).toFixed(1)}%<small>${x.al.toFixed(1)}% of your stocks</small></div></div>`).join('')}
     <button type="button" class="e40-note" onclick="switchTab('rebalance')"><span class="t">⚠️ Consider reviewing the allocation to these holdings to manage risk. This is not a buy or sell recommendation.</span><span class="go">Plan allocation →</span></button>
     <div class="e40-foot">${smallTxt ? smallTxt + ' · ' : ''}Updated after market close · for education only</div></div>`;
+}
+
+// ── Home tile: top-up candidates — the client's own R2R watchlist stocks that the daily run put in
+//    🟢 "Healthy trend — near its long-term average (at good risk reward)" (Groups.gs → EMA Alerts tab → Ema40.gs ?act=ema40 → add[])
+//    Each row: star rating, room to the 52-week high vs the fall to the trend-weakens level, and this stock's % of the
+//    client's shares vs the % its star rating suggests. Stocks still under their suggested % are listed first.
+function tupHTML(d) {
+  const e = E40D;
+  if (!e || !e.ok || !Array.isArray(e.add)) return '';            // older backend: no 🟢 list yet
+  const L = nsList(); if (!L.length) return '';                   // watchlist not loaded yet
+  const rows = tgRowsOf(d), stk = rows.filter(r => !r.etf), tot = stk.reduce((s, r) => s + r.value, 0);
+  if (!stk.length) return '';
+  const inr2 = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
+  const list = e.add.map(x => {
+    const r = stk.find(y => y.sym === x.s) || stk.find(y => wlCode(y.sym) === wlCode(x.s)); if (!r) return null;
+    if (!(TG_STARS.codes || {})[r.sym] && !wlFind(r, L)) return null;   // R2R watchlist stocks only
+    const st = tgStarOf(r), b = st ? tgRule(st) : null, al = tot ? pctOf(r.value, tot) : 0;
+    const top = b ? Number(b[1]) : null, room = top !== null && al < top;
+    return Object.assign({ al, st, band: b ? tgBand(st) : '', room }, x);
+  }).filter(Boolean).sort((a, b) => (b.room - a.room) || ((b.up / (b.down || 1)) - (a.up / (a.down || 1))));
+  if (!list.length) return '';
+  const today = new Date(), ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const day = e.asOf === ymd ? 'today' : (() => { const p = String(e.asOf).split('-').map(Number); return p.length === 3 ? p[2] + ' ' + MONTHS[p[1] - 1] : 'the last market day'; })();
+  const nRoom = list.filter(x => x.room).length;
+  return `<div class="tup"><h4>🟢 Top-up candidates in your portfolio</h4>
+    <div class="tup-sub">${list.length} of your R2R watchlist stock${list.length === 1 ? '' : 's'} in a healthy trend, near the 40-week average, at good risk reward · as of ${day}'s close${nRoom && nRoom < list.length ? ` · ${nRoom} still under the % its star rating suggests` : ''}</div>
+    ${list.map(x => `<div class="rowx"><div><div class="a">${esc(x.s)}${x.st ? ' <span style="font-size:11px">' + tgStarsTxt(x.st) + '</span>' : ''}</div><div class="b">Close ${inr2(x.px)} · ${x.dist >= 0 ? '+' : '−'}${Math.abs(x.dist).toFixed(1)}% vs 40W EMA${x.up > 0 && x.down > 0 ? ` · ↗️ +${x.up.toFixed(0)}% to 52W high · ↘️ −${x.down.toFixed(0)}% to trend-weakens level` : ''}</div></div>
+      <div class="c">${x.al.toFixed(1)}%<small>of your stocks${x.band ? ' · suggested ' + x.band : ''}</small>${x.band && !x.room ? '<div class="tup-at">already at suggested size</div>' : ''}</div></div>`).join('')}
+    <button type="button" class="tup-go" onclick="switchTab('rebalance')">Plan allocation →</button>
+    <div class="tup-foot">↗️ room up to the 52-week high · ↘️ how far the price can fall before the long-term trend weakens. Suggested % comes from the star rating. Updated after market close · for education only, not a buy or sell recommendation.</div></div>`;
 }
 
 // ═══════════════════════════════════════════════════════
