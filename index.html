@@ -4492,7 +4492,7 @@ function tupHTML(d) {
     <div class="tup-sub">${list.length} of your R2R watchlist stock${list.length === 1 ? '' : 's'} at the top of ${list.length === 1 ? 'its' : 'their'} base with the trend-weakens level close by (the watchlist's Top-up candidates), still under the % ${list.length === 1 ? 'its' : 'their'} star rating suggests · as of ${day}'s close</div>
     ${list.map(x => `<div class="rowx"><div><div class="a">${esc(x.s)}${tvA(x.s)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}</div><div class="b">Close ${inr2(x.px)} · ${tupBase(x, inr2)}${x.stop > 0 && x.stop < x.px ? ` · ↘️ trend weakens below ${inr2(x.stop)} (${(x.down || (1 - x.stop / x.px) * 100).toFixed(1)}% away)` : ''}</div></div>
       <div class="c">${x.al.toFixed(1)}%<small>of your stocks · suggested ${x.band}</small></div></div>`).join('')}
-    <button type="button" class="tup-go" onclick="switchTab('rebalance')">Plan allocation →</button>
+    <button type="button" class="tup-go" onclick="brrPlan('topup')">Plan top-ups with these →</button>
     <div class="tup-foot">Base top = the top of the price range the stock has been building · ↘️ the level where its trend weakens. Same stocks as the watchlist's Top-up candidates, from your own holdings. Suggested % comes from the star rating; stocks already at or close to it are not listed. Updated after market close · for education only, not a buy or sell recommendation.</div></div>`;
 }
 
@@ -4553,7 +4553,7 @@ function frsHTML(d) {
 }
 // fill the new money planner with these stocks and open it
 function brrPlan(which) {
-  const list = (which === 'fresh' ? frsRows(LAST_MODEL) : brrRows(LAST_MODEL)) || []; if (!list.length) return;
+  const list = (which === 'fresh' ? frsRows(LAST_MODEL) : which === 'topup' ? tupRows(LAST_MODEL) : brrRows(LAST_MODEL)) || []; if (!list.length) return;
   NS.rows = []; list.slice(0, 10).forEach(x => { NS.rows.push(nbRow()); nbFill(NS.rows.length - 1, x.sym); });
   NS.open = true; NS.src = 'new';
   switchTab('rebalance');
