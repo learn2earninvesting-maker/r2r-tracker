@@ -2573,7 +2573,7 @@ function renderRebalance(d) {
       <div>• ⭐ Stars come from the R2R watchlist. Suggested % by rating: ${Object.keys(TG_RULES).sort((a, b) => b - a).map(n => `${n}★ ${tgBand(n)}`).join(' · ')} (the middle of each band is used; a 1★ stock is only ever brought down to its ceiling, never raised). A stock not on the watchlist gets no suggestion — set its target yourself or leave it blank to keep it.</div>
       <div>• This is a calculator for your own planning, not a recommendation to add or remove.</div></div>`;
   setHTML('rebalance-body', head + nsCard() + `<div class="table-wrap"><table class="data-table tg-table"><thead><tr>${cols.map((c, i) => `<th class="${[i && i !== 1 && i !== 9 ? 'num' : '', [0, 3, 7, 10].includes(i) ? 'tg-hm' : '', i === 1 ? 'tg-stk' : ''].join(' ').trim()}">${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>` + notes);
-  tgRefresh(); tgStatus(); nsRefresh();
+  tgRefresh(); tgStatus(); nbSync(); nsRefresh();
 }
 function tgRefresh() {
   const c = tgCalc();
@@ -2621,7 +2621,7 @@ function tgSet(i, v) {
   const r = TG_ROWS[i]; if (!r) return;
   const t = tgMine(), n = parseFloat(v);
   if (v === '' || isNaN(n)) delete t[r.sym]; else t[r.sym] = Math.max(0, Math.min(100, Math.round(n * 100) / 100));
-  tgRefresh(); tgSave();
+  tgRefresh(); nbSync(); tgSave();
 }
 function tgUse(i) {
   const T = TG_ROWS.reduce((s, x) => s + x.value, 0), r = TG_ROWS[i], v = r && tgSuggestAt(tgStarOf(r), pctOf(r.value, T)); if (v === null || v === undefined) return;
@@ -2659,7 +2659,44 @@ function tgFill(how) {
 //     the money is shared in proportion to how short each stock is (nothing is removed).
 //   • "My existing stocks" → the total stays the same; the money comes out of the other stocks (use the table).
 // Sized on the whole family's current stock total (same total as the table). A calculator only: nothing is saved or sent.
-const nbRow = () => ({ sym: '', star: 0, starFrom: '', pct: '', price: '', priceAuto: true });
+const nbRow = () => ({ sym: '', star: 0, starFrom: '', pct: '', pctAuto: true, price: '', priceAuto: true });
+// 7 Dec 2026: the planner follows the plan table. A stock the family holds takes its target % from the table when one is set
+// there. When the table's targets are the star suggestions stretched by one factor (⭐ Use star suggestions, then
+// "Make targets total 100%"), a stock not in the table (e.g. a Best risk-reward stock) gets its star % times the same factor.
+function tgPlanScale() {
+  const t = tgMine(), T = nsT(); let ts = 0, ss = 0; const pr = [];
+  TG_ROWS.forEach(r => { if (t[r.sym] === undefined) return; const n = tgStarOf(r), v = n ? tgSuggestAt(n, pctOf(r.value, T)) : null; if (!v) return; pr.push([Number(t[r.sym]), v]); ts += Number(t[r.sym]); ss += v; });
+  if (pr.length < 2 || !ss) return 1;
+  const k = ts / ss; if (Math.abs(k - 1) < 0.005) return 1;
+  return pr.every(([a, v]) => Math.abs(a - v * k) <= Math.max(0.02, v * k * 0.02)) ? k : 1;
+}
+// target % for a planner row: the table's target for a held stock, else the star % (times the table's scale)
+function nbTarget(sym, n) {
+  const h = nsHeld(sym), t = tgMine();
+  if (h && t[h.sym] !== undefined && t[h.sym] !== '') return { v: Number(t[h.sym]), from: 'table' };
+  if (!n) return null;
+  const v = h ? tgSuggestAt(n, pctOf(h.value, nsT())) : tgSuggest(n); if (v === null) return null;
+  const k = tgPlanScale();
+  return { v: Math.round(v * k * 100) / 100, from: k !== 1 ? 'scaled' : 'star', k };
+}
+function nbWhy(r) {
+  const k = nsKey(r.sym), h = nsHeld(k); if (!k) return '';
+  const a = h ? 'you hold it · ' + tgFmtPct(pctOf(h.value, nsT())) + ' now' : 'new stock';
+  if (!r.pctAuto || r.starFrom !== 'wl') return a;
+  const g = nbTarget(k, r.star);
+  return !g ? a : g.from === 'table' ? a + ' · target from your plan table' : g.from === 'scaled' ? a + ` · star % × ${g.k.toFixed(2)}, scaled like your plan table` : a;
+}
+// after the table changes (⭐ fill, scale to 100%, a typed target): refresh the planner rows that still use the automatic target
+function nbSync() {
+  let ch = false;
+  NS.rows.forEach((r, i) => {
+    if (!r.sym || !r.pctAuto || r.starFrom !== 'wl') return;
+    const g = nbTarget(nsKey(r.sym), r.star); if (!g) return;
+    if (r.pct !== String(g.v)) { r.pct = String(g.v); ch = true; const p = document.getElementById('nb-pct' + i); if (p) p.value = r.pct; }
+    set('nb-sub' + i, nbWhy(r));
+  });
+  if (ch) nsRefresh();
+}
 let NS = { open: false, src: 'new', money: '', rows: [nbRow()] };
 const nsT = () => TG_ROWS.reduce((s, r) => s + r.value, 0);
 const nsKey = v => String(v || '').toUpperCase().replace(/^(NSE|BSE|BOM):/, '').trim();
@@ -2691,7 +2728,7 @@ function nsCard() {
       <div class="nb-adds" id="nb-adds">${nbAddsHTML()}</div>
       <div id="ns-out" class="ns-out"></div>
       <div class="muted tg-notes" style="margin:10px 0 0">
-        <div>• Target % = the stock's share of <b>all</b> your stocks once the money is in. It is filled in from the star rating; you can change it.</div>
+        <div>• Target % = the stock's share of <b>all</b> your stocks once the money is in. It is filled in from the star rating; you can change it. It follows the table below: a stock you hold takes the target % set there, and if you used ⭐ star suggestions and then <b>Make targets total 100%</b>, new stocks get their star % scaled by the same amount.</div>
         <div>• Stocks your family already holds are counted: only the extra needed to reach the target is shown. A stock already at or above its target gets nothing.</div>
         <div>• <b>New money</b>, nothing typed: the amount each stock needs, worked out together, because adding to one stock makes the total bigger for the others too.</div>
         <div>• <b>New money</b>, amount typed: if it is more than needed, each stock reaches its target and the rest is left over. If it is less, it is shared in proportion to how short each stock is.</div>
@@ -2710,7 +2747,7 @@ function nbRowsHTML() {
   return NS.rows.map((r, i) => { const h = nsHeld(nsKey(r.sym));
     return `<div class="nb-row">
       <div class="ns-pick"><input id="nb-sym${i}" autocomplete="off" value="${esc(r.sym)}" placeholder="Tap to choose" aria-label="Stock ${i + 1}" oninput="nbSym(${i},this.value);nsDD(${i},true)" onfocus="nsDD(${i},true)" onclick="nsDD(${i},true)" onblur="setTimeout(()=>nsDD(${i},false),180)" onkeydown="if(event.key==='Escape')nsDD(${i},false)">
-        <div class="nb-sub" id="nb-sub${i}">${h ? 'you hold it · ' + tgFmtPct(pctOf(h.value, nsT())) + ' now' : r.sym ? 'new stock' : ''}</div><div class="ns-dd" id="ns-dd${i}" role="listbox"></div></div>
+        <div class="nb-sub" id="nb-sub${i}">${nbWhy(r)}</div><div class="ns-dd" id="ns-dd${i}" role="listbox"></div></div>
       <select id="nb-star${i}" aria-label="Star rating" onchange="nbStar(${i},this.value)">${starOpts(r.star)}</select>
       ${num('nb-pct' + i, r.pct, 'e.g. 4', `nbPct(${i},this.value)`)}
       ${num('nb-price' + i, r.price, 'CMP', `nbPrice(${i},this.value)`)}
@@ -2743,18 +2780,18 @@ function nbFill(i, v) {
   const r = NS.rows[i]; if (!r) return;
   r.sym = v; const k = nsKey(v), n = nsStarLookup(k) || ((nsList().find(x => x.c === k) || {}).s || 0), cmp = k ? nsCmp(k) : null;
   if (r.priceAuto || !r.price) { r.price = cmp ? String(cmp.p) : ''; r.priceAuto = true; }
-  if (n) { r.star = n; r.starFrom = 'wl'; const h = nsHeld(k), s = h ? tgSuggestAt(n, pctOf(h.value, nsT())) : tgSuggest(n); if (s !== null) r.pct = String(s); }
+  if (n) { r.star = n; r.starFrom = 'wl'; r.pctAuto = true; const g = nbTarget(k, n); if (g) r.pct = String(g.v); }
   else if (r.starFrom === 'wl') { r.star = 0; r.starFrom = ''; }
 }
 function nbSym(i, v) {   // typing: update the row without redrawing (keeps the keyboard open)
   nbFill(i, v); const r = NS.rows[i], h = nsHeld(nsKey(v));
   const s = document.getElementById('nb-star' + i), p = document.getElementById('nb-pct' + i), pr = document.getElementById('nb-price' + i);
   if (s) s.value = String(r.star); if (p) p.value = r.pct; if (pr) pr.value = r.price;
-  set('nb-sub' + i, h ? 'you hold it · ' + tgFmtPct(pctOf(h.value, nsT())) + ' now' : v ? 'new stock' : '');
+  set('nb-sub' + i, nbWhy(r));
   nsRefresh();
 }
-function nbStar(i, v) { const r = NS.rows[i]; r.star = Number(v) || 0; r.starFrom = ''; const h = nsHeld(nsKey(r.sym)), s = !r.star ? null : h ? tgSuggestAt(r.star, pctOf(h.value, nsT())) : tgSuggest(r.star); if (s !== null) { r.pct = String(s); const p = document.getElementById('nb-pct' + i); if (p) p.value = r.pct; } nsRefresh(); }
-function nbPct(i, v) { NS.rows[i].pct = v; nsRefresh(); }
+function nbStar(i, v) { const r = NS.rows[i]; r.star = Number(v) || 0; r.starFrom = ''; const h = nsHeld(nsKey(r.sym)), s0 = !r.star ? null : h ? tgSuggestAt(r.star, pctOf(h.value, nsT())) : tgSuggest(r.star), s = s0 === null ? null : Math.round(s0 * tgPlanScale() * 100) / 100; if (s !== null) { r.pct = String(s); const p = document.getElementById('nb-pct' + i); if (p) p.value = r.pct; } nsRefresh(); }
+function nbPct(i, v) { NS.rows[i].pct = v; NS.rows[i].pctAuto = false; set('nb-sub' + i, nbWhy(NS.rows[i])); nsRefresh(); }
 function nbPrice(i, v) { const r = NS.rows[i], c = nsCmp(nsKey(r.sym)); r.price = v; r.priceAuto = !v || !!(c && Number(v) === c.p); nsRefresh(); }
 function nbMoney(v) { NS.money = v; nsRefresh(); }
 function nsSrc(s) { NS.src = s; ['new', 'old'].forEach(x => { const b = document.getElementById('ns-src-' + x); if (b) b.classList.toggle('on', x === s); });
