@@ -335,7 +335,18 @@ var CASCORE = (function () {
     })).map(function (r) { return r.map(q).join(','); }).join('\n');
   }
 
-  return { parse: parse, toCsv: toCsv, toLines: toLines, holdings: holdings, holdingsCsv: holdingsCsv };
+  // ISINs the statement shows as fully sold (closing balance 0 in every folio, none held) → the bot removes them
+  function sold(funds) {
+    var tot = {};
+    funds.forEach(function (f) {
+      if (!f.isin) return;
+      var u = f.closing !== null && f.closing !== undefined ? f.closing : f.units;
+      tot[f.isin] = (tot[f.isin] || 0) + (u > 0 ? u : 0);
+    });
+    return Object.keys(tot).filter(function (k) { return !(tot[k] > 0.0005); });
+  }
+
+  return { parse: parse, toCsv: toCsv, toLines: toLines, holdings: holdings, holdingsCsv: holdingsCsv, sold: sold };
 })();
 
 
@@ -479,7 +490,7 @@ var R2R_API = 'https://script.google.com/macros/s/AKfycbwe1MW6W7Q_vl9a4yznOJk8JM
     var today = new Date().toISOString().slice(0, 10), out = [];
     try {
       if (parsed.held.length) {
-        var jh = await post(Object.assign({ what: 'holdings', files: [{ name: 'CAS-holdings_' + today + '.csv', data: b64(CASCORE.holdingsCsv(parsed.held)) }] }, base));
+        var jh = await post(Object.assign({ what: 'holdings', cas: { sold: CASCORE.sold(parsed.funds) }, files: [{ name: 'CAS-holdings_' + today + '.csv', data: b64(CASCORE.holdingsCsv(parsed.held)) }] }, base));
         out.push({ what: '🧺 Your funds (' + parsed.held.length + ')', j: jh });
       }
       if (parsed.rows.length) {
