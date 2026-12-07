@@ -110,7 +110,7 @@
   <section class="card hide" id="s-result">
     <div class="tiles">
       <div class="tile"><div class="k">Transactions</div><div class="v" id="t-n">0</div></div>
-      <div class="tile"><div class="k">Funds</div><div class="v" id="t-f">0</div></div>
+      <div class="tile"><div class="k">Funds held</div><div class="v" id="t-f">0</div></div>
       <div class="tile"><div class="k">Period</div><div class="v" id="t-p" style="font-size:14px">—</div></div>
     </div>
     <div id="check"></div>
@@ -124,7 +124,7 @@
     <div id="done-bot" class="bot hide"></div>
   </section>
 
-  <p class="foot">The password and PDF are opened on this phone only. Only the list of transactions is sent, and nothing is saved until you tap ✅ on Telegram.</p>
+  <p class="foot">The password and PDF are opened on this phone only. Only your funds and their transactions are sent (no folio numbers or PAN), and nothing is saved until you tap ✅ on Telegram.</p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -189,6 +189,14 @@ var CASCORE = (function () {
     var rows = [], funds = [], skipped = { charges: 0, info: 0 }, textChars = 0;
     var cols = null;                    // {amount, units, price, balance} x-centres
     var fund = null, schemeBuf = [], wantScheme = false, bal = null, lastRowLine = -1, lastDescX = 0, lineNo = 0;
+    var lastFund = null;                // the fund whose closing balance was just read (its NAV / value may follow)
+    var AMT = '(?:INR|Rs\\.?|₹)?\\s*(\\(?[\\d,]+\\.?\\d*\\)?)';
+    function readVal(f, t) {
+      var m;
+      if ((m = t.match(new RegExp('\\bNAV\\s+on\\s+[^:]*:\\s*' + AMT, 'i')))) f.nav = num(m[1]);
+      if ((m = t.match(new RegExp('(?:Market\\s+Value|Valuation)\\s+on\\s+[^:]*:\\s*' + AMT, 'i')))) f.value = num(m[1]);
+      if ((m = t.match(new RegExp('Cost\\s+Value\\s*:?\\s*' + AMT, 'i')))) f.cost = num(m[1]);
+    }
 
     pages.forEach(function (items) {
       items.forEach(function (i) { textChars += String(i.str || '').trim().length; });
@@ -210,11 +218,11 @@ var CASCORE = (function () {
           return;
         }
         // folio → the next lines name the scheme
-        if (/folio\s*no/i.test(t)) { wantScheme = true; schemeBuf = []; fund = null; return; }
+        if (/folio\s*no/i.test(t)) { wantScheme = true; schemeBuf = []; fund = null; lastFund = null; return; }
         var isin = t.match(/ISIN\s*:?\s*(IN[A-Z0-9]{10})/i);
         var newFund = function (name, code) {
-          fund = { scheme: name || 'Unnamed scheme', isin: code, n: 0, units: 0, closing: null, mismatches: 0 };
-          funds.push(fund); wantScheme = false; schemeBuf = []; bal = 0;
+          fund = { scheme: name || 'Unnamed scheme', isin: code, n: 0, units: 0, closing: null, mismatches: 0, nav: null, value: null, cost: null };
+          funds.push(fund); wantScheme = false; schemeBuf = []; bal = 0; lastFund = null;
         };
         if (isin) {
           var name = cleanScheme(t.slice(0, t.search(/ISIN/i)));
@@ -231,9 +239,11 @@ var CASCORE = (function () {
           else { if (!/^(nominee|pan\b|kyc|opening)/i.test(t)) schemeBuf.push(t); return; }
         }
         var ob = t.match(/opening unit balance\s*:?\s*(\(?[\d,]+\.?\d*\)?)/i);
-        if (ob) { bal = num(ob[1]) || 0; return; }
+        if (ob) { bal = num(ob[1]) || 0; if (fund) fund.units = bal; return; }
         var cb = t.match(/closing unit balance\s*:?\s*(\(?[\d,]+\.?\d*\)?)/i);
-        if (cb) { if (fund) fund.closing = num(cb[1]); fund = null; bal = null; return; }
+        if (cb) { if (fund) { fund.closing = num(cb[1]); readVal(fund, t); } lastFund = fund; fund = null; bal = null; return; }
+        // NAV / cost / market value printed with (or just under) the closing balance
+        if (!fund && lastFund && /nav\s+on|market\s+value|valuation\s+on|cost\s+value/i.test(t)) { readVal(lastFund, t); return; }
 
         var first = L.items[0];
         if (!fund || !first || !DATE_RE.test(first.str)) {
@@ -296,7 +306,36 @@ var CASCORE = (function () {
     })).map(function (r) { return r.map(q).join(','); }).join('\n');
   }
 
-  return { parse: parse, toCsv: toCsv, toLines: toLines };
+  // Funds held at the end of the statement (closing unit balance > 0), one line per fund (folios of the same
+  // scheme added together). Read by the bot as a mutual-fund holdings file (Holdings.gs: Scheme / ISIN / Units /
+  // NAV / Invested / Current Value), so the dashboard's fund list is filled from the same statement.
+  function holdings(funds) {
+    var by = {}, out = [];
+    funds.forEach(function (f) {
+      var units = f.closing !== null && f.closing !== undefined ? f.closing : f.units;
+      if (!(units > 0.0005)) return;
+      var key = f.isin || f.scheme.toLowerCase();
+      var h = by[key];
+      if (!h) { h = by[key] = { scheme: f.scheme, isin: f.isin, units: 0, nav: null, cost: 0, costOk: true, value: 0, valueOk: true }; out.push(h); }
+      h.units += units;
+      if (f.nav > 0) h.nav = f.nav;
+      if (f.cost > 0) h.cost += f.cost; else h.costOk = false;
+      if (f.value > 0) h.value += f.value; else if (f.nav > 0) h.value += units * f.nav; else h.valueOk = false;
+    });
+    return out.map(function (h) {
+      return { scheme: h.scheme, isin: h.isin, units: Math.round(h.units * 1000) / 1000, nav: h.nav,
+        invested: h.costOk && h.cost > 0 ? Math.round(h.cost * 100) / 100 : null,
+        value: h.valueOk && h.value > 0 ? Math.round(h.value * 100) / 100 : null };
+    });
+  }
+  function holdingsCsv(list) {
+    var q = function (v) { v = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return [['Scheme', 'ISIN', 'Units', 'NAV', 'Invested', 'Current Value']].concat(list.map(function (h) {
+      return [h.scheme, h.isin, h.units, h.nav === null ? '' : h.nav, h.invested === null ? '' : h.invested, h.value === null ? '' : h.value];
+    })).map(function (r) { return r.map(q).join(','); }).join('\n');
+  }
+
+  return { parse: parse, toCsv: toCsv, toLines: toLines, holdings: holdings, holdingsCsv: holdingsCsv };
 })();
 
 
@@ -372,57 +411,91 @@ var R2R_API = 'https://script.google.com/macros/s/AKfycbwe1MW6W7Q_vl9a4yznOJk8JM
       }
       var r = CASCORE.parse(pages);
       if (r.textChars < doc.numPages * 40) { $('get').open = true; throw new Error('This PDF is a scan (pictures of the pages), so the figures can\'t be read reliably.\n\nPlease download the original statement using the "Get it from CAMS" button above: Detailed, from 01-Jan-1990 to today. It arrives by email as a small, password-locked PDF.'); }
-      if (!r.rows.length) { $('get').open = true; throw new Error(r.funds.length ? 'I found ' + r.funds.length + ' funds but no transactions. This looks like the Summary statement. Please ask for the Detailed one (with transactions) using the button above.' : 'This doesn\'t look like a CAMS / KFintech account statement. No fund transactions were found.'); }
+      r.held = CASCORE.holdings(r.funds);
+      if (!r.rows.length && !r.held.length) { $('get').open = true; throw new Error(r.funds.length ? 'I found ' + r.funds.length + ' funds but no units held and no transactions. Please ask for the Detailed statement (with transactions) using the button above.' : 'This doesn\'t look like a CAMS / KFintech account statement. No funds were found.'); }
       parsed = r; show(r);
     } catch (e) { msg('m-top', 'err', e.message); }
     finally { busy(this, false, 'Read statement'); }
   };
 
+  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
   function show(r) {
     $('s-get').classList.add('hide'); $('s-pick').classList.add('hide'); $('s-result').classList.remove('hide');
     var dates = r.rows.map(function (x) { return x.date; }).sort();
     $('t-n').textContent = r.rows.length.toLocaleString('en-IN');
-    $('t-f').textContent = r.funds.filter(function (f) { return f.n; }).length;
-    $('t-p').textContent = fmtD(dates[0]) + ' → ' + fmtD(dates[dates.length - 1]);
+    $('t-f').textContent = r.held.length;
+    $('t-p').textContent = dates.length ? fmtD(dates[0]) + ' → ' + fmtD(dates[dates.length - 1]) : '—';
     var bad = r.rows.filter(function (x) { return !x.ok; }).length;
     var badClose = r.funds.filter(function (f) { return !f.closingOk; }).length;
     var skippedTxt = r.skipped.charges ? r.skipped.charges + ' stamp-duty / charge lines left out (they are not fund units).' : '';
-    if (!bad && !badClose) msg('check', 'info', '✅ Every line adds up to the running unit balance printed on the statement.' + (skippedTxt ? '\n' + skippedTxt : ''));
-    else msg('check', 'warn', '⚠️ ' + (bad ? bad + ' line' + (bad === 1 ? '' : 's') + ' did not add up to the unit balance printed next to ' + (bad === 1 ? 'it' : 'them') + '. ' : '') +
+    var val = r.held.reduce(function (s, h) { return s + (h.value || 0); }, 0);
+    var heldTxt = r.held.length ? '📊 ' + r.held.length + ' fund' + (r.held.length === 1 ? '' : 's') + ' held now' + (val ? ', worth about ' + inr(val) : '') +
+      '. These fill your Mutual funds list.' : '';
+    var lines = [];
+    if (!r.rows.length) lines.push('ℹ️ No transactions in this statement (it looks like the Summary one), so only your funds are sent. For exact returns, ask for the Detailed statement too.');
+    else if (!bad && !badClose) lines.push('✅ Every line adds up to the running unit balance printed on the statement.');
+    else lines.push('⚠️ ' + (bad ? bad + ' line' + (bad === 1 ? '' : 's') + ' did not add up to the unit balance printed next to ' + (bad === 1 ? 'it' : 'them') + '. ' : '') +
       (badClose ? badClose + ' fund' + (badClose === 1 ? '' : 's') + ' did not end on the closing balance. ' : '') +
-      'You can still send it, but check those funds on Telegram before tapping ✅.' + (skippedTxt ? '\n' + skippedTxt : ''));
+      'You can still send it, but check those funds on Telegram before tapping ✅.');
+    if (heldTxt) lines.push(heldTxt);
+    if (skippedTxt) lines.push(skippedTxt);
+    msg('check', bad || badClose ? 'warn' : 'info', lines.join('\n'));
     $('funds').innerHTML = '';
-    r.funds.filter(function (f) { return f.n; }).forEach(function (f) {
+    var byKey = {};
+    r.held.forEach(function (h) { byKey[h.isin || h.scheme.toLowerCase()] = h; });
+    var shown = {};
+    r.funds.forEach(function (f) {
+      var key = f.isin || f.scheme.toLowerCase();
+      if (shown[key]) return;
+      var h = byKey[key];
+      var n = r.funds.filter(function (x) { return (x.isin || x.scheme.toLowerCase()) === key; }).reduce(function (s, x) { return s + x.n; }, 0);
+      var warn = r.funds.some(function (x) { return (x.isin || x.scheme.toLowerCase()) === key && (x.mismatches || !x.closingOk); });
+      if (!h && !n) return;
+      shown[key] = 1;
       var d = document.createElement('div'); d.className = 'fund';
       var a = document.createElement('div'); a.textContent = f.scheme;
-      var b = document.createElement('div'); b.className = 'n' + (f.mismatches || !f.closingOk ? ' bad' : '');
-      b.textContent = f.n + ' txn' + (f.n === 1 ? '' : 's') + (f.mismatches || !f.closingOk ? ' ⚠️' : '');
+      var b = document.createElement('div'); b.className = 'n' + (warn ? ' bad' : '');
+      b.textContent = (h ? (h.value ? inr(h.value) : h.units.toLocaleString('en-IN') + ' units') : 'sold') + (n ? ' · ' + n + ' txn' + (n === 1 ? '' : 's') : '') + (warn ? ' ⚠️' : '');
       d.appendChild(a); d.appendChild(b); $('funds').appendChild(d);
     });
   }
 
   $('again').onclick = function () { parsed = null; if (!TOKEN) { bytes = null; $('f').value = ''; } $('s-result').classList.add('hide'); $('s-get').classList.remove('hide'); $('s-pick').classList.remove('hide'); };
 
-  $('send').onclick = function () {
+  function post(body) {
+    return fetch(apiUrl('act=upload'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'Couldn\'t reach the tracker. Check your internet connection and try again.' }; });
+  }
+  function b64(text) { return btoa(unescape(encodeURIComponent(text))); }
+
+  // Two uploads, each with its own ✅ on Telegram: 1) the funds held now → Mutual funds list, 2) the transactions → exact returns
+  $('send').onclick = async function () {
     if (!parsed) return;
     var btn = this; busy(btn, true, 'Sending…');
-    var csv = CASCORE.toCsv(parsed.rows);
-    var b64 = btoa(unescape(encodeURIComponent(csv)));
     var who = $('who').value.replace(/[<>]/g, '').trim();
-    var dates = parsed.rows.map(function (x) { return x.date; }).sort();
-    var body = { cid: CID, k: KEY, what: 'tradebook', note: (who ? who + "'s " : '') + 'CAMS KFintech CAS',
-      whoSet: !!who, holder: who,
-      files: [{ name: 'CAS-transactions_' + dates[0] + '_to_' + dates[dates.length - 1] + '.csv', data: b64 }] };
-    fetch(apiUrl('act=upload'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        $('s-result').classList.add('hide'); $('s-done').classList.remove('hide');
-        msg('done-msg', j.ok ? 'info' : 'err', j.ok ? (j.message || 'Sent to the R2R Tracker bot ✅ Open Telegram to confirm.') : (j.error || 'Something went wrong.'));
-        if (j.bot) { $('done-bot').textContent = j.bot; $('done-bot').classList.remove('hide'); }
-        if (!j.ok) { var b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = 'Back'; b2.onclick = function () { $('s-done').classList.add('hide'); $('s-result').classList.remove('hide'); }; $('s-done').appendChild(b2); }
-      })
-      .catch(function () { msg('check', 'err', 'Couldn\'t reach the tracker. Check your internet connection and try again.'); })
-      .finally(function () { busy(btn, false, 'Send to the R2R Tracker bot'); });
+    var base = { cid: CID, k: KEY, note: (who ? who + "'s " : '') + 'CAMS KFintech CAS', whoSet: !!who, holder: who };
+    var today = new Date().toISOString().slice(0, 10), out = [];
+    try {
+      if (parsed.held.length) {
+        var jh = await post(Object.assign({ what: 'holdings', files: [{ name: 'CAS-holdings_' + today + '.csv', data: b64(CASCORE.holdingsCsv(parsed.held)) }] }, base));
+        out.push({ what: '🧺 Your funds (' + parsed.held.length + ')', j: jh });
+      }
+      if (parsed.rows.length) {
+        var dates = parsed.rows.map(function (x) { return x.date; }).sort();
+        var jt = await post(Object.assign({ what: 'tradebook', files: [{ name: 'CAS-transactions_' + dates[0] + '_to_' + dates[dates.length - 1] + '.csv', data: b64(CASCORE.toCsv(parsed.rows)) }] }, base));
+        out.push({ what: '📐 Transactions (' + parsed.rows.length + ')', j: jt });
+      }
+    } finally { busy(btn, false, 'Send to the R2R Tracker bot'); }
+    var okN = out.filter(function (o) { return o.j.ok; }).length;
+    $('s-result').classList.add('hide'); $('s-done').classList.remove('hide');
+    msg('done-msg', okN === out.length ? 'info' : okN ? 'warn' : 'err',
+      okN ? 'Sent to the R2R Tracker bot ✅ Open Telegram' + (out.length > 1 ? ': there are two summaries, one for your funds (tap ✅ Replace) and one for the transactions (tap ✅ Add).' : ' and tap ✅ on the summary.') +
+        (okN < out.length ? '\n\nOne part had a problem, see below.' : '') : 'Nothing was sent. See below.');
+    $('done-bot').textContent = out.map(function (o) { return o.what + '\n' + (o.j.ok ? (o.j.bot || o.j.message || 'Sent') : '⚠️ ' + (o.j.error || 'Something went wrong.')); }).join('\n\n');
+    $('done-bot').classList.remove('hide');
+    if (okN < out.length) { var b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = 'Back'; b2.onclick = function () { $('s-done').classList.add('hide'); this.remove(); $('s-result').classList.remove('hide'); }; $('s-done').appendChild(b2); }
   };
 })();
 </script>
