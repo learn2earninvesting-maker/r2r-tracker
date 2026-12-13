@@ -1,41 +1,31 @@
 {
- "build": "2611291413-ss",
- "folder": "Q2FY27-2611291413-ss",
+ "build": "2612131317-ss",
+ "folder": "Q2FY27-2612131317-ss",
  "season": "Q2FY27",
  "label": "Q2 FY27",
- "built": "2026-11-29T14:13:07Z",
+ "built": "2026-12-13T13:17:51Z",
  "report": {
   "season": "Q2FY27",
   "label": "Q2 FY27",
-  "folder": "Q2FY27-2611291413-ss",
-  "built": "2026-11-29T14:13:07Z",
+  "folder": "Q2FY27-2612131317-ss",
+  "built": "2026-12-13T13:17:51Z",
   "source": "StockScans",
-  "csvStocks": 46,
-  "concall": 45,
-  "concallLatest": 45,
-  "catalysts": 46,
+  "csvStocks": 45,
+  "concall": 44,
+  "concallLatest": 44,
+  "catalysts": 45,
   "noConcall": [
    "Marine Electricals (India) Ltd"
   ],
   "olderConcall": [],
   "noCatalysts": [],
   "refreshed": {
-   "concall": [
-    "GMMPFAUDLR",
-    "PDSL"
-   ],
-   "catalysts": [
-    "GMMPFAUDLR",
-    "PDSL"
-   ]
+   "concall": [],
+   "catalysts": []
   },
   "unmatched": {
    "concall": [],
    "catalysts": []
-  },
-  "extras": [
-   "GMMPFAUDLR",
-   "PDSL"
-  ]
+  }
  }
 }
