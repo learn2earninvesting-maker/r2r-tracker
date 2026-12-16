@@ -4635,7 +4635,7 @@ function frsHTML(d) {
 const BTB_BOX = {
   enter:    { ic: '🟢', t: 'In the zone',   sub: 'Passes · in its zone or waiting for it', c: '#1E6B3F', bg: '#E3F3E8', line: 'Passes the R2R checklist. Each stock shows its zone: inside it now, or waiting for the price to come back to it.' },
   pullback: { ic: '⏳', t: 'Patience zone', sub: 'Passes; waiting for its zone', c: '#2B59C3', bg: '#E2EAFB', line: 'Passes the checklist, but the price ran ahead; waiting for it to come back to its zone.' },
-  topup:    { ic: '⬆️', t: 'Room to top up', sub: 'Your stocks · under their star %', c: '#0F766E', bg: '#DDF3EF', line: 'Your stocks that are under the % their star rating suggests. Each one says whether the price is in its zone now, waiting for it, or not ready yet.' },
+  topup:    { ic: '⬆️', t: 'Room to top up', sub: 'Your stocks · under their star %', c: '#0F766E', bg: '#DDF3EF', line: 'Your stocks under the % their star rating suggests that pass the R2R checklist or are one point short. Each one says whether the price is in its zone now, waiting for it, or almost ready.' },
   watch:    { ic: '👀', t: 'Building up',   sub: 'Your stocks · points still missing', c: '#8A6100', bg: '#FFF3D6', line: 'Not ready yet; one or two checklist points still missing.' },
   hold:     { ic: '✋', t: 'Let it cool',   sub: 'Your stocks · stretched, no fresh money', c: '#6B4FBB', bg: '#ECE6FA', line: 'Good stock, but stretched well above its averages; no fresh money here for now.' },
   avoid:    { ic: '⚠️', t: 'Needs repair',  sub: 'Your stocks · 1.5%+ of your portfolio', c: '#B3261E', bg: '#FCE9E7', line: 'The trend is weak and something in the numbers needs to improve first. R2R framework: keep this holding below 1.5% of your portfolio to limit damage.' },
@@ -4687,19 +4687,33 @@ function btbNewRows(d) {
 }
 // one Home tile per box (17 Dec 2026): 🟢 / ⏳ = your stocks under their star % + stocks you don't hold (NEW FOR YOU);
 // 👀 / ✋ = your stocks; ⚠️ = your stocks at 1.5%+ of your stocks
-// ⬆️ Room to top up (17 Dec 2026): your stocks under their star-suggested % that are 🟢 in the zone, waiting for it,
-// or 👀 building up ("not yet"). ✋ Let it cool and ⚠️ Needs repair are left out. In the zone first, then the biggest gap.
+// ⬆️ Room to top up (17 Dec 2026, stricter rule). A stock you hold enters only when ALL of these hold:
+//  1. 3★ or more on the R2R watchlist (1–2★ are not topped up);
+//  2. under the % its star rating suggests: below the band floor and at least TOP_MIN_GAP points under the middle;
+//  3. the checklist: passes (7+/9: 🟢 in the zone, or waiting for it), or "almost ready" = 👀 with 6/9 fully scored;
+//  4. trend not broken: not 4%+ below the 40-week average;
+//  5. market pitch: in a Bear pitch only stocks in the zone now.
+// ✋ Let it cool and ⚠️ Needs repair never show. A stock on this tile is not repeated on 👀 Building up.
+const TOP_MIN_GAP = 1, TOP_MIN_STAR = 3, TOP_ALMOST = 6;
+function btbTopOk(x) {
+  if (!x.held || !x.rule || x.sug === null || x.star < TOP_MIN_STAR) return false;
+  if (!(x.al < Math.min(Number(x.rule[0]), x.sug * TUP_CLOSE) && x.sug - x.al >= TOP_MIN_GAP)) return false;
+  if (x.p40 != null && x.p40 <= BELOW40_PCT) return false;
+  if (/bear/i.test(String(E40D && E40D.btbPitch || ''))) return x.b === 'enter';
+  return x.b === 'enter' || x.b === 'pullback' || (x.b === 'watch' && Number(x.sc) >= TOP_ALMOST);
+}
 function btbTopRows(d) {
   const all = btbAll(d); if (!all) return null;
-  const rank = x => x.b === 'enter' ? 0 : x.b === 'pullback' ? 1 : x.p40 != null && x.p40 <= BELOW40_PCT ? 3 : 2;
-  return all.filter(x => x.held && ['enter', 'pullback', 'watch'].includes(x.b) && x.rule && x.sug !== null && x.al < Math.min(Number(x.rule[0]), x.sug * TUP_CLOSE))
+  const rank = x => x.b === 'enter' ? 0 : x.b === 'pullback' ? 1 : 2;
+  return all.filter(btbTopOk)
     .map(x => Object.assign({}, x, { gapAmt: Math.max(0, (x.sug - x.al) / 100 * (x.tot || 0)) }))
     .sort((p, q) => rank(p) - rank(q) || (q.sug - q.al) - (p.sug - p.al));
 }
 function btbBoxRows(d, b) {
   if (b === 'topup') return btbTopRows(d);
   const mine = btbMineRows(d), fresh = btbNewRows(d); if (!mine || !fresh) return null;
-  if (b === 'enter') return fresh;   // 🟢 = new ideas only; your own 🟢 stocks under their star % are on ⬆️ Room to top up
+  if (b === 'enter') return fresh;
+  if (b === 'watch') { const top = new Set((btbTopRows(d) || []).map(x => x.code)); return mine.filter(x => x.b === 'watch' && !top.has(x.code)).sort((p, q) => (q.p40 != null && q.p40 <= BELOW40_PCT) - (p.p40 != null && p.p40 <= BELOW40_PCT)); }   // 🟢 = new ideas only; your own 🟢 stocks under their star % are on ⬆️ Room to top up
   const low = x => x.p40 != null && x.p40 <= BELOW40_PCT ? 1 : 0;
   return mine.filter(x => btbShow(x.b) === b).sort((p, q) => low(q) - low(p)).concat(fresh.filter(x => btbShow(x.b) === b));
 }
@@ -4723,17 +4737,17 @@ function btbTopHTML(list) {
   const sum = list.reduce((s, x) => s + x.gapAmt, 0);
   const row = x => {
     const st = btbStatus(x), z = btbZone(x);
-    const tag = x.b === 'watch' ? `Not yet · ${st.t}` : st.t;
+    const tag = x.b === 'watch' ? `Almost ready (${x.sc}/9) · ${st.t}` : st.t;
     const stop = (x.b === 'enter' || x.b === 'pullback') && x.stop > 0 && x.cmp > 0 && x.stop < x.cmp ? ` · ↘️ checklist stop below ${btbInr(x.stop)} (${((1 - x.stop / x.cmp) * 100).toFixed(1)}% away)` : '';
     return `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}<span class="new-tag" style="background:${x.b === 'watch' ? BTB_BOX.watch.c : B.c}">${esc(tag)}</span></div>
       <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${stop}${x.why ? ' · ' + esc(x.why) : ''}</div>${btbNews(x)}</div>
       <div class="c">${x.al.toFixed(1)}% → ${x.sug}%<small>suggested ${x.band}${x.gapAmt >= 500 ? ' · about ' + fmtINR(Math.round(x.gapAmt / 100) * 100) + ' to reach it' : ''}</small></div></div>`;
   };
   return `<div class="btb"><h4 style="color:${B.c}">${B.ic} ${B.t}</h4>
-    <div class="btb-sub">${list.length} of your stocks under their star % · ${nIn} in the zone now${nWait ? ' · ' + nWait + ' waiting for it' : ''}${list.length - nIn - nWait ? ' · ' + (list.length - nIn - nWait) + ' not yet' : ''} · ${btbAsOf()}</div>
+    <div class="btb-sub">${list.length} of your stocks under their star % · ${nIn} in the zone now${nWait ? ' · ' + nWait + ' waiting for it' : ''}${list.length - nIn - nWait ? ' · ' + (list.length - nIn - nWait) + ' almost ready' : ''} · ${btbAsOf()}</div>
     <div class="bx" style="--bx-c:${B.c};--bx-bg:${B.bg}"><div class="bx-l">${B.line}</div>${list.map(row).join('')}</div>
     <button type="button" class="btb-go" style="background:${B.c}" onclick="btbTopPlan()">Plan top-ups →</button>
-    <div class="btb-foot">Gap = the middle of the star band minus today's share of the family's stocks (Indian stocks, ETFs left out); about ₹ = that gap in money at today's total. Not yet = the business is fine but a checklist point is still missing, so the chart isn't ready; the status shows the level to watch. Stocks in ✋ Let it cool and ⚠️ Needs repair are not shown here. ${BTB_FOOT}</div></div>`;
+    <div class="btb-foot">A stock you hold shows here only when all of these are true: rated ${TOP_MIN_STAR}★ or more; under the % its star rating suggests by at least ${TOP_MIN_GAP} point; passes the R2R checklist (in its zone or waiting for it) or is almost ready (${TOP_ALMOST}/9, one point short); not ${Math.abs(BELOW40_PCT)}% or more below its 40-week average; and, in a falling (Bear) market, only if in its zone now. Stocks in ✋ Let it cool and ⚠️ Needs repair never show. Gap = the middle of the star band minus today's share of the family's stocks (Indian stocks, ETFs left out); about ₹ = that gap in money at today's total. ${BTB_FOOT}</div></div>`;
 }
 // ⬆️ → the stock allocation page: in-zone stocks get their star-suggested % as the target (a target already set is kept);
 // every stock on the tile is marked with its status. A calculator, not a call.
@@ -4746,7 +4760,7 @@ function btbTopPlan() {
       const i = TG_ROWS.findIndex(r => r.sym === x.sym); if (i < 0) return;
       if (x.b === 'enter' && t[x.sym] == null) { const el = document.getElementById('tg-in' + i); if (el) el.value = x.sug; tgSet(i, String(x.sug)); }
       const tr = document.getElementById('tg-r' + i);
-      if (tr) { tr.classList.add('tg-top'); tr.dataset.top = '⬆️ ' + (x.b === 'enter' ? 'In zone · top-up room' : x.b === 'pullback' ? 'Waiting for its zone' : 'Not yet'); if (!first) first = tr; }
+      if (tr) { tr.classList.add('tg-top'); tr.dataset.top = '⬆️ ' + (x.b === 'enter' ? 'In zone · top-up room' : x.b === 'pullback' ? 'Waiting for its zone' : 'Almost ready'); if (!first) first = tr; }
     });
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, 150);
