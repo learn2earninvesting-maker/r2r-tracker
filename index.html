@@ -4649,8 +4649,21 @@ function btbAll(d) {   // every checklist stock, with what the family holds of i
     const held = stk.find(y => y.sym === code) || stk.find(y => wlCode(y.sym) === wlCode(code)) || (x.n && stk.find(y => tgNameKey(y.name) && tgNameKey(y.name) === tgNameKey(x.n)));
     const star = Number(x.star) || 0, rule = star ? tgRule(star) : null, sug = star ? tgSuggest(star) : null;
     const al = held && tot ? pctOf(held.value, tot) : 0;
-    return Object.assign({}, x, { code, sym: held ? held.sym : code, held: !!held, al, star, rule, sug, band: rule ? tgBand(star) : '', cmp: held && held.cmp ? held.cmp : x.cmp });
+    const lo = held ? (E40D.list || []).find(y => wlCode(y.s) === wlCode(code)) : null;   // your shares 4%+ under the 40W EMA (daily EMA run)
+    return Object.assign({}, x, { code, sym: held ? held.sym : code, held: !!held, al, star, rule, sug, band: rule ? tgBand(star) : '', cmp: held && held.cmp ? held.cmp : x.cmp, p40: lo ? Number(lo.dist) : null });
   }).filter(Boolean);
+}
+// 17 Dec 2026: a practical status per stock — the same words as the watchlist app's Status column
+const BELOW40_PCT = -4;
+function btbStatus(x) {
+  const z = btbZone(x);
+  if (x.b === 'enter') return { t: `In zone ${z}`.trim(), c: BTB_BOX.enter.c };
+  if (x.b === 'pullback') return { t: `Wait for ${z || 'its zone'}`, c: BTB_BOX.enter.c };
+  if (x.b === 'avoid') return { t: 'Needs repair', c: BTB_BOX.avoid.c };
+  if (x.b === 'hold') return { t: 'Stretched · wait', c: BTB_BOX.hold.c };
+  if (x.p40 != null && x.p40 <= BELOW40_PCT) return { t: `Below 40W (${Math.round(x.p40)}%)`, c: BTB_BOX.avoid.c };
+  const lvl = z || (x.piv > 0 ? btbInr(x.piv) : '');
+  return { t: lvl ? `Watch ${lvl}` : 'Building base', c: BTB_BOX.watch.c };
 }
 const btbSort = (a, b) => (BTB_ORDER.indexOf(a.b) - BTB_ORDER.indexOf(b.b)) || ((b.sc || 0) - (a.sc || 0)) || (b.al - a.al) || String(a.n).localeCompare(String(b.n));
 function btbMineRows(d) {
@@ -4670,14 +4683,16 @@ function btbNewRows(d) {
 // 👀 / ✋ = your stocks; ⚠️ = your stocks at 1.5%+ of your stocks
 function btbBoxRows(d, b) {
   const mine = btbMineRows(d), fresh = btbNewRows(d); if (!mine || !fresh) return null;
-  return mine.filter(x => btbShow(x.b) === b).concat(fresh.filter(x => btbShow(x.b) === b));
+  const low = x => x.p40 != null && x.p40 <= BELOW40_PCT ? 1 : 0;
+  return mine.filter(x => btbShow(x.b) === b).sort((p, q) => low(q) - low(p)).concat(fresh.filter(x => btbShow(x.b) === b));
 }
 function btbBoxHTML(d, b) {
   const list = btbBoxRows(d, b); if (!list || !list.length) return '';
   const B = BTB_BOX[b], add = b === 'enter' || b === 'pullback', nNew = list.filter(x => !x.held).length;
   const nIn = list.filter(x => x.b === 'enter').length;
   const sub = add ? `${nIn} in the zone now · ${list.length - nIn} waiting for it · ${list.length - nNew ? (list.length - nNew) + ' of yours under the % their star rating suggests' : 'none of yours'}${nNew ? ' · ' + nNew + ' new for you' : ''}`
-    : b === 'avoid' ? `${list.length} of your stocks at ${BTB_REPAIR_PCT}% or more of your stocks` : `${list.length} of your watchlist stock${list.length === 1 ? '' : 's'}`;
+    : b === 'avoid' ? `${list.length} of your stocks at ${BTB_REPAIR_PCT}% or more of your stocks`
+    : `${list.length} of your watchlist stock${list.length === 1 ? '' : 's'}${b === 'watch' && list.some(x => x.p40 != null && x.p40 <= BELOW40_PCT) ? ` · ⬇️ ${list.filter(x => x.p40 != null && x.p40 <= BELOW40_PCT).length} of them 4%+ below the 40-week average` : ''}`;
   return `<div class="btb"><h4 style="color:${B.c}">${B.ic} ${B.t}</h4>
     <div class="btb-sub">${sub} · ${btbAsOf()}</div>
     <div class="bx" style="--bx-c:${B.c};--bx-bg:${B.bg}"><div class="bx-l">${B.line}</div>${list.map(x => btbRow(x, x.held)).join('')}</div>
@@ -4698,13 +4713,15 @@ function btbNews(x) {
 }
 function btbRow(x, mine) {
   const z = btbZone(x), stop = x.stop > 0 && x.cmp > 0 && x.stop < x.cmp ? ` · ↘️ checklist stop below ${btbInr(x.stop)} (${((1 - x.stop / x.cmp) * 100).toFixed(1)}% away)` : '';
-  const tag = mine ? '' : `<span class="new-tag">NEW FOR YOU · ${x.b === 'enter' ? 'can be added now' : z ? 'zone ' + z + ' to wait for' : 'waiting for its zone'}</span>`;
-  const where = x.b === 'enter' ? ` · <b>in its zone now</b>${z ? ' ' + z : ''}${stop}` : x.b === 'pullback' ? ` · waiting for ${z || 'its zone'}${stop}` : '';
+  const st = btbStatus(x);
+  const tag = mine ? `<span class="new-tag" style="background:${st.c}">${esc(st.t)}</span>` : `<span class="new-tag">NEW FOR YOU · ${x.b === 'enter' ? 'can be added now' : z ? 'zone ' + z + ' to wait for' : 'waiting for its zone'}</span>`;
+  const where = x.b === 'enter' || x.b === 'pullback' ? stop : '';
+  const low = x.p40 != null && x.p40 <= BELOW40_PCT ? `<div class="b" style="color:${BTB_BOX.avoid.c};font-weight:700">⬇️ ${Math.abs(x.p40).toFixed(1)}% below its 40-week average · trend weak; the business numbers have not broken</div>` : '';
   const right = !mine ? `Not held<small>${x.band ? 'suggested ' + x.band : 'no star band'}</small>`
     : x.b === 'avoid' ? `${x.al.toFixed(1)}%<small>of your stocks · framework limit ${BTB_REPAIR_PCT}%</small>`
     : `${x.al.toFixed(1)}%<small>of your stocks${x.band ? ' · suggested ' + x.band : ''}</small>`;
   return `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${tag}</div>
-    <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${where}${x.why ? ' · ' + esc(x.why) : ''}${x.sec ? ' · ' + esc(x.sec) : ''}</div>${btbNews(x)}</div><div class="c">${right}</div></div>`;
+    <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${where}${x.why ? ' · ' + esc(x.why) : ''}${x.sec ? ' · ' + esc(x.sec) : ''}</div>${low}${btbNews(x)}</div><div class="c">${right}</div></div>`;
 }
 function btbBoxes(list, mine) {
   return BTB_ORDER.map(b => { const g = list.filter(x => x.b === b); if (!g.length) return ''; const B = BTB_BOX[b];
