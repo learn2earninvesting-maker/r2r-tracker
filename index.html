@@ -4702,6 +4702,13 @@ function btbTopOk(x) {
   if (/bear/i.test(String(E40D && E40D.btbPitch || ''))) return x.b === 'enter';
   return x.b === 'enter' || x.b === 'pullback' || (x.b === 'watch' && Number(x.sc) >= TOP_ALMOST);
 }
+function btbTopWhyNot(x) {
+  if (!x.rule || x.sug === null) return 'Yours · no star band';
+  if (x.star < TOP_MIN_STAR) return `Yours · ${x.star}★, kept near ${x.band}`;
+  if (!(x.al < Math.min(Number(x.rule[0]), x.sug * TUP_CLOSE) && x.sug - x.al >= TOP_MIN_GAP)) return x.al >= x.sug ? 'Yours · at or above its star %' : 'Yours · close to its star %';
+  if (/bear/i.test(String(E40D && E40D.btbPitch || '')) && x.b !== 'enter') return 'Yours · Bear market, wait for its zone';
+  return 'Yours';
+}
 function btbTopRows(d) {
   const all = btbAll(d); if (!all) return null;
   const rank = x => x.b === 'enter' ? 0 : x.b === 'pullback' ? 1 : 2;
@@ -4712,7 +4719,11 @@ function btbTopRows(d) {
 function btbBoxRows(d, b) {
   if (b === 'topup') return btbTopRows(d);
   const mine = btbMineRows(d), fresh = btbNewRows(d); if (!mine || !fresh) return null;
-  if (b === 'enter') return fresh;
+  if (b === 'enter') {   // 🟢 = new ideas + your own passing stocks that are NOT on ⬆️ Room to top up (each says why)
+    const top = new Set((btbTopRows(d) || []).map(x => x.code));
+    const own = btbAll(d).filter(x => x.held && (x.b === 'enter' || x.b === 'pullback') && !top.has(x.code)).sort(btbSort);
+    return own.concat(fresh);
+  }
   if (b === 'watch') { const top = new Set((btbTopRows(d) || []).map(x => x.code)); return mine.filter(x => x.b === 'watch' && !top.has(x.code)).sort((p, q) => (q.p40 != null && q.p40 <= BELOW40_PCT) - (p.p40 != null && p.p40 <= BELOW40_PCT)); }   // 🟢 = new ideas only; your own 🟢 stocks under their star % are on ⬆️ Room to top up
   const low = x => x.p40 != null && x.p40 <= BELOW40_PCT ? 1 : 0;
   return mine.filter(x => btbShow(x.b) === b).sort((p, q) => low(q) - low(p)).concat(fresh.filter(x => btbShow(x.b) === b));
@@ -4722,7 +4733,7 @@ function btbBoxHTML(d, b) {
   if (b === 'topup') return btbTopHTML(list);
   const B = BTB_BOX[b], add = b === 'enter' || b === 'pullback', nNew = list.filter(x => !x.held).length;
   const nIn = list.filter(x => x.b === 'enter').length;
-  const sub = add ? `${nIn} in the zone now · ${list.length - nIn} waiting for it · on the R2R watchlist, not in your portfolio`
+  const sub = add ? `${nIn} in the zone now · ${list.length - nIn} waiting for it${list.length - nNew ? ' · ' + (list.length - nNew) + ' of yours' : ''}${nNew ? ' · ' + nNew + ' new for you' : ''}`
     : b === 'avoid' ? `${list.length} of your stocks at ${BTB_REPAIR_PCT}% or more of your stocks`
     : `${list.length} of your watchlist stock${list.length === 1 ? '' : 's'}${b === 'watch' && list.some(x => x.p40 != null && x.p40 <= BELOW40_PCT) ? ` · ⬇️ ${list.filter(x => x.p40 != null && x.p40 <= BELOW40_PCT).length} of them 4%+ below the 40-week average` : ''}`;
   return `<div class="btb"><h4 style="color:${B.c}">${B.ic} ${B.t}</h4>
@@ -4730,7 +4741,7 @@ function btbBoxHTML(d, b) {
     <div class="bx" style="--bx-c:${B.c};--bx-bg:${B.bg}"><div class="bx-l">${B.line}</div>${list.map(x => btbRow(x, x.held)).join('')}</div>
     ${add ? `<button type="button" class="btb-go" style="background:${B.c}" onclick="brrPlan('bx-${b}')">Plan with these →</button>` : ''}
     ${b === 'avoid' ? `<button type="button" class="btb-go" style="background:${B.c}" onclick="btbRepairPlan()">Plan these down to ${BTB_REPAIR_PCT}% →</button>` : ''}
-    <div class="btb-foot">${b === 'enter' || b === 'pullback' ? 'NEW FOR YOU = on the R2R watchlist, not in your portfolio. Your own stocks in the zone are on ⬆️ Room to top up. ' : b === 'avoid' ? 'Shown only when the stock is ' + BTB_REPAIR_PCT + '% or more of your stocks. ' : ''}${BTB_FOOT}</div></div>`;
+    <div class="btb-foot">${b === 'enter' || b === 'pullback' ? 'NEW FOR YOU = on the R2R watchlist, not in your portfolio. Yours = you hold it; the grey tag says why it is not on ⬆️ Room to top up (for example, already at its star %). ' : b === 'avoid' ? 'Shown only when the stock is ' + BTB_REPAIR_PCT + '% or more of your stocks. ' : ''}${BTB_FOOT}</div></div>`;
 }
 function btbTopHTML(list) {
   const B = BTB_BOX.topup, nIn = list.filter(x => x.b === 'enter').length, nWait = list.filter(x => x.b === 'pullback').length;
@@ -4780,7 +4791,7 @@ function btbNews(x) {
 function btbRow(x, mine) {
   const z = btbZone(x), stop = x.stop > 0 && x.cmp > 0 && x.stop < x.cmp ? ` · ↘️ checklist stop below ${btbInr(x.stop)} (${((1 - x.stop / x.cmp) * 100).toFixed(1)}% away)` : '';
   const st = btbStatus(x);
-  const tag = mine ? `<span class="new-tag" style="background:${st.c}">${esc(st.t)}</span>` : `<span class="new-tag">NEW FOR YOU · ${x.b === 'enter' ? 'can be added now' : z ? 'zone ' + z + ' to wait for' : 'waiting for its zone'}</span>`;
+  const tag = mine ? `<span class="new-tag" style="background:${st.c}">${esc(st.t)}</span>${(x.b === 'enter' || x.b === 'pullback') ? `<span class="new-tag" style="background:#5B6472">${esc(btbTopWhyNot(x))}</span>` : ''}` : `<span class="new-tag">NEW FOR YOU · ${x.b === 'enter' ? 'can be added now' : z ? 'zone ' + z + ' to wait for' : 'waiting for its zone'}</span>`;
   const where = x.b === 'enter' || x.b === 'pullback' ? stop : '';
   const low = x.p40 != null && x.p40 <= BELOW40_PCT ? `<div class="b" style="color:${BTB_BOX.avoid.c};font-weight:700">⬇️ ${Math.abs(x.p40).toFixed(1)}% below its 40-week average · trend weak; the business numbers have not broken</div>` : '';
   const right = !mine ? `Not held<small>${x.band ? 'suggested ' + x.band : 'no star band'}</small>`
