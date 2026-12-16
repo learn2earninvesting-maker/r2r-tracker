@@ -3922,15 +3922,13 @@ function homeCards(d) {
     { k: 'brr', ic: '⭐', t: 'Best risk-reward', sub: 'In value range, near the 40W average', c: '#1E6B3F', bg: '#E3F3E8', list: brrRows(d), nm: x => x.n || x.code, html: brrHTML },
     { k: 'frs', ic: '🛒', t: 'Fresh add zone', sub: 'Trend has just turned up', c: '#2B59C3', bg: '#E2EAFB', list: frsRows(d), nm: x => x.n || x.code, html: frsHTML },
     { k: 'nwl', ic: '📋', t: 'Not on watchlist', sub: 'Outside R2R research', c: '#5B4B8A', bg: '#EEEAF7', list: nwlRows(d), nm: x => x.sym, html: nwlHTML },
-  ].filter(x => !(btbOn() && ['tup', 'brr', 'frs'].includes(x.k)))   // R2R checklist in use → its two cards take the place of 🚀 / ⭐ / 🛒
-   .concat(btbOn() ? [
-    { k: 'btm', ic: '🧭', t: 'Your stocks', sub: 'Your watchlist stocks, box by box', c: '#1E6B3F', bg: '#E3F3E8', list: btbMineRows(d), nm: x => x.code, html: btbMineHTML },
-    { k: 'btn', ic: '✨', t: 'New for you', sub: 'Watchlist stocks you don\'t hold yet', c: '#2B59C3', bg: '#E2EAFB', list: btbNewRows(d), nm: x => x.code, html: btbNewHTML },
-  ] : [])
+  ].filter(x => !(btbOn() && ['e40', 'tup', 'brr', 'frs'].includes(x.k)))   // R2R checklist in use → one tile per box takes the place of 🔻 / 🚀 / ⭐ / 🛒
+   .concat(btbOn() ? BTB_ORDER.map(b => ({ k: 'bx-' + b, ic: BTB_BOX[b].ic, t: BTB_BOX[b].t, sub: BTB_BOX[b].sub, c: BTB_BOX[b].c, bg: BTB_BOX[b].bg,
+      list: btbBoxRows(d, b), nm: x => x.code, html: dd => btbBoxHTML(dd, b) })) : [])
    .filter(x => Array.isArray(x.list))   // a list the backend doesn't send yet → no card
    .sort((a, b) => HOME_ORDER.indexOf(a.k) - HOME_ORDER.indexOf(b.k));
 }
-const HOME_ORDER = ['e40', 'btm', 'btn', 'tup', 'brr', 'frs', 'nwl'];
+const HOME_ORDER = ['e40', 'bx-enter', 'bx-pullback', 'bx-watch', 'bx-hold', 'bx-avoid', 'btm', 'btn', 'tup', 'brr', 'frs', 'nwl'];
 // the tile's long footer → a fold-out "How this list is made" line
 const homeFold = h => String(h).replace(/<div class="(tup-foot|brr-foot|btb-foot)">([\s\S]*)<\/div><\/div>\s*$/, '<details class="howto"><summary>ⓘ How this list is made · for education only</summary><div class="$1">$2</div></details></div>')
   .replace('<details class="nwl">', '<details class="nwl" open>');
@@ -3986,7 +3984,7 @@ function renderHome(d) {
     ${HOME_WIDE ? homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) : `<div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${e40HTML(d)}${btbOn() ? btbMineHTML(d) + btbNewHTML(d) : tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${btbOn() ? BTB_ORDER.map(b => btbBoxHTML(d, b)).join('') : e40HTML(d) + tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
@@ -4630,11 +4628,11 @@ function frsHTML(d) {
 //    New for you  — watchlist stocks the family does not hold: 🟢 In the zone and ⏳ Patience zone (never a trimmed one)
 //  No btb in the answer (file missing or older than 8 days) → the old 🚀 / ⭐ / 🛒 tiles, unchanged.
 const BTB_BOX = {
-  enter:    { ic: '🟢', t: 'In the zone',   c: '#1E6B3F', bg: '#E3F3E8', line: 'Passes the R2R checklist, and today\'s price is inside its zone.' },
-  pullback: { ic: '⏳', t: 'Patience zone', c: '#2B59C3', bg: '#E2EAFB', line: 'Passes the checklist, but the price ran ahead; waiting for it to come back to its zone.' },
-  watch:    { ic: '👀', t: 'Building up',   c: '#8A6100', bg: '#FFF3D6', line: 'Not ready yet; one or two checklist points still missing.' },
-  hold:     { ic: '✋', t: 'Let it cool',   c: '#6B4FBB', bg: '#ECE6FA', line: 'Good stock, but stretched well above its averages; no fresh money here for now.' },
-  avoid:    { ic: '⚠️', t: 'Needs repair',  c: '#B3261E', bg: '#FCE9E7', line: 'The trend is weak and something in the numbers needs to improve first. R2R framework: keep this holding below 1.5% of your portfolio to limit damage.' },
+  enter:    { ic: '🟢', t: 'In the zone',   sub: 'Price inside its zone · yours and new', c: '#1E6B3F', bg: '#E3F3E8', line: 'Passes the R2R checklist, and today\'s price is inside its zone.' },
+  pullback: { ic: '⏳', t: 'Patience zone', sub: 'Passes; waiting for its zone', c: '#2B59C3', bg: '#E2EAFB', line: 'Passes the checklist, but the price ran ahead; waiting for it to come back to its zone.' },
+  watch:    { ic: '👀', t: 'Building up',   sub: 'Your stocks · points still missing', c: '#8A6100', bg: '#FFF3D6', line: 'Not ready yet; one or two checklist points still missing.' },
+  hold:     { ic: '✋', t: 'Let it cool',   sub: 'Your stocks · stretched, no fresh money', c: '#6B4FBB', bg: '#ECE6FA', line: 'Good stock, but stretched well above its averages; no fresh money here for now.' },
+  avoid:    { ic: '⚠️', t: 'Needs repair',  sub: 'Your stocks · 1.5%+ of your portfolio', c: '#B3261E', bg: '#FCE9E7', line: 'The trend is weak and something in the numbers needs to improve first. R2R framework: keep this holding below 1.5% of your portfolio to limit damage.' },
 };
 const BTB_ORDER = ['enter', 'pullback', 'watch', 'hold', 'avoid'], BTB_REPAIR_PCT = 1.5;
 const btbOn = () => !!(E40D && E40D.ok && E40D.btb && typeof E40D.btb === 'object');
@@ -4664,6 +4662,23 @@ function btbMineRows(d) {
 function btbNewRows(d) {
   const all = btbAll(d); if (!all) return null;
   return all.filter(x => !x.held && !x.partial && (x.b === 'enter' || x.b === 'pullback')).sort(btbSort);
+}
+// one Home tile per box (17 Dec 2026): 🟢 / ⏳ = your stocks under their star % + stocks you don't hold (NEW FOR YOU);
+// 👀 / ✋ = your stocks; ⚠️ = your stocks at 1.5%+ of your stocks
+function btbBoxRows(d, b) {
+  const mine = btbMineRows(d), fresh = btbNewRows(d); if (!mine || !fresh) return null;
+  return mine.filter(x => x.b === b).concat(fresh.filter(x => x.b === b));
+}
+function btbBoxHTML(d, b) {
+  const list = btbBoxRows(d, b); if (!list || !list.length) return '';
+  const B = BTB_BOX[b], add = b === 'enter' || b === 'pullback', nNew = list.filter(x => !x.held).length;
+  const sub = add ? `${list.length - nNew ? (list.length - nNew) + ' of yours under the % their star rating suggests' : 'none of yours'}${nNew ? ' · ' + nNew + ' new for you' : ''}`
+    : b === 'avoid' ? `${list.length} of your stocks at ${BTB_REPAIR_PCT}% or more of your stocks` : `${list.length} of your watchlist stock${list.length === 1 ? '' : 's'}`;
+  return `<div class="btb"><h4 style="color:${B.c}">${B.ic} ${B.t}</h4>
+    <div class="btb-sub">${sub} · ${btbAsOf()}</div>
+    <div class="bx" style="--bx-c:${B.c};--bx-bg:${B.bg}"><div class="bx-l">${B.line}</div>${list.map(x => btbRow(x, x.held)).join('')}</div>
+    ${add ? `<button type="button" class="btb-go" style="background:${B.c}" onclick="brrPlan('bx-${b}')">Plan with these →</button>` : ''}
+    <div class="btb-foot">${b === 'enter' || b === 'pullback' ? 'Your stocks show only while under the % their star rating suggests; NEW FOR YOU = on the R2R watchlist, not in your portfolio. ' : b === 'avoid' ? 'Shown only when the stock is ' + BTB_REPAIR_PCT + '% or more of your stocks. ' : ''}${BTB_FOOT}</div></div>`;
 }
 function btbZone(x) { return x.zl > 0 && x.zh > 0 ? (x.zl === x.zh ? btbInr(x.zl) : `${btbInr(x.zl)}–${btbInr(x.zh)}`) : ''; }
 // 🆕 latest important filing (kept 30 days) and the last box move (shown 14 days)
@@ -4715,7 +4730,7 @@ function btbNewHTML(d) {
 
 // fill the new money planner with these stocks and open it
 function brrPlan(which) {
-  const list = (which === 'mine' ? (btbMineRows(LAST_MODEL) || []).filter(x => x.b === 'enter' || x.b === 'pullback')
+  const list = (/^bx-/.test(which) ? btbBoxRows(LAST_MODEL, which.slice(3)) : which === 'mine' ? (btbMineRows(LAST_MODEL) || []).filter(x => x.b === 'enter' || x.b === 'pullback')
     : which === 'new' ? btbNewRows(LAST_MODEL) : which === 'fresh' ? frsRows(LAST_MODEL) : which === 'topup' ? tupRows(LAST_MODEL) : brrRows(LAST_MODEL)) || []; if (!list.length) return;
   NS.rows = []; list.slice(0, 10).forEach(x => { NS.rows.push(nbRow()); nbFill(NS.rows.length - 1, x.sym); });
   NS.open = true; NS.src = 'new';
