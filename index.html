@@ -3951,6 +3951,7 @@ function homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) {
     : `<div class="hw-top">${money}${side}</div><div class="hw-quick">${quick}</div>${stocks}`;
 }
 function homeStocks(d, cards, open, card, oc, phone) {
+  if (!E40D && !DEMO) return `<div class="hs-head"><span>Your stocks today</span></div><div class="note">Loading your stock tiles…</div>`;   // nothing half-drawn while the data arrives
   return `<div class="hs-head"><span>Your stocks today</span></div>${mvHTML(d)}
     ${cards.length ? `<div class="hs-cards" style="grid-template-columns:repeat(${cards.length},minmax(0,1fr))">${cards.map(card).join('')}</div>
     <div class="hs-hint">${phone ? (oc ? `${oc.ic} ${oc.t} is open below · swipe the cards for more` : 'Swipe the cards · tap one to see its stocks') : oc ? `▲ ${oc.ic} ${oc.t} is open below · tap another card to switch, or the same card to close` : 'Tap a card to see its stocks'}</div>
@@ -4436,7 +4437,7 @@ function nwlHTML(d) {
 function askExtras() { if (Date.now() - EXTRAS_AT > 60000) { EXTRAS_AT = Date.now(); loadExtras(); loadEma40(); } }
 
 // ── Home tile: the client's shares 4%+ below their 40-week EMA, from the latest daily EMA run (Ema40.gs → ?act=ema40)
-let E40D = (() => { try { const p = new URLSearchParams(location.search), a = JSON.parse(localStorage.getItem('r2r_auth') || 'null'), c = String(p.get('c') || (a && a.c) || ''); const x = JSON.parse(localStorage.getItem('r2r_e40') || 'null'); return x && c && x._cid === c ? x : null; } catch (e) { return null; } })();   // last saved copy until the fresh one arrives
+let E40D = (() => { try { const p = new URLSearchParams(location.search), a = JSON.parse(localStorage.getItem('r2r_auth') || 'null'), c = String(p.get('c') || (a && a.c) || ''); const x = JSON.parse(localStorage.getItem('r2r_e40') || 'null'); return x && c && x._cid === c && x.btb ? x : null; } catch (e) { return null; } })();   // last saved copy until the fresh one arrives (17 Dec 2026: only a copy with the checklist boxes, so the old tiles never flash first)
 async function loadEma40() {
   if (DEMO) E40D = { ok: true, asOf: new Date().toISOString().slice(0, 10), checked: 8, cut: 4, list: [{ s: 'ASIANPAINT', px: 2310.5, ema: 2562.4, dist: -9.8 }, { s: 'ITC', px: 402.1, ema: 425.9, dist: -5.6 }, { s: 'TITAN', px: 3120, ema: 3301, dist: -5.5 }], add: [{ s: 'LT', px: 3620, ema: 3480, dist: 4.0, lv: 3650, st: 3470, state: 'near', down: 4.1 }, { s: 'INFY', px: 1880, ema: 1842, dist: 2.1, lv: 1850, st: 1790, state: 'lowvol', down: 4.8 }, { s: 'POLYCAB', px: 7110, ema: 6890, dist: 3.2, lv: 7020, st: 6750, state: 'above', sw: '10W average', down: 5.1 }],
     best: [{ c: 'TRENT', n: 'Trent', sec: 'Retail', star: 4, cmp: 5200, lo: 4900, hi: 5300, e40: 5050, inRange: true, why: 'at its 40W EMA' }, { c: 'DIXON', n: 'Dixon Technologies', sec: 'Consumer Electronics', star: 2, cmp: 16200, lo: 15500, hi: 16500, e40: 15900, inRange: true, why: 'ran +18%' }, { c: 'LT', n: 'Larsen & Toubro', sec: 'Capital Goods', star: 4, cmp: 3620, lo: 3400, hi: 3700, e40: 3480, inRange: true, why: 'EMAs close together' }],
