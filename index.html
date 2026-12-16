@@ -3923,7 +3923,7 @@ function homeCards(d) {
     { k: 'frs', ic: '🛒', t: 'Fresh add zone', sub: 'Trend has just turned up', c: '#2B59C3', bg: '#E2EAFB', list: frsRows(d), nm: x => x.n || x.code, html: frsHTML },
     { k: 'nwl', ic: '📋', t: 'Not on watchlist', sub: 'Outside R2R research', c: '#5B4B8A', bg: '#EEEAF7', list: nwlRows(d), nm: x => x.sym, html: nwlHTML },
   ].filter(x => !(btbOn() && ['e40', 'tup', 'brr', 'frs'].includes(x.k)))   // R2R checklist in use → one tile per box takes the place of 🔻 / 🚀 / ⭐ / 🛒
-   .concat(btbOn() ? BTB_ORDER.map(b => ({ k: 'bx-' + b, ic: BTB_BOX[b].ic, t: BTB_BOX[b].t, sub: BTB_BOX[b].sub, c: BTB_BOX[b].c, bg: BTB_BOX[b].bg,
+   .concat(btbOn() ? BTB_TILES.map(b => ({ k: 'bx-' + b, ic: BTB_BOX[b].ic, t: BTB_BOX[b].t, sub: BTB_BOX[b].sub, c: BTB_BOX[b].c, bg: BTB_BOX[b].bg,
       list: btbBoxRows(d, b), nm: x => x.code, html: dd => btbBoxHTML(dd, b) })) : [])
    .filter(x => Array.isArray(x.list))   // a list the backend doesn't send yet → no card
    .sort((a, b) => HOME_ORDER.indexOf(a.k) - HOME_ORDER.indexOf(b.k));
@@ -3984,7 +3984,7 @@ function renderHome(d) {
     ${HOME_WIDE ? homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) : `<div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${btbOn() ? BTB_ORDER.map(b => btbBoxHTML(d, b)).join('') : e40HTML(d) + tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${btbOn() ? BTB_TILES.map(b => btbBoxHTML(d, b)).join('') : e40HTML(d) + tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
@@ -4628,13 +4628,16 @@ function frsHTML(d) {
 //    New for you  — watchlist stocks the family does not hold: 🟢 In the zone and ⏳ Patience zone (never a trimmed one)
 //  No btb in the answer (file missing or older than 8 days) → the old 🚀 / ⭐ / 🛒 tiles, unchanged.
 const BTB_BOX = {
-  enter:    { ic: '🟢', t: 'In the zone',   sub: 'Price inside its zone · yours and new', c: '#1E6B3F', bg: '#E3F3E8', line: 'Passes the R2R checklist, and today\'s price is inside its zone.' },
+  enter:    { ic: '🟢', t: 'In the zone',   sub: 'Passes · in its zone or waiting for it', c: '#1E6B3F', bg: '#E3F3E8', line: 'Passes the R2R checklist. Each stock shows its zone: inside it now, or waiting for the price to come back to it.' },
   pullback: { ic: '⏳', t: 'Patience zone', sub: 'Passes; waiting for its zone', c: '#2B59C3', bg: '#E2EAFB', line: 'Passes the checklist, but the price ran ahead; waiting for it to come back to its zone.' },
   watch:    { ic: '👀', t: 'Building up',   sub: 'Your stocks · points still missing', c: '#8A6100', bg: '#FFF3D6', line: 'Not ready yet; one or two checklist points still missing.' },
   hold:     { ic: '✋', t: 'Let it cool',   sub: 'Your stocks · stretched, no fresh money', c: '#6B4FBB', bg: '#ECE6FA', line: 'Good stock, but stretched well above its averages; no fresh money here for now.' },
   avoid:    { ic: '⚠️', t: 'Needs repair',  sub: 'Your stocks · 1.5%+ of your portfolio', c: '#B3261E', bg: '#FCE9E7', line: 'The trend is weak and something in the numbers needs to improve first. R2R framework: keep this holding below 1.5% of your portfolio to limit damage.' },
 };
 const BTB_ORDER = ['enter', 'pullback', 'watch', 'hold', 'avoid'], BTB_REPAIR_PCT = 1.5;
+// 17 Dec 2026: on screen ⏳ Patience zone is folded into 🟢 In the zone (each stock says "in its zone now" or "waiting for ₹x–y").
+// The checklist file still keeps them apart, so the evening check can move a stock into its zone.
+const BTB_TILES = ['enter', 'watch', 'hold', 'avoid'], btbShow = b => b === 'pullback' ? 'enter' : b;
 const btbOn = () => !!(E40D && E40D.ok && E40D.btb && typeof E40D.btb === 'object');
 const btbInr = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
 function btbAll(d) {   // every checklist stock, with what the family holds of it (always the whole family, as on Plan → Stocks)
@@ -4667,12 +4670,13 @@ function btbNewRows(d) {
 // 👀 / ✋ = your stocks; ⚠️ = your stocks at 1.5%+ of your stocks
 function btbBoxRows(d, b) {
   const mine = btbMineRows(d), fresh = btbNewRows(d); if (!mine || !fresh) return null;
-  return mine.filter(x => x.b === b).concat(fresh.filter(x => x.b === b));
+  return mine.filter(x => btbShow(x.b) === b).concat(fresh.filter(x => btbShow(x.b) === b));
 }
 function btbBoxHTML(d, b) {
   const list = btbBoxRows(d, b); if (!list || !list.length) return '';
   const B = BTB_BOX[b], add = b === 'enter' || b === 'pullback', nNew = list.filter(x => !x.held).length;
-  const sub = add ? `${list.length - nNew ? (list.length - nNew) + ' of yours under the % their star rating suggests' : 'none of yours'}${nNew ? ' · ' + nNew + ' new for you' : ''}`
+  const nIn = list.filter(x => x.b === 'enter').length;
+  const sub = add ? `${nIn} in the zone now · ${list.length - nIn} waiting for it · ${list.length - nNew ? (list.length - nNew) + ' of yours under the % their star rating suggests' : 'none of yours'}${nNew ? ' · ' + nNew + ' new for you' : ''}`
     : b === 'avoid' ? `${list.length} of your stocks at ${BTB_REPAIR_PCT}% or more of your stocks` : `${list.length} of your watchlist stock${list.length === 1 ? '' : 's'}`;
   return `<div class="btb"><h4 style="color:${B.c}">${B.ic} ${B.t}</h4>
     <div class="btb-sub">${sub} · ${btbAsOf()}</div>
@@ -4686,13 +4690,16 @@ function btbNews(x) {
   const out = [], days = d => { const t = new Date(String(d) + 'T00:00:00'); return isNaN(t) ? 99 : (Date.now() - t) / 864e5; };
   const dm = d => { const p = String(d).split('-').map(Number); return p.length === 3 ? p[2] + ' ' + MONTHS[p[1] - 1] : ''; };
   if (x.ev && x.ev.h) out.push(`🆕 ${esc(x.ev.k || 'Filing')} · ${dm(x.ev.d)}: ${esc(x.ev.h)}${x.ev.u ? ` <a href="${esc(x.ev.u)}" target="_blank" rel="noopener">filing ↗</a>` : ''}`);
-  if (x.chg && x.chg.from && BTB_BOX[x.chg.from] && days(x.chg.d) <= 14) out.push(`↪️ Moved from ${BTB_BOX[x.chg.from].ic} ${BTB_BOX[x.chg.from].t} on ${dm(x.chg.d)}: ${esc(x.chg.why)}`);
+  if (x.chg && x.chg.from && BTB_BOX[x.chg.from] && days(x.chg.d) <= 14) {
+    const fb = BTB_BOX[btbShow(x.chg.from)];
+    out.push(btbShow(x.chg.from) === btbShow(x.b) ? `↪️ ${dm(x.chg.d)}: ${esc(x.chg.why)}` : `↪️ Moved from ${fb.ic} ${fb.t} on ${dm(x.chg.d)}: ${esc(x.chg.why)}`);
+  }
   return out.length ? `<div class="b" style="margin-top:3px">${out.join('<br>')}</div>` : '';
 }
 function btbRow(x, mine) {
   const z = btbZone(x), stop = x.stop > 0 && x.cmp > 0 && x.stop < x.cmp ? ` · ↘️ checklist stop below ${btbInr(x.stop)} (${((1 - x.stop / x.cmp) * 100).toFixed(1)}% away)` : '';
   const tag = mine ? '' : `<span class="new-tag">NEW FOR YOU · ${x.b === 'enter' ? 'can be added now' : z ? 'zone ' + z + ' to wait for' : 'waiting for its zone'}</span>`;
-  const where = x.b === 'enter' || x.b === 'pullback' ? `${z ? ' · zone ' + z : ''}${stop}` : '';
+  const where = x.b === 'enter' ? ` · <b>in its zone now</b>${z ? ' ' + z : ''}${stop}` : x.b === 'pullback' ? ` · waiting for ${z || 'its zone'}${stop}` : '';
   const right = !mine ? `Not held<small>${x.band ? 'suggested ' + x.band : 'no star band'}</small>`
     : x.b === 'avoid' ? `${x.al.toFixed(1)}%<small>of your stocks · framework limit ${BTB_REPAIR_PCT}%</small>`
     : `${x.al.toFixed(1)}%<small>of your stocks${x.band ? ' · suggested ' + x.band : ''}</small>`;
