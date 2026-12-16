@@ -850,6 +850,18 @@
   .brr-go { display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:#1E6B3F;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer; }
   .brr .brr-foot { margin-top:8px;font-size:10px;color:var(--text2);line-height:1.4; }
   :root[data-theme="dark"] .brr h4, :root[data-theme="dark"] .brr .c { color:#7FD8A3; } :root[data-theme="dark"] .brr-go, :root[data-theme="dark"] .brr .new-tag { background:#2E8B57; }
+  /* R2R checklist boxes (DRAFT 16 Dec 2026) — Your stocks / New for you */
+  .btb { background:var(--card);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:14px;padding:12px 14px;margin-bottom:14px; }
+  .btb h4 { margin:0 0 2px;font-size:13px;font-weight:800; } .btb .btb-sub { font-size:11px;color:var(--text2);margin-bottom:6px; }
+  .btb .bx { border-radius:12px;padding:8px 10px;margin-top:8px;background:var(--bx-bg); }
+  .btb .bx-h { font-size:12px;font-weight:800;color:var(--bx-c); } .btb .bx-l { font-size:11px;color:var(--text2);margin:1px 0 2px; }
+  .btb .rowx { border-top:1px solid rgba(0,0,0,.07);padding:7px 0; } .btb .a { font-weight:800; } .btb .b { font-size:11px;color:var(--text2); }
+  .btb .c { font-weight:800;text-align:right;color:var(--bx-c);white-space:nowrap;font-size:12px; } .btb .c small { display:block;font-weight:600;font-size:10px;color:var(--text2); }
+  .btb .new-tag { display:inline-block;font-size:9px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--bx-c);border-radius:99px;padding:1px 6px;margin-left:4px;vertical-align:1px; }
+  .btb a.tv { color:var(--bx-c); }
+  .btb-go { display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:#1E6B3F;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer; }
+  .btb .btb-foot { margin-top:8px;font-size:10px;color:var(--text2);line-height:1.4; }
+  :root[data-theme="dark"] .btb .bx { background:rgba(255,255,255,.05); } :root[data-theme="dark"] .btb .bx-h, :root[data-theme="dark"] .btb .c { filter:brightness(1.6); }
   .brr.frs { background:#E2EAFB; } .brr.frs h4, .brr.frs .c { color:#2B59C3; } .brr.frs .rowx { border-top-color:rgba(43,89,195,.2); } .brr.frs .brr-go, .brr.frs .new-tag { background:#2B59C3; }
   :root[data-theme="dark"] .brr.frs { background:#232E4A; } :root[data-theme="dark"] .brr.frs h4, :root[data-theme="dark"] .brr.frs .c { color:#A6BEFF; } :root[data-theme="dark"] .brr.frs .brr-go, :root[data-theme="dark"] .brr.frs .new-tag { background:#2B59C3; }
   a.tv { display:inline-flex;align-items:center;justify-content:center;margin-left:6px;padding:2px 3px;border-radius:5px;color:var(--teal, #0f7f78);background:rgba(15,127,120,.08);vertical-align:-2px;text-decoration:none;line-height:0; }
@@ -3910,10 +3922,17 @@ function homeCards(d) {
     { k: 'brr', ic: '⭐', t: 'Best risk-reward', sub: 'In value range, near the 40W average', c: '#1E6B3F', bg: '#E3F3E8', list: brrRows(d), nm: x => x.n || x.code, html: brrHTML },
     { k: 'frs', ic: '🛒', t: 'Fresh add zone', sub: 'Trend has just turned up', c: '#2B59C3', bg: '#E2EAFB', list: frsRows(d), nm: x => x.n || x.code, html: frsHTML },
     { k: 'nwl', ic: '📋', t: 'Not on watchlist', sub: 'Outside R2R research', c: '#5B4B8A', bg: '#EEEAF7', list: nwlRows(d), nm: x => x.sym, html: nwlHTML },
-  ].filter(x => Array.isArray(x.list));   // a list the backend doesn't send yet → no card
+  ].filter(x => !(btbOn() && ['tup', 'brr', 'frs'].includes(x.k)))   // R2R checklist in use → its two cards take the place of 🚀 / ⭐ / 🛒
+   .concat(btbOn() ? [
+    { k: 'btm', ic: '🧭', t: 'Your stocks', sub: 'Your watchlist stocks, box by box', c: '#1E6B3F', bg: '#E3F3E8', list: btbMineRows(d), nm: x => x.code, html: btbMineHTML },
+    { k: 'btn', ic: '✨', t: 'New for you', sub: 'Watchlist stocks you don\'t hold yet', c: '#2B59C3', bg: '#E2EAFB', list: btbNewRows(d), nm: x => x.code, html: btbNewHTML },
+  ] : [])
+   .filter(x => Array.isArray(x.list))   // a list the backend doesn't send yet → no card
+   .sort((a, b) => HOME_ORDER.indexOf(a.k) - HOME_ORDER.indexOf(b.k));
 }
+const HOME_ORDER = ['e40', 'btm', 'btn', 'tup', 'brr', 'frs', 'nwl'];
 // the tile's long footer → a fold-out "How this list is made" line
-const homeFold = h => String(h).replace(/<div class="(tup-foot|brr-foot)">([\s\S]*)<\/div><\/div>\s*$/, '<details class="howto"><summary>ⓘ How this list is made · for education only</summary><div class="$1">$2</div></details></div>')
+const homeFold = h => String(h).replace(/<div class="(tup-foot|brr-foot|btb-foot)">([\s\S]*)<\/div><\/div>\s*$/, '<details class="howto"><summary>ⓘ How this list is made · for education only</summary><div class="$1">$2</div></details></div>')
   .replace('<details class="nwl">', '<details class="nwl" open>');
 function homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) {
   const cards = homeCards(d);
@@ -3967,7 +3986,7 @@ function renderHome(d) {
     ${HOME_WIDE ? homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) : `<div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${e40HTML(d)}${tupHTML(d)}${brrHTML(d)}${frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${e40HTML(d)}${btbOn() ? btbMineHTML(d) + btbNewHTML(d) : tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
@@ -4424,7 +4443,19 @@ async function loadEma40() {
   if (DEMO) E40D = { ok: true, asOf: new Date().toISOString().slice(0, 10), checked: 8, cut: 4, list: [{ s: 'ASIANPAINT', px: 2310.5, ema: 2562.4, dist: -9.8 }, { s: 'ITC', px: 402.1, ema: 425.9, dist: -5.6 }, { s: 'TITAN', px: 3120, ema: 3301, dist: -5.5 }], add: [{ s: 'LT', px: 3620, ema: 3480, dist: 4.0, lv: 3650, st: 3470, state: 'near', down: 4.1 }, { s: 'INFY', px: 1880, ema: 1842, dist: 2.1, lv: 1850, st: 1790, state: 'lowvol', down: 4.8 }, { s: 'POLYCAB', px: 7110, ema: 6890, dist: 3.2, lv: 7020, st: 6750, state: 'above', sw: '10W average', down: 5.1 }],
     best: [{ c: 'TRENT', n: 'Trent', sec: 'Retail', star: 4, cmp: 5200, lo: 4900, hi: 5300, e40: 5050, inRange: true, why: 'at its 40W EMA' }, { c: 'DIXON', n: 'Dixon Technologies', sec: 'Consumer Electronics', star: 2, cmp: 16200, lo: 15500, hi: 16500, e40: 15900, inRange: true, why: 'ran +18%' }, { c: 'LT', n: 'Larsen & Toubro', sec: 'Capital Goods', star: 4, cmp: 3620, lo: 3400, hi: 3700, e40: 3480, inRange: true, why: 'EMAs close together' }],
     moves: [{ s: 'TITAN', px: 3120, chg: 3.42 }, { s: 'INFY', px: 1880, chg: 1.85 }, { s: 'LT', px: 3620, chg: 0.64 }, { s: 'POLYCAB', px: 7110, chg: -0.38 }, { s: 'ITC', px: 402.1, chg: -1.12 }, { s: 'ASIANPAINT', px: 2310.5, chg: -2.75 }],
-    fresh: [{ c: 'KAYNES', n: 'Kaynes Technology', sec: 'Electronics Manufacturing', star: 3, cmp: 5980, lo: 5600, hi: 6100, r: 'reclaim', state: 'confirmed', lv: 5850, st: 5675, sw: '3% under its 40W average', vx: 1.6, down: 5.1 }] };
+    fresh: [{ c: 'KAYNES', n: 'Kaynes Technology', sec: 'Electronics Manufacturing', star: 3, cmp: 5980, lo: 5600, hi: 6100, r: 'reclaim', state: 'confirmed', lv: 5850, st: 5675, sw: '3% under its 40W average', vx: 1.6, down: 5.1 }],
+    btbDate: new Date().toISOString().slice(0, 10), btbPitch: 'Sideways', btb: {   // demo only — R2R checklist boxes
+      LT: { b: 'enter', sc: 8, zl: 3550, zh: 3700, stop: 3400, why: 'order book up, base breakout', n: 'Larsen & Toubro', sec: 'Capital Goods', star: 4, cmp: 3620 },
+      INFY: { b: 'pullback', sc: 7, zl: 1780, zh: 1830, stop: 1720, why: 'deal wins; ran ahead of its zone', n: 'Infosys', sec: 'IT Services', star: 4, cmp: 1880 },
+      TRENT: { b: 'hold', sc: 6, why: '14% above its 50-day average', n: 'Trent', sec: 'Retail', star: 4, cmp: 5200 },
+      POLYCAB: { b: 'watch', sc: 5, why: 'needs a base; trend still flat', n: 'Polycab India', sec: 'Cables', star: 3, cmp: 7110,
+        ev: { d: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), k: 'New capacity', h: 'Board approves ₹1,000 crore cable plant; start Q2 FY28', u: '' } },
+      ITC: { b: 'avoid', sc: 3, why: 'below a falling 30-week line, profit down', n: 'ITC', sec: 'FMCG', star: 3, cmp: 402 },
+      TITAN: { b: 'avoid', sc: 3, why: 'below a falling 30-week line', n: 'Titan Company', sec: 'Jewellery', star: 3, cmp: 3120 },
+      KAYNES: { b: 'enter', sc: 8, zl: 5850, zh: 6100, stop: 5650, why: 'capacity start Q4 FY27', n: 'Kaynes Technology', sec: 'Electronics Manufacturing', star: 3, cmp: 5980,
+        chg: { d: new Date(Date.now() - 864e5).toISOString().slice(0, 10), from: 'pullback', why: 'closed ₹5,980, inside its zone ₹5,850–₹6,100' } },
+      DIXON: { b: 'pullback', sc: 7, zl: 15200, zh: 15800, stop: 14600, why: 'new display plant; price ahead of its zone', n: 'Dixon Technologies', sec: 'Consumer Electronics', star: 2, cmp: 16200 },
+    } };
   else {
     if (!AUTH) return;
     try { const j = await (await fetch(`${API_URL}?act=ema40&cid=${encodeURIComponent(AUTH.c)}&k=${encodeURIComponent(AUTH.k)}&t=${Date.now()}`, { redirect: 'follow' })).json(); if (j && j.ok) { E40D = j; try { localStorage.setItem('r2r_e40', JSON.stringify(Object.assign({ _cid: String(AUTH.c) }, j))); } catch (e) {} } }
@@ -4588,9 +4619,104 @@ function frsHTML(d) {
     <button type="button" class="brr-go" onclick="brrPlan('fresh')">Plan new money with these →</button>
     <div class="brr-foot">Same stocks as "Fresh add zone" on the R2R Watchlist Universe: back above the 40-week average, or pulled back to the 10–20 week averages in a rising trend. Stocks already in ⭐ Best risk-reward are not repeated, and ones you hold at or close to the % their star rating suggests are not listed. Updated after market close · for education only, not a buy or sell recommendation.</div></div>`;
 }
+// ═══ R2R checklist — "Your stocks" and "New for you" (DRAFT 16 Dec 2026) ═══
+//  The R2R checklist (BUY THE BASE) puts every Active R2R watchlist stock in one of five boxes. Ema40.gs sends them as
+//  E40D.btb = { CODE: { b, sc, zl, zh, stop, why, n, sec, star, cmp, partial } }. The same five boxes show on the watchlist app.
+//  Here it is made personal:
+//    Your stocks  — watchlist stocks the family holds:
+//        🟢 In the zone / ⏳ Patience zone — only while under the % their star rating suggests (same TUP_CLOSE rule as 🚀)
+//        👀 Building up / ✋ Let it cool    — always
+//        ⚠️ Needs repair                    — only when it is 1.5% or more of the family's stocks (BTB_REPAIR_PCT)
+//    New for you  — watchlist stocks the family does not hold: 🟢 In the zone and ⏳ Patience zone (never a trimmed one)
+//  No btb in the answer (file missing or older than 8 days) → the old 🚀 / ⭐ / 🛒 tiles, unchanged.
+const BTB_BOX = {
+  enter:    { ic: '🟢', t: 'In the zone',   c: '#1E6B3F', bg: '#E3F3E8', line: 'Passes the R2R checklist, and today\'s price is inside its zone.' },
+  pullback: { ic: '⏳', t: 'Patience zone', c: '#2B59C3', bg: '#E2EAFB', line: 'Passes the checklist, but the price ran ahead; waiting for it to come back to its zone.' },
+  watch:    { ic: '👀', t: 'Building up',   c: '#8A6100', bg: '#FFF3D6', line: 'Not ready yet; one or two checklist points still missing.' },
+  hold:     { ic: '✋', t: 'Let it cool',   c: '#6B4FBB', bg: '#ECE6FA', line: 'Good stock, but stretched well above its averages; no fresh money here for now.' },
+  avoid:    { ic: '⚠️', t: 'Needs repair',  c: '#B3261E', bg: '#FCE9E7', line: 'The trend is weak and something in the numbers needs to improve first. R2R framework: keep this holding below 1.5% of your portfolio to limit damage.' },
+};
+const BTB_ORDER = ['enter', 'pullback', 'watch', 'hold', 'avoid'], BTB_REPAIR_PCT = 1.5;
+const btbOn = () => !!(E40D && E40D.ok && E40D.btb && typeof E40D.btb === 'object');
+const btbInr = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
+function btbAll(d) {   // every checklist stock, with what the family holds of it (always the whole family, as on Plan → Stocks)
+  if (!btbOn()) return null;
+  if (FAM_SEL !== '*' && RAW_API) d = model(RAW_API);
+  const stk = tgRowsOf(d).filter(r => !r.etf), tot = stk.reduce((s, r) => s + r.value, 0);
+  return Object.keys(E40D.btb).map(c => {
+    const x = E40D.btb[c], code = nsKey(c), box = BTB_BOX[x.b]; if (!box) return null;
+    const held = stk.find(y => y.sym === code) || stk.find(y => wlCode(y.sym) === wlCode(code)) || (x.n && stk.find(y => tgNameKey(y.name) && tgNameKey(y.name) === tgNameKey(x.n)));
+    const star = Number(x.star) || 0, rule = star ? tgRule(star) : null, sug = star ? tgSuggest(star) : null;
+    const al = held && tot ? pctOf(held.value, tot) : 0;
+    return Object.assign({}, x, { code, sym: held ? held.sym : code, held: !!held, al, star, rule, sug, band: rule ? tgBand(star) : '', cmp: held && held.cmp ? held.cmp : x.cmp });
+  }).filter(Boolean);
+}
+const btbSort = (a, b) => (BTB_ORDER.indexOf(a.b) - BTB_ORDER.indexOf(b.b)) || ((b.sc || 0) - (a.sc || 0)) || (b.al - a.al) || String(a.n).localeCompare(String(b.n));
+function btbMineRows(d) {
+  const all = btbAll(d); if (!all) return null;
+  return all.filter(x => {
+    if (!x.held) return false;
+    if (x.b === 'enter' || x.b === 'pullback') return !!(x.rule && x.sug !== null && x.al < Math.min(Number(x.rule[0]), x.sug * TUP_CLOSE));   // under its star-suggested %
+    if (x.b === 'avoid') return x.al >= BTB_REPAIR_PCT;            // below 1.5% → not shown
+    return true;                                                   // 👀 Building up, ✋ Let it cool
+  }).sort(btbSort);
+}
+function btbNewRows(d) {
+  const all = btbAll(d); if (!all) return null;
+  return all.filter(x => !x.held && !x.partial && (x.b === 'enter' || x.b === 'pullback')).sort(btbSort);
+}
+function btbZone(x) { return x.zl > 0 && x.zh > 0 ? (x.zl === x.zh ? btbInr(x.zl) : `${btbInr(x.zl)}–${btbInr(x.zh)}`) : ''; }
+// 🆕 latest important filing (kept 30 days) and the last box move (shown 14 days)
+function btbNews(x) {
+  const out = [], days = d => { const t = new Date(String(d) + 'T00:00:00'); return isNaN(t) ? 99 : (Date.now() - t) / 864e5; };
+  const dm = d => { const p = String(d).split('-').map(Number); return p.length === 3 ? p[2] + ' ' + MONTHS[p[1] - 1] : ''; };
+  if (x.ev && x.ev.h) out.push(`🆕 ${esc(x.ev.k || 'Filing')} · ${dm(x.ev.d)}: ${esc(x.ev.h)}${x.ev.u ? ` <a href="${esc(x.ev.u)}" target="_blank" rel="noopener">filing ↗</a>` : ''}`);
+  if (x.chg && x.chg.from && BTB_BOX[x.chg.from] && days(x.chg.d) <= 14) out.push(`↪️ Moved from ${BTB_BOX[x.chg.from].ic} ${BTB_BOX[x.chg.from].t} on ${dm(x.chg.d)}: ${esc(x.chg.why)}`);
+  return out.length ? `<div class="b" style="margin-top:3px">${out.join('<br>')}</div>` : '';
+}
+function btbRow(x, mine) {
+  const z = btbZone(x), stop = x.stop > 0 && x.cmp > 0 && x.stop < x.cmp ? ` · ↘️ checklist stop below ${btbInr(x.stop)} (${((1 - x.stop / x.cmp) * 100).toFixed(1)}% away)` : '';
+  const tag = mine ? '' : `<span class="new-tag">NEW FOR YOU · ${x.b === 'enter' ? 'can be added now' : z ? 'zone ' + z + ' to wait for' : 'waiting for its zone'}</span>`;
+  const where = x.b === 'enter' || x.b === 'pullback' ? `${z ? ' · zone ' + z : ''}${stop}` : '';
+  const right = !mine ? `Not held<small>${x.band ? 'suggested ' + x.band : 'no star band'}</small>`
+    : x.b === 'avoid' ? `${x.al.toFixed(1)}%<small>of your stocks · framework limit ${BTB_REPAIR_PCT}%</small>`
+    : `${x.al.toFixed(1)}%<small>of your stocks${x.band ? ' · suggested ' + x.band : ''}</small>`;
+  return `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${tag}</div>
+    <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${where}${x.why ? ' · ' + esc(x.why) : ''}${x.sec ? ' · ' + esc(x.sec) : ''}</div>${btbNews(x)}</div><div class="c">${right}</div></div>`;
+}
+function btbBoxes(list, mine) {
+  return BTB_ORDER.map(b => { const g = list.filter(x => x.b === b); if (!g.length) return ''; const B = BTB_BOX[b];
+    return `<div class="bx" style="--bx-c:${B.c};--bx-bg:${B.bg}"><div class="bx-h">${B.ic} ${B.t} · ${g.length}</div><div class="bx-l">${B.line}</div>${g.map(x => btbRow(x, mine)).join('')}</div>`; }).join('');
+}
+function btbAsOf() {
+  const p = String(E40D.btbDate || '').split('-').map(Number), day = p.length === 3 ? `${p[2]} ${MONTHS[p[1] - 1]}` : 'the latest scan';
+  return `R2R checklist as of ${day}${E40D.btbPitch ? ' · market pitch: ' + esc(E40D.btbPitch) : ''}`;
+}
+const BTB_FOOT = '🆕 = a recent company filing that may change the checklist; it is scored at the next Saturday scan, and a red-flag filing moves the stock the same evening. ↪️ = the last box change and why. The R2R checklist (BUY THE BASE) scores every R2R watchlist stock on nine points: business trigger, upside vs downside, trend, hidden negatives, earnings, base, sector allies, setup and a defined exit level. The same five boxes are on the R2R Watchlist Universe. Zone = the price range the checklist marks for entry; checklist stop = the level where the set-up fails. Re-scored every Saturday, levels checked every weekday after market close · for education only, not a buy or sell recommendation.';
+function btbMineHTML(d) {
+  const list = btbMineRows(d); if (!list || !list.length) return '';
+  const nAdd = list.filter(x => x.b === 'enter' || x.b === 'pullback').length;
+  return `<div class="btb"><h4>🧭 Your stocks on the R2R checklist</h4>
+    <div class="btb-sub">${list.length} of your R2R watchlist stock${list.length === 1 ? '' : 's'} · ${btbAsOf()}</div>
+    ${btbBoxes(list, true)}
+    ${nAdd ? `<button type="button" class="btb-go" onclick="brrPlan('mine')">Plan top-ups with the 🟢 / ⏳ ones →</button>` : ''}
+    <div class="btb-foot">🟢 and ⏳ show only while a stock is under the % its star rating suggests. ⚠️ Needs repair shows only when the stock is ${BTB_REPAIR_PCT}% or more of your stocks. ${BTB_FOOT}</div></div>`;
+}
+function btbNewHTML(d) {
+  const list = btbNewRows(d); if (!list || !list.length) return '';
+  const MAX = 10, show = list.slice(0, MAX);
+  return `<div class="btb"><h4>✨ New for you on the R2R watchlist</h4>
+    <div class="btb-sub">${list.length} watchlist stock${list.length === 1 ? '' : 's'} you don't hold yet that ${list.length === 1 ? 'passes' : 'pass'} the checklist · ${btbAsOf()}</div>
+    ${btbBoxes(show, false)}
+    ${list.length > MAX ? `<div class="b" style="padding:6px 0">+${list.length - MAX} more on the <a href="${XR_WL_URL}" target="_blank" rel="noopener">R2R Watchlist Universe</a></div>` : ''}
+    <button type="button" class="btb-go" style="background:#2B59C3" onclick="brrPlan('new')">Plan new money with these →</button>
+    <div class="btb-foot">${BTB_FOOT}</div></div>`;
+}
+
 // fill the new money planner with these stocks and open it
 function brrPlan(which) {
-  const list = (which === 'fresh' ? frsRows(LAST_MODEL) : which === 'topup' ? tupRows(LAST_MODEL) : brrRows(LAST_MODEL)) || []; if (!list.length) return;
+  const list = (which === 'mine' ? (btbMineRows(LAST_MODEL) || []).filter(x => x.b === 'enter' || x.b === 'pullback')
+    : which === 'new' ? btbNewRows(LAST_MODEL) : which === 'fresh' ? frsRows(LAST_MODEL) : which === 'topup' ? tupRows(LAST_MODEL) : brrRows(LAST_MODEL)) || []; if (!list.length) return;
   NS.rows = []; list.slice(0, 10).forEach(x => { NS.rows.push(nbRow()); nbFill(NS.rows.length - 1, x.sym); });
   NS.open = true; NS.src = 'new';
   switchTab('rebalance');
