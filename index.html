@@ -574,6 +574,8 @@
   .tg-in:focus { outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(var(--teal-rgb),.25); }
   .tg-in::placeholder { color:var(--text3);font-family:var(--dm);font-size:11px; }
   .tg-table tr.tg-set .tg-in { border-color:rgba(var(--teal-rgb),.6); }
+  .tg-table tr.tg-rep td { background:rgba(239,68,68,.08); }
+  .tg-table tr.tg-rep .tg-stk::after { content:'⚠️ Needs repair';display:block;font-size:10px;font-weight:700;color:#EF4444;margin-top:2px; }
   .tg-table td { white-space:nowrap; }
   .tg-stars { font-size:10px;letter-spacing:-1px;margin-top:2px; }
   .tg-sug { font:600 12px var(--mono);color:var(--teal);background:rgba(var(--teal-rgb),.1);border:1px dashed rgba(var(--teal-rgb),.55);border-radius:6px;padding:3px 8px;cursor:pointer; }
@@ -4698,6 +4700,7 @@ function btbBoxHTML(d, b) {
     <div class="btb-sub">${sub} · ${btbAsOf()}</div>
     <div class="bx" style="--bx-c:${B.c};--bx-bg:${B.bg}"><div class="bx-l">${B.line}</div>${list.map(x => btbRow(x, x.held)).join('')}</div>
     ${add ? `<button type="button" class="btb-go" style="background:${B.c}" onclick="brrPlan('bx-${b}')">Plan with these →</button>` : ''}
+    ${b === 'avoid' ? `<button type="button" class="btb-go" style="background:${B.c}" onclick="btbRepairPlan()">Plan these down to ${BTB_REPAIR_PCT}% →</button>` : ''}
     <div class="btb-foot">${b === 'enter' || b === 'pullback' ? 'Your stocks show only while under the % their star rating suggests; NEW FOR YOU = on the R2R watchlist, not in your portfolio. ' : b === 'avoid' ? 'Shown only when the stock is ' + BTB_REPAIR_PCT + '% or more of your stocks. ' : ''}${BTB_FOOT}</div></div>`;
 }
 function btbZone(x) { return x.zl > 0 && x.zh > 0 ? (x.zl === x.zh ? btbInr(x.zl) : `${btbInr(x.zl)}–${btbInr(x.zh)}`) : ''; }
@@ -4754,6 +4757,21 @@ function btbNewHTML(d) {
 }
 
 // fill the new money planner with these stocks and open it
+// ⚠️ Needs repair → the stock allocation page, with each of these stocks' target set to the checklist's 1.5% limit
+// (a target already at or under 1.5% is kept). Shows how much money and how many shares that would mean; a calculator, not a call.
+function btbRepairPlan() {
+  const list = (btbBoxRows(LAST_MODEL, 'avoid') || []).filter(x => x.held); if (!list.length) return;
+  switchTab('rebalance');
+  setTimeout(() => {
+    const t = tgMine(); let first = null;
+    list.forEach(x => {
+      const i = TG_ROWS.findIndex(r => r.sym === x.sym); if (i < 0) return;
+      if (!(t[x.sym] != null && t[x.sym] <= BTB_REPAIR_PCT)) { const el = document.getElementById('tg-in' + i); if (el) el.value = BTB_REPAIR_PCT; tgSet(i, String(BTB_REPAIR_PCT)); }
+      const tr = document.getElementById('tg-r' + i); if (tr) { tr.classList.add('tg-rep'); if (!first) first = tr; }
+    });
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 150);
+}
 function brrPlan(which) {
   const list = (/^bx-/.test(which) ? btbBoxRows(LAST_MODEL, which.slice(3)) : which === 'mine' ? (btbMineRows(LAST_MODEL) || []).filter(x => x.b === 'enter' || x.b === 'pullback')
     : which === 'new' ? btbNewRows(LAST_MODEL) : which === 'fresh' ? frsRows(LAST_MODEL) : which === 'topup' ? tupRows(LAST_MODEL) : brrRows(LAST_MODEL)) || []; if (!list.length) return;
