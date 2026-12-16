@@ -4633,7 +4633,7 @@ function frsHTML(d) {
 //    New for you  — watchlist stocks the family does not hold: 🟢 In the zone and ⏳ Patience zone (never a trimmed one)
 //  No btb in the answer (file missing or older than 8 days) → the old 🚀 / ⭐ / 🛒 tiles, unchanged.
 const BTB_BOX = {
-  enter:    { ic: '🟢', t: 'In the zone',   sub: 'Passes · in its zone or waiting for it', c: '#1E6B3F', bg: '#E3F3E8', line: 'Passes the R2R checklist. Each stock shows its zone: inside it now, or waiting for the price to come back to it.' },
+  enter:    { ic: '🟢', t: 'In the zone (new for you)', sub: 'Not in your portfolio · in its zone or waiting for it', c: '#1E6B3F', bg: '#E3F3E8', line: 'Passes the R2R checklist. Each stock shows its zone: inside it now, or waiting for the price to come back to it.' },
   pullback: { ic: '⏳', t: 'Patience zone', sub: 'Passes; waiting for its zone', c: '#2B59C3', bg: '#E2EAFB', line: 'Passes the checklist, but the price ran ahead; waiting for it to come back to its zone.' },
   topup:    { ic: '⬆️', t: 'Room to top up', sub: 'Your stocks that pass the checklist', c: '#0F766E', bg: '#DDF3EF', line: 'Your stocks under the % their star rating suggests that pass the R2R checklist or are one point short. Each one says whether the price is in its zone now, waiting for it, or almost ready.' },
   watch:    { ic: '👀', t: 'Building up',   sub: 'Your stocks · points still missing', c: '#8A6100', bg: '#FFF3D6', line: 'Not ready yet; one or two checklist points still missing.' },
@@ -4791,7 +4791,7 @@ function btbNews(x) {
   if (x.ev && x.ev.h) out.push(`🆕 ${esc(x.ev.k || 'Filing')} · ${dm(x.ev.d)}: ${esc(x.ev.h)}${x.ev.u ? ` <a href="${esc(x.ev.u)}" target="_blank" rel="noopener">filing ↗</a>` : ''}`);
   if (x.chg && x.chg.from && BTB_BOX[x.chg.from] && days(x.chg.d) <= 14) {
     const fb = BTB_BOX[btbShow(x.chg.from)];
-    out.push(btbShow(x.chg.from) === btbShow(x.b) ? `↪️ ${dm(x.chg.d)}: ${esc(x.chg.why)}` : `↪️ Moved from ${fb.ic} ${fb.t} on ${dm(x.chg.d)}: ${esc(x.chg.why)}`);
+    out.push(btbShow(x.chg.from) === btbShow(x.b) ? `↪️ ${dm(x.chg.d)}: ${esc(x.chg.why)}` : `↪️ Moved from ${fb.ic} ${fb.t.replace(" (new for you)", "")} on ${dm(x.chg.d)}: ${esc(x.chg.why)}`);
   }
   return out.length ? `<div class="b" style="margin-top:3px">${out.join('<br>')}</div>` : '';
 }
