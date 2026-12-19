@@ -3920,14 +3920,15 @@ function homeSig(k) {
   const sc2 = document.querySelector('.hs-cards'); if (sc2) sc2.scrollLeft = x;   // phones: keep the swipe position
 }
 function homeCards(d) {
-  const cut = E40_CUT;
+  // 19 Dec 2026 (late): 🔻 Below 40W EMA removed for good — ⚠️ Needs repair now means a red flag AND 4%+ below the
+  // 40-week EMA (score.py + BtbDaily.gs), so the separate tile only repeated it. Without the checklist file the old tiles stay.
   return [
-    { k: 'e40', ic: '🔻', t: 'Below 40W EMA', sub: `${cut}%+ under the 40-week average`, c: '#B3261E', bg: '#FCE9E7', list: e40Rows(d), nm: x => x.s, html: e40HTML },
+    { k: 'e40', ic: '🔻', t: 'Below 40W EMA', sub: `${E40_CUT}%+ under the 40-week average`, c: '#B3261E', bg: '#FCE9E7', list: e40Rows(d), nm: x => x.s, html: e40HTML },
     { k: 'tup', ic: '🚀', t: 'Top-up candidates', sub: 'Your stocks at the top of their base', c: '#6B4FBB', bg: '#ECE6FA', list: tupRows(d), nm: x => x.s, html: tupHTML },
     { k: 'brr', ic: '⭐', t: 'Best risk-reward', sub: 'In value range, near the 40W average', c: '#1E6B3F', bg: '#E3F3E8', list: brrRows(d), nm: x => x.n || x.code, html: brrHTML },
     { k: 'frs', ic: '🛒', t: 'Fresh add zone', sub: 'Trend has just turned up', c: '#2B59C3', bg: '#E2EAFB', list: frsRows(d), nm: x => x.n || x.code, html: frsHTML },
     { k: 'nwl', ic: '📋', t: 'Not on watchlist', sub: 'Outside R2R research', c: '#5B4B8A', bg: '#EEEAF7', list: nwlRows(d), nm: x => x.sym, html: nwlHTML },
-  ].filter(x => !(btbOn() && ['tup', 'brr', 'frs'].includes(x.k)))   // R2R checklist in use → one tile per box takes the place of 🚀 / ⭐ / 🛒 (19 Dec 2026: 🔻 Below 40W EMA is back, at 5%)
+  ].filter(x => !(btbOn() && ['e40', 'tup', 'brr', 'frs'].includes(x.k)))   // R2R checklist in use → one tile per box takes the place of 🚀 / ⭐ / 🛒 (19 Dec 2026, late: 🔻 Below 40W EMA removed — Needs repair covers it)
    .concat(btbOn() ? BTB_TILES.map(b => ({ k: 'bx-' + b, ic: BTB_BOX[b].ic, t: BTB_BOX[b].t, sub: BTB_BOX[b].sub, c: BTB_BOX[b].c, bg: BTB_BOX[b].bg,
       list: btbBoxRows(d, b), nm: x => x.code, html: dd => btbBoxHTML(dd, b) })) : [])
    .filter(x => Array.isArray(x.list))   // a list the backend doesn't send yet → no card
@@ -3990,7 +3991,7 @@ function renderHome(d) {
     ${HOME_WIDE ? homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) : `<div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${e40HTML(d)}${btbOn() ? BTB_TILES.map(b => btbBoxHTML(d, b)).join('') : tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${btbOn() ? '' : e40HTML(d)}${btbOn() ? BTB_TILES.map(b => btbBoxHTML(d, b)).join('') : tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
