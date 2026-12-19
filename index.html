@@ -588,11 +588,16 @@
   .tg-act.buy { background:rgba(34,197,94,.14);color:var(--green); }
   .tg-act.sell { background:rgba(239,68,68,.14);color:var(--red); }
   .tg-table small { font-size:10px; }
+  /* 20 Dec 2026: frozen #, Stock, CMP, Current value (left offsets set by tgFreeze) + a scroll bar above the table */
+  .tg-table .tg-fz { position:sticky;z-index:2;background:var(--cream); }
+  .tg-table .tg-fz-edge { box-shadow:inset -1px 0 0 var(--cream-line), 6px 0 8px -6px rgba(0,0,0,.35); }
+  .tg-table tr.tg-rep td.tg-fz { background:linear-gradient(rgba(239,68,68,.08), rgba(239,68,68,.08)), var(--cream); }
+  .tg-table tr.tg-top td.tg-fz { background:linear-gradient(rgba(15,118,110,.08), rgba(15,118,110,.08)), var(--cream); }
+  .tg-bar { position:relative;height:10px;margin:0 0 8px;border-radius:6px;background:var(--track);cursor:pointer;touch-action:none; }
+  .tg-thumb { position:absolute;left:0;top:0;height:100%;border-radius:6px;background:var(--text3); }
+  .tg-bar:hover .tg-thumb, .tg-bar[data-drag] .tg-thumb { background:var(--text2); }
   @media (max-width:700px) {
     .tg-table .tg-hm { display:none; }
-    .tg-table .tg-stk { position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--border); }
-    .tg-table thead .tg-stk { background:var(--bg3); }
-    .tg-table tfoot .tg-stk { background:var(--bg3); }
     .tg-table td, .tg-table th { padding:9px 8px; }
     .tg-in { width:62px; }
   }
@@ -2252,6 +2257,35 @@ function tgSave() {
   TG_SAVE_T = setTimeout(() => tgPush(m), 1200);
   tgStatus('pending');
 }
+// 20 Dec 2026: Plan → Stocks table — #, Stock, CMP and Current value stay put while the table scrolls sideways,
+// and a second scroll bar sits above the table (the two move together).
+function tgFreeze() {
+  const wrap = document.getElementById('tg-wrap'), top = document.getElementById('tg-top');
+  const tbl = wrap && wrap.querySelector('table'); if (!tbl) return;
+  const head = tbl.querySelectorAll('thead th.tg-fz'), lefts = []; let x = 0;
+  head.forEach(th => { lefts.push(x); x += th.offsetWidth; });   // a hidden column (phones) is 0 wide
+  tbl.querySelectorAll('tr').forEach(tr => tr.querySelectorAll('.tg-fz').forEach((td, k) => { td.style.left = (lefts[k] || 0) + 'px'; }));
+  const vis = [...head].filter(th => th.offsetWidth), last = vis[vis.length - 1];
+  tbl.querySelectorAll('.tg-fz-edge').forEach(td => td.classList.remove('tg-fz-edge'));
+  if (last) { const k = [...head].indexOf(last); tbl.querySelectorAll('tr').forEach(tr => { const c = tr.querySelectorAll('.tg-fz')[k]; if (c) c.classList.add('tg-fz-edge'); }); }
+  if (!top) return;
+  // our own bar (a drawn track + handle), so it shows on iPhones and Macs too, where scroll bars hide until you scroll
+  const thumb = top.firstElementChild;
+  const place = () => { const sw = wrap.scrollWidth, cw = wrap.clientWidth, tw = top.clientWidth, w = Math.max(40, tw * cw / sw);
+    thumb.style.width = w + 'px'; thumb.style.transform = 'translateX(' + ((tw - w) * (wrap.scrollLeft / Math.max(1, sw - cw))) + 'px)'; };
+  top.style.display = wrap.scrollWidth > wrap.clientWidth + 2 ? '' : 'none';
+  place();
+  if (!wrap.dataset.sync) {
+    wrap.dataset.sync = 1;
+    wrap.addEventListener('scroll', place, { passive: true });
+    const go = e => { const r = top.getBoundingClientRect(), w = thumb.offsetWidth, f = Math.min(1, Math.max(0, (e.clientX - r.left - w / 2) / Math.max(1, r.width - w)));
+      wrap.scrollLeft = f * (wrap.scrollWidth - wrap.clientWidth); };
+    top.addEventListener('pointerdown', e => { top.setPointerCapture(e.pointerId); top.dataset.drag = 1; go(e); e.preventDefault(); });
+    top.addEventListener('pointermove', e => { if (top.dataset.drag) go(e); });
+    ['pointerup', 'pointercancel'].forEach(ev => top.addEventListener(ev, () => { delete top.dataset.drag; }));
+  }
+}
+window.addEventListener('resize', (() => { let t; return () => { clearTimeout(t); t = setTimeout(tgFreeze, 150); }; })());
 function tgStatus(s) {
   const map = { pending: '✏️ Saving…', saving: '⏳ Saving…', 'saved-sheet': '✓ Targets saved to your sheet',
     'saved-device': DEMO ? '✓ Saved on this device (demo)' : TG_SERVER === 'off' ? '✓ Saved on this device only' : '✓ Saved on this device · will copy to your sheet when back online' };
@@ -2568,10 +2602,10 @@ function renderRebalance(d) {
     if (v === null) return `<span class="muted" style="font-size:10px">no band for ${n}★</span>`;
     return `<button class="tg-sug" onclick="tgUse(${i})" title="Use ${v}% as the target">${v}%</button><div class="muted" style="font-size:10px">${n}★ band ${tgBand(n)}</div>`; };
   const body = TG_ROWS.map((r, i) => `<tr id="tg-r${i}">
-      <td class="num tg-hm">${i + 1}</td>
-      <td class="tg-stk"><span style="color:var(--text)">${esc(r.sym)}</span>${tvA(r.sym)}${r.etf ? ' <span class="tag" style="font-size:9px;padding:1px 5px;margin-left:4px">ETF</span>' : ''}${r.name && r.name.toUpperCase() !== r.sym ? `<div class="muted" style="font-size:10px">${esc(r.name)}</div>` : ''}${tgStarOf(r) ? `<div class="tg-stars" title="${tgStarOf(r)}-star on the R2R watchlist">${tgStarsTxt(tgStarOf(r))}</div>` : ''}</td>
-      <td class="num">${r.cmp ? r.cmp.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '<span class="muted">no price</span>'}</td>
-      <td class="num tg-hm">${fmtINR(Math.round(r.value))}<div class="muted" style="font-size:10px">${r.units.toLocaleString('en-IN', { maximumFractionDigits: 3 })} sh</div></td>
+      <td class="num tg-hm tg-fz">${i + 1}</td>
+      <td class="tg-stk tg-fz"><span style="color:var(--text)">${esc(r.sym)}</span>${tvA(r.sym)}${r.etf ? ' <span class="tag" style="font-size:9px;padding:1px 5px;margin-left:4px">ETF</span>' : ''}${r.name && r.name.toUpperCase() !== r.sym ? `<div class="muted" style="font-size:10px">${esc(r.name)}</div>` : ''}${tgStarOf(r) ? `<div class="tg-stars" title="${tgStarOf(r)}-star on the R2R watchlist">${tgStarsTxt(tgStarOf(r))}</div>` : ''}</td>
+      <td class="num tg-fz">${r.cmp ? r.cmp.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '<span class="muted">no price</span>'}</td>
+      <td class="num tg-hm tg-fz tg-fz-last">${fmtINR(Math.round(r.value))}<div class="muted" style="font-size:10px">${r.units.toLocaleString('en-IN', { maximumFractionDigits: 3 })} sh</div></td>
       <td class="num" id="tg-cur${i}"></td>
       <td class="num tg-sugc">${sugCell(r, i)}</td>
       <td class="num"><input class="tg-in" type="number" inputmode="decimal" min="0" max="100" step="any" id="tg-in${i}" value="${t[r.sym] ?? ''}" placeholder="keep" aria-label="Target % for ${esc(r.sym)}" oninput="tgSet(${i}, this.value)"></td>
@@ -2580,7 +2614,7 @@ function renderRebalance(d) {
       <td id="tg-act${i}"></td>
       <td class="num tg-hm" id="tg-aft${i}"></td>
       <td class="num" id="tg-ap${i}"></td></tr>`).join('');
-  const foot = `<tr><td class="tg-hm"></td><td class="tg-stk">Total</td><td></td><td class="num tg-hm" id="tg-f-val"></td><td class="num">100%</td><td class="num" id="tg-f-sug"></td><td class="num" id="tg-f-tgt"></td><td class="tg-hm"></td><td class="num" id="tg-f-amt"></td><td id="tg-f-act"></td><td class="num tg-hm" id="tg-f-aft"></td><td></td></tr>`;
+  const foot = `<tr><td class="tg-hm tg-fz"></td><td class="tg-stk tg-fz">Total</td><td class="tg-fz"></td><td class="num tg-hm tg-fz tg-fz-last" id="tg-f-val"></td><td class="num">100%</td><td class="num" id="tg-f-sug"></td><td class="num" id="tg-f-tgt"></td><td class="tg-hm"></td><td class="num" id="tg-f-amt"></td><td id="tg-f-act"></td><td class="num tg-hm" id="tg-f-aft"></td><td></td></tr>`;
   const notes = `<div class="muted tg-notes">
       <div id="tg-status"></div>
       <div>• Share counts are whole shares, rounded down, so each trade stays slightly inside the amount. “Add / remove” is the money at those whole shares.</div>
@@ -2589,8 +2623,8 @@ function renderRebalance(d) {
       ${noPrice ? `<div>• ${noPrice} stock${noPrice === 1 ? ' has' : 's have'} no price yet, so no share count is shown for ${noPrice === 1 ? 'it' : 'them'}.</div>` : ''}
       <div>• ⭐ Stars come from the R2R watchlist. Suggested % by rating: ${Object.keys(TG_RULES).sort((a, b) => b - a).map(n => `${n}★ ${tgBand(n)}`).join(' · ')} (the middle of each band is used; a 1★ stock is only ever brought down to its ceiling, never raised). A stock not on the watchlist gets no suggestion — set its target yourself or leave it blank to keep it.</div>
       <div>• This is a calculator for your own planning, not a recommendation to add or remove.</div></div>`;
-  setHTML('rebalance-body', head + nsCard() + `<div class="table-wrap"><table class="data-table tg-table"><thead><tr>${cols.map((c, i) => `<th class="${[i && i !== 1 && i !== 9 ? 'num' : '', [0, 3, 7, 10].includes(i) ? 'tg-hm' : '', i === 1 ? 'tg-stk' : ''].join(' ').trim()}">${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>` + notes);
-  tgRefresh(); tgStatus(); nbSync(); nsRefresh();
+  setHTML('rebalance-body', head + nsCard() + `<div class="tg-bar" id="tg-top" aria-hidden="true"><div class="tg-thumb"></div></div><div class="table-wrap" id="tg-wrap"><table class="data-table tg-table"><thead><tr>${cols.map((c, i) => `<th class="${[i && i !== 1 && i !== 9 ? 'num' : '', [0, 3, 7, 10].includes(i) ? 'tg-hm' : '', i === 1 ? 'tg-stk' : '', i < 4 ? 'tg-fz' : '', i === 3 ? 'tg-fz-last' : ''].join(' ').trim()}">${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>` + notes);
+  tgRefresh(); tgStatus(); nbSync(); nsRefresh(); tgFreeze();
 }
 function tgRefresh() {
   const c = tgCalc();
