@@ -574,10 +574,21 @@
   .tg-in:focus { outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(var(--teal-rgb),.25); }
   .tg-in::placeholder { color:var(--text3);font-family:var(--dm);font-size:11px; }
   .tg-table tr.tg-set .tg-in { border-color:rgba(var(--teal-rgb),.6); }
-  .tg-table tr.tg-rep td { background:rgba(239,68,68,.08); }
-  .tg-table tr.tg-top td { background:rgba(15,118,110,.08); }
-  .tg-table tr.tg-top .tg-stk::after { content:attr(data-top);display:block;font-size:10px;font-weight:700;color:#0F766E;margin-top:2px; }
-  .tg-table tr.tg-rep .tg-stk::after { content:'⚠️ Needs repair';display:block;font-size:10px;font-weight:700;color:#EF4444;margin-top:2px; }
+  /* 20 Dec 2026: rows marked from a Home tile (⬆️ Room to top up / ⚠️ Needs repair) — strong tint, a bar on the left and a solid
+     label, in both themes (the old 8% tint could not be seen in dark mode) */
+  :root { --hl-top:rgba(15,118,110,.20); --hl-top-bar:#0F766E; --hl-top-pill:#0F766E; --hl-rep:rgba(220,38,38,.17); --hl-rep-bar:#DC2626; --hl-rep-pill:#B91C1C; }
+  :root[data-theme="dark"] { --hl-top:rgba(45,212,191,.24); --hl-top-bar:#2DD4BF; --hl-top-pill:#0D9488; --hl-rep:rgba(248,113,113,.24); --hl-rep-bar:#F87171; --hl-rep-pill:#DC2626; }
+  .tg-table tr.tg-top td { background:var(--hl-top); }
+  .tg-table tr.tg-rep td { background:var(--hl-rep); }
+  .tg-table tr.tg-top td.tg-stk { box-shadow:inset 5px 0 0 var(--hl-top-bar); }
+  .tg-table tr.tg-rep td.tg-stk { box-shadow:inset 5px 0 0 var(--hl-rep-bar); }
+  .tg-table tr.tg-top .tg-stk::after, .tg-table tr.tg-rep .tg-stk::after { display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;color:#fff;letter-spacing:.1px; }
+  .tg-table tr.tg-top .tg-stk::after { content:attr(data-top);background:var(--hl-top-pill); }
+  .tg-table tr.tg-rep .tg-stk::after { content:'⚠️ Needs repair · keep under 1.5%';background:var(--hl-rep-pill); }
+  .tg-table tr.tg-flash td { animation:tgFlash 1.6s ease-out 2; }
+  @keyframes tgFlash { 0%, 100% { filter:none; } 30% { filter:brightness(1.35) saturate(1.4); } }
+  .tg-hl-note { display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;color:var(--text);background:var(--hl-top);border-left:5px solid var(--hl-top-bar); }
+  .tg-hl-note.rep { background:var(--hl-rep);border-left-color:var(--hl-rep-bar); }
   .tg-table td { white-space:nowrap; }
   .tg-stars { font-size:10px;letter-spacing:-1px;margin-top:2px; }
   .tg-sug { font:600 12px var(--mono);color:var(--teal);background:rgba(var(--teal-rgb),.1);border:1px dashed rgba(var(--teal-rgb),.55);border-radius:6px;padding:3px 8px;cursor:pointer; }
@@ -591,8 +602,8 @@
   /* 20 Dec 2026: frozen #, Stock, CMP, Current value (left offsets set by tgFreeze) + a scroll bar above the table */
   .tg-table .tg-fz { position:sticky;z-index:2;background:var(--cream); }
   .tg-table .tg-fz-edge { box-shadow:inset -1px 0 0 var(--cream-line), 6px 0 8px -6px rgba(0,0,0,.35); }
-  .tg-table tr.tg-rep td.tg-fz { background:linear-gradient(rgba(239,68,68,.08), rgba(239,68,68,.08)), var(--cream); }
-  .tg-table tr.tg-top td.tg-fz { background:linear-gradient(rgba(15,118,110,.08), rgba(15,118,110,.08)), var(--cream); }
+  .tg-table tr.tg-rep td.tg-fz { background:linear-gradient(var(--hl-rep), var(--hl-rep)), var(--cream); }
+  .tg-table tr.tg-top td.tg-fz { background:linear-gradient(var(--hl-top), var(--hl-top)), var(--cream); }
   .tg-bar { position:relative;height:10px;margin:0 0 8px;border-radius:6px;background:var(--track);cursor:pointer;touch-action:none; }
   .tg-thumb { position:absolute;left:0;top:0;height:100%;border-radius:6px;background:var(--text3); }
   .tg-bar:hover .tg-thumb, .tg-bar[data-drag] .tg-thumb { background:var(--text2); }
@@ -2259,6 +2270,14 @@ function tgSave() {
 }
 // 20 Dec 2026: Plan → Stocks table — #, Stock, CMP and Current value stay put while the table scrolls sideways,
 // and a second scroll bar sits above the table (the two move together).
+// a line just above the table: which stocks the Home tile marked, in the same colour as their rows
+function tgHlNote(kind, syms) {
+  const wrap = document.getElementById('tg-wrap'), bar = document.getElementById('tg-top'); if (!wrap || !syms.length) return;
+  const old = document.getElementById('tg-hl-note'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'tg-hl-note'; d.className = 'tg-hl-note' + (kind === 'rep' ? ' rep' : '');
+  d.innerHTML = (kind === 'rep' ? '⚠️ Needs repair — highlighted in red, target set to ' + BTB_REPAIR_PCT + '%: ' : '⬆️ Room to top up — highlighted in green: ') + syms.map(esc).join(', ');
+  (bar || wrap).before(d);
+}
 function tgFreeze() {
   const wrap = document.getElementById('tg-wrap'), top = document.getElementById('tg-top');
   const tbl = wrap && wrap.querySelector('table'); if (!tbl) return;
@@ -4816,8 +4835,10 @@ function btbTopPlan() {
       const i = TG_ROWS.findIndex(r => r.sym === x.sym); if (i < 0) return;
       if (x.b === 'enter' && t[x.sym] == null) { const el = document.getElementById('tg-in' + i); if (el) el.value = x.sug; tgSet(i, String(x.sug)); }
       const tr = document.getElementById('tg-r' + i);
-      if (tr) { tr.classList.add('tg-top'); tr.dataset.top = '⬆️ ' + (x.b === 'enter' ? 'In zone · top-up room' : x.b === 'pullback' ? 'Waiting for its zone' : 'Almost ready'); if (!first) first = tr; }
+      if (tr) { tr.classList.add('tg-top', 'tg-flash'); const lab = '⬆️ ' + (x.b === 'enter' ? 'In zone · top-up room' : x.b === 'pullback' ? 'Waiting for its zone' : 'Almost ready'), sc = tr.querySelector('.tg-stk');
+        tr.dataset.top = lab; if (sc) sc.dataset.top = lab; if (!first) first = tr; }   // the label is read from the Stock cell itself
     });
+    tgHlNote('top', list.map(x => x.sym).filter(s => TG_ROWS.some(r => r.sym === s)));
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, 150);
 }
@@ -4885,8 +4906,9 @@ function btbRepairPlan() {
     list.forEach(x => {
       const i = TG_ROWS.findIndex(r => r.sym === x.sym); if (i < 0) return;
       if (!(t[x.sym] != null && t[x.sym] <= BTB_REPAIR_PCT)) { const el = document.getElementById('tg-in' + i); if (el) el.value = BTB_REPAIR_PCT; tgSet(i, String(BTB_REPAIR_PCT)); }
-      const tr = document.getElementById('tg-r' + i); if (tr) { tr.classList.add('tg-rep'); if (!first) first = tr; }
+      const tr = document.getElementById('tg-r' + i); if (tr) { tr.classList.add('tg-rep', 'tg-flash'); if (!first) first = tr; }
     });
+    tgHlNote('rep', list.map(x => x.sym).filter(s => TG_ROWS.some(r => r.sym === s)));
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, 150);
 }
