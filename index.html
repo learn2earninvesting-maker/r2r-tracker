@@ -886,6 +886,7 @@
     .hs-cards { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
     .hs-cards .hs-card { grid-column:span 2;min-height:132px; }
     .hs-cards .hs-card:nth-child(4):nth-last-child(2), .hs-cards .hs-card:nth-child(5):last-child { grid-column:span 3; }
+    .hs-cards .hs-card:nth-child(7):last-child { grid-column:span 6;min-height:0; }   /* 19 Dec 2026: 7 cards with 🔻 back → the last one runs full width */
   }
   /* phones: swipe cards, smaller (#home-body so these win over the laptop sizes) */
   @media (max-width:699px) {
@@ -3919,14 +3920,14 @@ function homeSig(k) {
   const sc2 = document.querySelector('.hs-cards'); if (sc2) sc2.scrollLeft = x;   // phones: keep the swipe position
 }
 function homeCards(d) {
-  const cut = E40D && E40D.cut ? E40D.cut : 4;
+  const cut = E40_CUT;
   return [
     { k: 'e40', ic: '🔻', t: 'Below 40W EMA', sub: `${cut}%+ under the 40-week average`, c: '#B3261E', bg: '#FCE9E7', list: e40Rows(d), nm: x => x.s, html: e40HTML },
     { k: 'tup', ic: '🚀', t: 'Top-up candidates', sub: 'Your stocks at the top of their base', c: '#6B4FBB', bg: '#ECE6FA', list: tupRows(d), nm: x => x.s, html: tupHTML },
     { k: 'brr', ic: '⭐', t: 'Best risk-reward', sub: 'In value range, near the 40W average', c: '#1E6B3F', bg: '#E3F3E8', list: brrRows(d), nm: x => x.n || x.code, html: brrHTML },
     { k: 'frs', ic: '🛒', t: 'Fresh add zone', sub: 'Trend has just turned up', c: '#2B59C3', bg: '#E2EAFB', list: frsRows(d), nm: x => x.n || x.code, html: frsHTML },
     { k: 'nwl', ic: '📋', t: 'Not on watchlist', sub: 'Outside R2R research', c: '#5B4B8A', bg: '#EEEAF7', list: nwlRows(d), nm: x => x.sym, html: nwlHTML },
-  ].filter(x => !(btbOn() && ['e40', 'tup', 'brr', 'frs'].includes(x.k)))   // R2R checklist in use → one tile per box takes the place of 🔻 / 🚀 / ⭐ / 🛒
+  ].filter(x => !(btbOn() && ['tup', 'brr', 'frs'].includes(x.k)))   // R2R checklist in use → one tile per box takes the place of 🚀 / ⭐ / 🛒 (19 Dec 2026: 🔻 Below 40W EMA is back, at 5%)
    .concat(btbOn() ? BTB_TILES.map(b => ({ k: 'bx-' + b, ic: BTB_BOX[b].ic, t: BTB_BOX[b].t, sub: BTB_BOX[b].sub, c: BTB_BOX[b].c, bg: BTB_BOX[b].bg,
       list: btbBoxRows(d, b), nm: x => x.code, html: dd => btbBoxHTML(dd, b) })) : [])
    .filter(x => Array.isArray(x.list))   // a list the backend doesn't send yet → no card
@@ -3989,7 +3990,7 @@ function renderHome(d) {
     ${HOME_WIDE ? homeWide(d, donut, rows, homeVal, pl, up, liabHTML, quick) : `<div class="home-grid"><div class="stack">
       <div class="home-donut"><div style="display:flex;justify-content:center">${donut}</div><div class="cream">${rows}</div></div>
       <div class="note" style="margin-top:0">Tap a row to see what is inside. ${homeVal ? 'Your home (' + fmtCr(homeVal) + ') and loans are not in the chart. ' : ''}Every holding is counted once.${pl ? '<br>' + pl : ''}</div>
-    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${btbOn() ? BTB_TILES.map(b => btbBoxHTML(d, b)).join('') : e40HTML(d) + tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
+    </div><div class="stack"><a class="wl-btn" href="${XR_WL_URL}" target="_blank" rel="noopener"><div><div class="a">R2R Watchlist Universe</div><div class="b">Star ratings, thesis and best value ranges</div></div><span class="c">↗</span></a>${mvHTML(d)}${e40HTML(d)}${btbOn() ? BTB_TILES.map(b => btbBoxHTML(d, b)).join('') : tupHTML(d) + brrHTML(d) + frsHTML(d)}${nwlHTML(d)}${upcomingHTML(up, 'No insurance premium or EMI is due this month.')}${liabHTML}${quick}</div></div>`}`);
   setHTML('ins-upcoming', upcomingHTML(up.filter(e => !e.emi), 'No premium is due this month.'));
 }
 // ── Mutual funds as four tiles (gold funds live under Other assets → Gold)
@@ -4468,10 +4469,12 @@ async function loadEma40() {
   if (document.getElementById('nb-adds')) setHTML('nb-adds', nbAddsHTML());   // Plan → Stocks: the 🟢 quick-add chip
 }
 const E40_MIN_ALLOC = 1.5;   // the Home tile only lists stocks that are at least this % of the client's stocks (Telegram alerts list them all)
+const E40_CUT = 5;           // 19 Dec 2026: the tile lists stocks that closed 5% or more below the 40W EMA (Ema40.gs still sends 4%+; the extra cut is made here)
+const e40Below = x => Number(x.dist) <= -E40_CUT;
 function e40Rows(d) {
   const e = E40D; if (!e || !e.ok || !e.checked) return null;
   const rows = tgRowsOf(d), tot = rows.reduce((s, r) => s + r.value, 0);
-  return e.list.map(x => { const r = rows.find(y => y.sym === x.s); return r ? Object.assign({ al: tot ? pctOf(r.value, tot) : 0 }, x) : null; }).filter(x => x && x.al >= E40_MIN_ALLOC);
+  return e.list.filter(e40Below).map(x => { const r = rows.find(y => y.sym === x.s); return r ? Object.assign({ al: tot ? pctOf(r.value, tot) : 0 }, x) : null; }).filter(x => x && x.al >= E40_MIN_ALLOC);
 }
 function e40HTML(d) {
   const e = E40D;
@@ -4479,11 +4482,11 @@ function e40HTML(d) {
   const today = new Date(), ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const day = e.asOf === ymd ? 'today' : (() => { const p = String(e.asOf).split('-').map(Number); return p.length === 3 ? p[2] + ' ' + MONTHS[p[1] - 1] : 'the last market day'; })();
   const rows = tgRowsOf(d), tot = rows.reduce((s, r) => s + r.value, 0), inr2 = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
-  const mine = e.list.map(x => { const r = rows.find(y => y.sym === x.s); return r ? Object.assign({ al: tot ? pctOf(r.value, tot) : 0 }, x) : null; }).filter(Boolean);
+  const mine = e.list.filter(e40Below).map(x => { const r = rows.find(y => y.sym === x.s); return r ? Object.assign({ al: tot ? pctOf(r.value, tot) : 0 }, x) : null; }).filter(Boolean);
   const list = mine.filter(x => x.al >= E40_MIN_ALLOC), small = mine.length - list.length;
   const smallTxt = small ? `${small} smaller holding${small === 1 ? '' : 's'} (under ${E40_MIN_ALLOC}% of your stocks) also below, not shown` : '';
-  if (!list.length) return `<div class="e40 ok"><h4>✅ None of your main stocks are ${e.cut}% or more below the 40W EMA</h4><div class="e40-sub" style="margin:0">As of ${day}'s close${smallTxt ? ' · ' + smallTxt : ''}</div></div>`;
-  return `<div class="e40"><h4>🔻 Your stocks below 40W EMA as of ${day}</h4><div class="e40-sub">${list.length} stock${list.length === 1 ? '' : 's'} closed ${e.cut}% or more below the 40-week average · ${E40_MIN_ALLOC}%+ of your stocks</div>
+  if (!list.length) return `<div class="e40 ok"><h4>✅ None of your main stocks are ${E40_CUT}% or more below the 40W EMA</h4><div class="e40-sub" style="margin:0">As of ${day}'s close${smallTxt ? ' · ' + smallTxt : ''}</div></div>`;
+  return `<div class="e40"><h4>🔻 Your stocks below 40W EMA as of ${day}</h4><div class="e40-sub">${list.length} stock${list.length === 1 ? '' : 's'} closed ${E40_CUT}% or more below the 40-week average · ${E40_MIN_ALLOC}%+ of your stocks</div>
     ${list.map(x => `<div class="rowx"><div><div class="a">${esc(x.s)}${tvA(x.s)}</div><div class="b">Close ${inr2(x.px)} · 40W EMA ${inr2(x.ema)}</div></div><div class="c">−${Math.abs(x.dist).toFixed(1)}%<small>${x.al.toFixed(1)}% of your stocks</small></div></div>`).join('')}
     <button type="button" class="e40-note" onclick="switchTab('rebalance')"><span class="t">⚠️ Consider reviewing the allocation to these holdings to manage risk. This is not a buy or sell recommendation.</span><span class="go">Plan allocation →</span></button>
     <div class="e40-foot">${smallTxt ? smallTxt + ' · ' : ''}Updated after market close · for education only</div></div>`;
