@@ -1,0 +1,503 @@
+{
+ "ticker": "HLEGLAS",
+ "name": "HLE Glascoat Ltd",
+ "concall": {
+  "name": "HLE Glascoat Ltd",
+  "sector": "Glass lining Equipment",
+  "quarter": "Q2 FY27",
+  "date": "",
+  "status": "Latest quarter",
+  "takeaways": [
+   {
+    "label": "Order book crosses ₹1,000 crores for the first time",
+    "text": "The milestone reflects improving demand across pharma and specialty chemicals, with competitive intensity easing and margins improving month after month."
+   },
+   {
+    "label": "Recovery is sequential, not yet complete",
+    "text": "All three segments improved QoQ, but reported revenue was held back by customer delivery acceptance delays tied to geopolitical uncertainty, a pattern that persisted from Q1 into Q2."
+   },
+   {
+    "label": "THALETEC adoption is gaining traction in India",
+    "text": "The premium glass-lined product line contributed 22% of India GLE revenue in Q2, and management expects wider customer acceptance to drive further mix improvement and margin uplift."
+   },
+   {
+    "label": "Omeras turned EBITDA-positive in H1, with a landmark tunnel order in hand",
+    "text": "The EUR 2.06 crore Fehmarnbelt tunnel win provides 3+ years of revenue visibility, and the renamed HLE Surface Technologies unit is now staffed with a new COO, CFO, and sales team to drive the ramp-up."
+   }
+  ],
+  "watch": {
+   "label": "What to watch next quarter",
+   "text": "Whether the ₹1,000+ crore order book converts into dispatched revenue in H2 as promised, the pace of margin expansion toward the 15% FY28 target, and commissioning of the Omeras India plant."
+  },
+  "sections": [
+   {
+    "title": "The Order Book Milestone & What It Means",
+    "points": [
+     {
+      "label": "Record consolidated order book",
+      "text": "Crossed ₹1,000 crores for the first time in company history, driven by strong order accretion reflecting customer confidence in engineering capabilities and execution track record across domestic and international markets."
+     },
+     {
+      "label": "Demand drivers",
+      "text": "Inquiries across pharmaceutical and specialty chemical industries improved, with several previously deferred projects now progressing toward finalization; India API and specialty chemical demand is \"quite high,\" U.S. demand is \"quite high,\" while Europe remains slightly subdued."
+     },
+     {
+      "label": "Competitive intensity easing",
+      "text": "Earlier price pressure was driven by equipment manufacturers trying to fill capacity; now that market demand has picked up, HLE is booking orders at improving margins month after month."
+     },
+     {
+      "label": "Order book composition",
+      "text": "Excluding the Fehmarnbelt tunnel order, the current book contains no single outsized order comparable to the earlier large Kinam order; it is all regular, repeating, sustainable business with a mix of project orders of different sizes."
+     },
+     {
+      "label": "Conversion priority",
+      "text": "Key H2 priorities are converting the record order book into timely project execution, improving margins through favorable product mix, trending cost efficiencies, and expanding product portfolio and customer relationships."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Patel",
+      "text": "Q2 FY27 has been a significant milestone for HLE Glascoat with our consolidated order book crossing the INR1,000 crores mark for the first time in the company's history."
+     }
+    ]
+   },
+   {
+    "title": "The Revenue Recognition Problem",
+    "points": [
+     {
+      "label": "Revenue is booked only on dispatch, not on order or manufacture",
+      "text": "The execution cycle runs 4 to 7 months from order to dispatch, meaning revenue and profit reflection lags order flow by a couple of quarters."
+     },
+     {
+      "label": "Delivery acceptance delays are a recurring drag",
+      "text": "Q1 and Q2 results were marginally impacted because customer delivery acceptances get postponed due to geopolitical disturbances, delaying customer project execution by a month or two; products are manufactured and kept ready as per order but not dispatched because the customer is not ready."
+     },
+     {
+      "label": "The H2 bet",
+      "text": "Management expects Q3 and Q4 performance to be better, especially given the order book and business visibility; the order book will be executed predominantly during Q3 and Q4, with better industry response visible in those quarters."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Ganjwala",
+      "text": "We only account for revenues only when the equipment has been dispatched to the customer."
+     },
+     {
+      "who": "Ganjwala",
+      "text": "We might have a situation and we do have a situation where products are manufactured and kept ready as per order, but are not dispatched because the customer is not ready."
+     }
+    ]
+   },
+   {
+    "title": "THALETEC: The Premium Mix Shift",
+    "points": [
+     {
+      "label": "India adoption accelerating",
+      "text": "THALETEC products contributed approximately 22% of overall glass-lined product business in India during Q2, reflecting a transition gaining momentum as wider customer adoption requires gradual shift in market preferences."
+     },
+     {
+      "label": "Premium positioning pays off when demand is high",
+      "text": "HLE has placed THALETEC as a premium offering in the Indian market; positioning premium products is easier when demand is higher, and moving from commoditized products to specialized THALETEC products means better realizations and better margins."
+     },
+     {
+      "label": "International strength",
+      "text": "THALETEC business continues to strengthen presence in international markets, particularly across the U.S. and Europe, supported by growing customer engagement and increasing opportunities in pharmaceutical and specialty chemical industries."
+     },
+     {
+      "label": "Revenue trajectory",
+      "text": "H1 FY27 revenue of ₹192 crores versus FY26 full-year ₹343 crores; on a pro rata basis this represents almost a 12% to 13% increase, per management."
+     },
+     {
+      "label": "Margin mechanics",
+      "text": "GLE in India is a high gross margin business with high fixed costs; once a certain threshold is crossed, the flow of profits and contribution to the bottom line is quite substantial."
+     },
+     {
+      "label": "Europe cost advantage",
+      "text": "Both THALETEC and Omeras are well equipped to handle European cost pressures because of a well-established manufacturing base in India; end users in chemical and pharma industries are now exploring options to make capex more efficient, though management sees no scenario where European plants are emptied and everything is sourced from low-cost countries."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Patel",
+      "text": "We don't see at least in the medium-term, a scenario where the European manufacturing plants will be empty and everything will be sourced from India or another low-cost country."
+     }
+    ]
+   },
+   {
+    "title": "Omeras (HLE Surface Technologies): Breakeven Achieved, Ramp-Up Underway",
+    "points": [
+     {
+      "label": "EBITDA breakeven in H1 FY27",
+      "text": "Omeras achieved turnover in excess of EUR 0.85 crore in H1 and touched EBITDA breakeven; PBT remains marginally in loss due to interest and depreciation. Q4 FY26 actually incurred a loss, correcting an analyst assumption that breakeven was achieved earlier."
+     },
+     {
+      "label": "Landmark tunnel order",
+      "text": "A EUR 2.06 crore order secured for vitreous enamel cladding panels for the Fehmarnbelt tunnel connecting Germany and Denmark; supply starts early-to-mid next year with delivery over 3 to 3.5 years, providing long-term revenue visibility."
+     },
+     {
+      "label": "Organizational rebuild",
+      "text": "Significant capability enhancement: new Chief Operations Officer from a large American multinational, new CFO on board, enhanced design team, new sales team members across various European geographies."
+     },
+     {
+      "label": "Market opportunity",
+      "text": "Enameled panels serve both infrastructure projects (metro stations, tunnels, where Omeras has a strong multi-decade track record) and architectural projects, a new area where architects in Western markets are showing large interest."
+     },
+     {
+      "label": "Margin structure advantage",
+      "text": "Higher gross margins mean once breakeven is crossed, profitability increase is likely to be relatively quicker than similar businesses because gross margin will flow down to the bottom line."
+     },
+     {
+      "label": "India plant",
+      "text": "Omeras India business is likely to get commissioned in the next two quarters or so."
+     }
+    ]
+   },
+   {
+    "title": "Kinam & the Heavy Engineering Bet",
+    "points": [
+     {
+      "label": "Traditional business growing",
+      "text": "Kinam's traditional business covering chemicals, paints, and APIs is growing reasonably."
+     },
+     {
+      "label": "Oil and gas entry via track record",
+      "text": "Last year's large order was a breakthrough into the oil and gas segment and will be the basis of track record creation for becoming a Tier 1 vendor to these industries."
+     },
+     {
+      "label": "Lumpy initially",
+      "text": "The first one or two orders will be spread out and may not come one immediately after the other; after that, multiple orders can flow and execution will happen in parallel, becoming a continuing ongoing business. Management estimates roughly 12 to 18 months away from that scenario."
+     },
+     {
+      "label": "New heavy engineering plant",
+      "text": "A new plant at Adas, near Anand, focused on heavy equipment in excess of 100–150 tons, large diameters up to 4.5–5 meters, length 15–20 meters; applications in energy, oil and gas, petrochemicals, and renewable energy; USP is the ability to handle large and complex jobs in various materials."
+     },
+     {
+      "label": "Heavy engineering economics",
+      "text": "Initial-period EBITDA margins of 15% to 18%; mature basis close to about 22%. Peak revenue has no ceiling and depends on capacity and capability; comparable companies have done well in excess of ₹1,500 crores or ₹2,000 crores solely in this business."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Ganjwala",
+      "text": "That will now be the basis of a track record creation for the future... that track record will actually be of great and immense use to us in going forward to becoming like a Tier 1 vendor to some of these industries."
+     },
+     {
+      "who": "Ganjwala",
+      "text": "I don't think that the peak is only what you bring upon yourself. There is really no ceiling. This is a very big market. It all depends on capacity and capability."
+     }
+    ]
+   },
+   {
+    "title": "Margins & Financial Health",
+    "points": [
+     {
+      "label": "Consolidated EBITDA margins already at 11% in Q2",
+      "text": "Management expects this to get better and stands by the previously stated 15% EBITDA margin target, noting it is \"very much on track\" and hopeful of achieving it \"probably earlier rather than later.\""
+     },
+     {
+      "label": "India GLE margin trajectory",
+      "text": "Third and fourth quarter performance expected to be better given the order book and business visibility; FY27 India GLE revenue expected between ₹260 crores and ₹280 crores."
+     },
+     {
+      "label": "Working capital stretched",
+      "text": "Net working capital days increased to 102 days from 80 days in FY26, in line with order book expansion; going forward, focus on improving efficiency through better inventory management, disciplined receivables collection, and optimizing the cash conversion cycle."
+     },
+     {
+      "label": "Debt manageable",
+      "text": "Debt on an overall basis is very manageable and not an area of concern; management would like to build for a rainy day going forward."
+     },
+     {
+      "label": "Capital allocation stance",
+      "text": "Management is driven by consolidation at this point; all businesses look promising. If a strategic opportunity arises in and around the core area of expertise, of a size and scale that can be digested, management would look at it, but the current feeling is to build on existing businesses and consolidate."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Ganjwala",
+      "text": "To be very honest, 15% is not an improvement. It is something that we've historically achieved and we are just getting back to those numbers."
+     },
+     {
+      "who": "Ganjwala",
+      "text": "I think the management is driven by consolidation at this point of time. All our businesses are looking promising and encouraging."
+     }
+    ]
+   },
+   {
+    "title": "Guidance & Commitments",
+    "points": [],
+    "table": {
+     "cols": [
+      "Commitment",
+      "Specifics",
+      "Timeline"
+     ],
+     "rows": [
+      [
+       "Order book conversion",
+       "Record ₹1,000+ crore order book executed predominantly in H2",
+       "Q3 and Q4 FY27"
+      ],
+      [
+       "India GLE revenue",
+       "₹260–280 crores for FY27",
+       "FY27"
+      ],
+      [
+       "Consolidated revenue target",
+       "₹2,000 crores, driven by existing products, new products, and Omeras India plant",
+       "FY28"
+      ],
+      [
+       "Consolidated EBITDA margin",
+       "15%, \"very much on track,\" hopeful of achieving earlier",
+       "FY28"
+      ],
+      [
+       "Heavy engineering initial EBITDA margin",
+       "15% to 18%",
+       "Initial periods of operation"
+      ],
+      [
+       "Heavy engineering mature EBITDA margin",
+       "Close to 22%",
+       "Mature basis"
+      ],
+      [
+       "Omeras India plant commissioning",
+       "Likely to get commissioned",
+       "Next 2 quarters or so"
+      ],
+      [
+       "Fehmarnbelt tunnel order delivery",
+       "Supply starts early-to-mid next year, delivery over 3 to 3.5 years",
+       "Starting FY28"
+      ],
+      [
+       "Kinam oil & gas recurring business",
+       "Multiple parallel orders becoming a continuing ongoing business",
+       "Roughly 12 to 18 months away"
+      ],
+      [
+       "Post-FY28 organic growth",
+       "15–18% ordinary growth, heavy engineering adding another 5–7% on top",
+       "Post-FY28"
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "catalysts": {
+  "asof": "Dec 2026",
+  "items": [
+   {
+    "title": "FY28 ₹2,000 cr / 15% EBITDA target",
+    "text": "Management reaffirmed the ₹2,000 crore consolidated revenue target by FY28 (\"we are on track for that\") and the 15% EBITDA margin, built from Kinam ~16%, filtration and drying ~16%, India glass lined 12–14% and Thaletec 12–14%. Q2 FY27 EBITDA margin is already 11.2% against FY26's 11%, so the guide implies roughly ₹650 cr of added revenue and ~4 points of margin over two years."
+   },
+   {
+    "title": "Fehmarnbelt tunnel panel order",
+    "text": "HLE Surface Technologies won a ~EUR 20.56 million (₹210–220 cr) order from FLC Portals Group I/S, Denmark, for vitreous enamel cladding panels on the Fehmarnbelt undersea tunnel, with supply starting early-to-mid 2027 and delivery spread over three to three-and-a-half years. That is roughly 15% of FY26 consolidated revenue booked into FY27–FY30, and it validates Omeras panels for large infrastructure jobs worldwide."
+   },
+   {
+    "title": "Omeras turnaround to profitability",
+    "text": "Omeras cut its EBITDA loss to breakeven in H1 FY27 (from a ₹15.3 cr loss in FY26) on turnover just above EUR 8.5 million, with the order book nearly doubling to ~₹78 cr between December 2025 and March 2026. Management sees double-digit EBITDA margins at EUR 25–30 million annual revenue, so each step up from the current ~EUR 17 million run-rate converts directly into profit."
+   },
+   {
+    "title": "India glass-lined recovery and margin rebuild",
+    "text": "India GLE revenue is guided to ₹260–280 crore in FY27 with the order book executing predominantly in Q3 and Q4, after Q2 FY27 segment revenue rose 24.2% YoY. Management targets 16–18% EBITDA at ₹300-odd crore revenue versus high single digits in H1 FY27, as new orders book at better margins than the earlier price-undercutting period."
+   },
+   {
+    "title": "Omeras India plant at Silvassa",
+    "text": "A ₹25 crore capex, board-approved, will make glass-fused tanks and silos at Silvassa for wastewater, biogas, food and ultra-pure water applications, with commissioning expected within the next two quarters and revenue in FY28. It localises Omeras products for India's biogas and infrastructure (metro, tunnel) projects and, longer term, the Middle East."
+   },
+   {
+    "title": "Adas heavy engineering plant",
+    "text": "The company is spending ₹42–45 crores on a new plant at Adas, Gujarat, for equipment above 100–150 tons and up to 4.5–5 m diameter, targeting energy, oil and gas and petrochemical customers. Management expects 15–18% initial EBITDA margins maturing toward 22%, adding 5–7% of extra growth on top of market growth post-FY28."
+   },
+   {
+    "title": "Kinam oil & gas and petrochemical entry",
+    "text": "After executing its first large oil & gas order, Kinam is building a tier-one vendor track record, with multiple parallel-executed O&G orders expected after roughly 12–18 months and petrochemical inroads already made. The heat transfer segment grew 64.6% to ₹200 cr in FY26 with guidance of 15–20% growth, and utilization of ~70–75% leaves headroom before any capacity addition."
+   },
+   {
+    "title": "Thaletec premium range in India",
+    "text": "The advanced Thaletec glass-lined range reached ~22% of India glass-lined revenue in Q2 FY27, up from ~20% in FY26, with customer acceptance still improving. Premium products carry better realizations, supporting the margin rebuild in the India GLE business."
+   }
+  ]
+ },
+ "extras": {
+  "asOf": "20 Dec 2026",
+  "result": {
+   "q": "Q2 FY27",
+   "declared": "02 Nov 2026",
+   "cols": [
+    "Q2 FY27",
+    "Q1 FY27",
+    "Q2 FY26",
+    "QoQ",
+    "YoY"
+   ],
+   "rows": [
+    [
+     "Revenue",
+     "347",
+     "301",
+     "351",
+     "+15.3%",
+     "-1.2%"
+    ],
+    [
+     "EBITDA",
+     "37",
+     "21",
+     "38",
+     "+75.1%",
+     "-4.1%"
+    ],
+    [
+     "PBT",
+     "21",
+     "4",
+     "19",
+     "+373.7%",
+     "+8.0%"
+    ],
+    [
+     "PAT",
+     "16",
+     "2",
+     "14",
+     "+681.5%",
+     "+14.8%"
+    ],
+    [
+     "EBITDA margin",
+     "10.57%",
+     "6.96%",
+     "10.90%",
+     "+361 bps",
+     "-33 bps"
+    ],
+    [
+     "Net margin",
+     "4.62%",
+     "0.68%",
+     "3.98%",
+     "+394 bps",
+     "+64 bps"
+    ],
+    [
+     "EPS ₹",
+     "2.06",
+     "0.40",
+     "1.76",
+     "+415.0%",
+     "+17.1%"
+    ]
+   ]
+  },
+  "promises": {
+   "counts": {
+    "Delivered": 9,
+    "On track": 11,
+    "Pending": 2,
+    "Partial": 7,
+    "Missed": 13
+   },
+   "items": [
+    {
+     "t": "Heavy engineering plant at Adas — capex of Rs. 42–45 crores",
+     "st": "Pending",
+     "txt": "At the Q2 FY27 PPT, the company committed to capital expenditure of Rs. 42–45 crores to manufacture heavy engineering and other allied products at Adas, near Anand, Gujarat. The plant will focus on equipment in excess of 100–150 tons, up to 4.5–5 meters diameter; no completion date is disclosed in our record."
+    },
+    {
+     "t": "Heavy engineering EBITDA margins — 15–18% initially, maturing to ~22%",
+     "st": "Pending",
+     "txt": "At the Q2 FY27 call, management expected EBITDA margins of 15–18% initially for the new heavy engineering plant at Adas, maturing to ~22% on a more mature basis. The plant is not yet commissioned, so there is no operational or financial read yet."
+    },
+    {
+     "t": "India GLE revenue — 260–280 crore for FY27",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call, management guided India glass lined revenue of 260–280 crore for FY27, with the order book to be executed predominantly in Q3 and Q4 FY27. H1 FY27 India GLE revenue was about 110 crore, annualizing below the range, with Q3/Q4 execution expected to close the gap."
+    },
+    {
+     "t": "Fehmarnbelt tunnel cladding order — supply starting early-to-mid next year, delivered over 3–3.5 years",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call, management said the ~EUR 21 million Fehmarnbelt tunnel cladding order will start supplying \"early next year or mid next year,\" delivered over three to three-and-a-half years. The order of approximately EUR 20.56 million was secured, giving visibility through to 2030."
+    },
+    {
+     "t": "16% full-year EBITDA margin (ex-Omeras) — within next 2 years",
+     "st": "On track",
+     "txt": "At the Q4 FY26 call, management confirmed 16% full-year EBITDA margins are achievable \"in the next 2 years\" excluding Omeras: \"excluding Omeras, we will be at 16%. Yes, we will be.\". Adjusted EBITDA margin was close to about 13.5% in FY26; H1 FY27 consolidated EBITDA margin was 9.5%."
+    },
+    {
+     "t": "Consolidated EBITDA margin — 14–15% (and 15% by FY28)",
+     "st": "On track",
+     "txt": "At the Q4 FY26 call, management guided consolidated EBITDA margin \"in the range of between 14% and 15%\"; at the Q2 FY27 call it reiterated the 15% target by FY28, \"very much on track… probably earlier rather than later\". FY26 EBITDA margin was 11.0% and H1 FY27 9.5%."
+    },
+    {
+     "t": "Consolidated revenue — ~INR 2,000 crores in ~2 years (by FY28)",
+     "st": "On track",
+     "txt": "At the Q4 FY26 call, management said \"if we do less than INR2,000 crores, we will be disappointed\" — ~INR2,000 crores in ~2 years including Omeras, reiterated at Q2 FY27: \"we are on track for that, yes\". FY26 revenue was Rs. 1,353 crores and H1 FY27 Rs. 647.4 crores, +2.0% YoY; order book crossed Rs. 1,000 crore to Rs. 1,087.3 crore."
+    },
+    {
+     "t": "Omeras India capex — commercially operational by end of FY27",
+     "st": "On track",
+     "txt": "At the May 2026 call (Q1 FY27), management expected the Omeras India capex (glass lined tanks) to be commercially operational \"by the end of this financial year\" (FY27). As of Q2 FY27 no commissioning is disclosed; the timeline now points to \"next two quarters or so\", consistent with the FY27 target."
+    }
+   ]
+  },
+  "flags": {
+   "intro": "HLE Glascoat's record shows seven years of unqualified audit opinions and no fraud reported in the FY2026 CARO report. Three things deserve attention: a ₹408 crore foreign-subsidiary tail that the auditor did not audit, ₹191.78 crore of unimpaired Kinam goodwill and intangibles against a falling segment margin, and a promoter-family board whose pay resolutions drew nearly even votes from public institutions in 2025.",
+   "items": [
+    {
+     "t": "A ₹408 crore unaudited foreign tail sits inside an unqualified audit opinion",
+     "lvl": "amber",
+     "txt": "The FY2026 consolidated audit report discloses that two foreign subsidiaries and three step-down subsidiaries were not audited, covering ₹408.45 crore of assets and ₹437.97 crore of revenue, with the opinion resting solely on management-certified accounts. The unaudited tail has grown every year, from ₹144.66 crore of assets in FY2023 to ₹214.57 crore in FY2025. The consolidated opinion was unmodified in every year from FY2020 through FY2026."
+    },
+    {
+     "t": "₹191.78 crore of Kinam goodwill and intangibles sit unimpaired as the segment margin falls",
+     "lvl": "amber",
+     "txt": "HLE bought a 35.56% profit share with controlling interest in Kinam Engineering Industries for ₹79.97 crore in cash, completed 26 September 2023. The purchase price allocation recognised ₹151.95 crore of intangibles with infinite useful life and ₹39.83 crore of goodwill. The Heat Transfer Equipment segment's PBIT margin fell from 24.36% in FY24 to 19.31% in FY25 to 14.06% in FY26, and the FY26 statements disclose no impairment of the Kinam goodwill or intangibles."
+    },
+    {
+     "t": "Promoter-family pay approvals recur, with public institutions splitting nearly evenly in 2025",
+     "lvl": "amber",
+     "txt": "Himanshu, Aalap and Harsh Patel, father, nephew and son, were proposed for re-appointment at the FY2024-25 AGM with salaries of ₹1.44 crore, ₹1.20 crore and ₹80 lakh, each resolution seeking approval for pay possibly exceeding the 5%-of-net-profits cap for promoter-group executive directors under SEBI LODR Regulation 17(6)(e). The same three resolutions with the same excess-remuneration approval were passed at the September 2, 2022 AGM. At the September 29, 2025 AGM, public institutions split nearly evenly: 50.85% for versus 49.15% against on the MD and WTD resolutions, and 50.05% versus 49.95% on the ED resolution."
+    },
+    {
+     "t": "Unqualified opinions coexist with a repeat audit-trail exception and past bank-return mismatches",
+     "lvl": "amber",
+     "txt": "The standalone opinion was unqualified every year from FY2020 through FY2026, with no Emphasis of Matter, a special call-out in the audit report, in FY2022, FY2023, FY2025 or FY2026. The FY2023 CARO report states quarterly working-capital returns filed with banks disagreed with books for June and September 2022, with stock reported to banks lower by ₹20.76 crore and ₹23.41 crore. The FY2026 CARO report states quarterly returns agreed with books with no material discrepancies, and no fraud was noticed or reported."
+    },
+    {
+     "t": "Database audit trail was off in three accounting systems for two consecutive years",
+     "lvl": "yellow",
+     "txt": "The FY2026 standalone audit report states audit trail at the database level was not enabled in three accounting software systems, so direct data changes were not logged, and in one system the logs did not capture old and new values of modified data. The FY2025 report records the same exception in the same three named systems, EMS, SAP B1 and Paywell. The FY2026 consolidated report states no tampering was noticed, and the internal financial controls opinion was unmodified."
+    },
+    {
+     "t": "A new ₹16.43 crore demand loan to Thaletec GmbH and a tenfold jump in related-party receivables",
+     "lvl": "yellow",
+     "txt": "HLE granted an unsecured demand loan to subsidiary Thaletec GmbH with ₹16.43 crore outstanding in FY2025-26, up from nil the year before, and did not demand repayment during the year. Standalone trade receivables from related parties rose from ₹32.35 lakhs to ₹17.93 crore, and consolidated from ₹32.35 lakhs to ₹3.05 crore. The Board's Report states no material related-party contract was entered into, and the auditor's CARO report states all related-party transactions comply with Sections 177 and 188."
+    },
+    {
+     "t": "Company debt is repeatedly secured by promoter-owned property and personal guarantees",
+     "lvl": "yellow",
+     "txt": "Bajaj Finance term loans secured by mortgage of promoter-owned immovable properties were repaid in full and closed during 2024-25. Working capital facilities from YES Bank, SBI, HDFC Bank and ICICI Bank carry collateral including Mumbai flats and a Navsari plot owned by named individuals, plus personal guarantees of Mr. Kirit Mehta, Mr. Mehul Mehta and Mr. Harsh Patel. In FY2025-26, short-term borrowings were ₹198 crore of ₹328 crore total debt, against a cash balance of ₹34.08 crore."
+    },
+    {
+     "t": "One customer is now ₹160.94 crore of revenue, and dispatch-based recognition meets postponed deliveries",
+     "lvl": "yellow",
+     "txt": "A single customer contributed ₹160.94 crore in FY2025-26, up from ₹120.44 crore the year before. Management stated revenue is recognised only on dispatch of equipment, and that Q1/Q2 FY27 results were marginally impacted by customers postponing delivery acceptance, with products manufactured and ready but not dispatched. Receivable days were 67.08 in the latest period, down from 72.81 in FY26."
+    }
+   ],
+   "watch": [
+    "Audit-trail remediation. The database-level exception in EMS, SAP B1 and Paywell has run two consecutive years as of the FY2025-26 Annual Report; the FY2027 disclosure will show whether it is fixed or repeats.",
+    "Foreign-subsidiary audit. The FY2027 consolidated audit report will show whether the ₹408.45 crore unaudited tail is audited or remains management-certified.",
+    "Kinam impairment testing. The ₹151.95 crore intangibles and ₹39.83 crore goodwill face annual impairment testing, to be reported for FY2026-27 in the next annual report.",
+    "Postponed dispatches. Q3 FY27 results will show whether the held-back dispatches from Q1/Q2 FY27 materialise as revenue.",
+    "Thaletec demand loan. The FY2027 CARO report will show whether the ₹16.43 crore demand loan is called or remains undemanded."
+   ],
+   "bottom": "This is a fully disclosed, unqualified-audited record with no reported fraud and stable receivable collection. The risk sits in what the audit does not cover: a third-of-revenue foreign tail certified only by management, ₹191.78 crore of Kinam goodwill and intangibles carried at full value while the acquired segment's margin has fallen from 24.36% to 14.06%, and a promoter family whose pay approvals keep returning to shareholders with institutions nearly split. Watch whether the audit trail gets fixed and the foreign tail gets audited in the FY2027 reports."
+  }
+ }
+}

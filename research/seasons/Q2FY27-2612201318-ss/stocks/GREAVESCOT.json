@@ -1,0 +1,449 @@
+{
+ "ticker": "GREAVESCOT",
+ "name": "Greaves Cotton Ltd",
+ "concall": {
+  "name": "Greaves Cotton Ltd",
+  "sector": "Engines",
+  "quarter": "Q2 FY27",
+  "date": "",
+  "status": "Latest quarter",
+  "takeaways": [
+   {
+    "label": "Revenue surged 44% YoY, Core Business accelerated",
+    "text": "Consolidated revenue hit ₹1,176 crores, with Core Business growth accelerating to 24% YoY in Q2 from 18% in Q1, signaling broad-based momentum."
+   },
+   {
+    "label": "E-two-wheeler unit economics improved dramatically",
+    "text": "Record volumes of 37,000+ units (114% YoY) coincided with a 70% reduction in EBITDA loss per unit to under ₹6,300, putting breakeven within reach \"fairly soon.\""
+   },
+   {
+    "label": "Commodity inflation compressed Core margins",
+    "text": "Core Business EBITDA margin fell to 11.5% from 14.8% YoY as aluminium, iron, copper and PGM costs rose; pricing actions are in motion but the full benefit will not land until Q4 FY27."
+   },
+   {
+    "label": "Portfolio clean-up is largely done",
+    "text": "Management exited farm equipment and several retail businesses, took ₹60 crores in exceptional charges for accelerated depreciation and impairment, and stated \"all the key portfolio decisions... have been addressed.\""
+   }
+  ],
+  "watch": {
+   "label": "What to watch next quarter",
+   "text": "Whether the pricing pass-through begins to lift Core margins in Q3 as guided, the pace of e-2W loss-per-unit reduction, and any concrete update on the GEML IPO timeline."
+  },
+  "sections": [
+   {
+    "title": "E-Two-Wheeler: The Breakeven Inflection",
+    "points": [
+     {
+      "label": "Volume and share both climbing",
+      "text": "37,000+ units sold in Q2 (114% YoY), lifting H1 FY27 market share to 4.8% from 4.1% a year ago; leadership in Bihar (#1, ~18% share) and Tamil Nadu (#2, ~15% share), with a top-3 position in roughly 35% of RTOs served."
+     },
+     {
+      "label": "Unit economics transformed",
+      "text": "Average realization rose ₹5,000 to ~₹93,000 per unit without sacrificing volume; EBITDA loss per unit shrank 70% from ~₹20,000 to under ₹6,300, and EBITDA margin improved from negative ~24% to negative 7% YoY, driven by scale, IoT solutions and higher-margin accessories."
+     },
+     {
+      "label": "Cash burn hit a record low",
+      "text": "per month, and the rights issue infusion of ₹331 crores is expected to fund the business for the next 12–18 months, after which it is expected to generate cash on its own."
+     },
+     {
+      "label": "Capacity is not a constraint",
+      "text": "Current capacity of ~40,000 units per month is running at ~40% utilization and is expected to cover needs for the next couple of years; partner ecosystem expansion is underway to support higher growth rates."
+     },
+     {
+      "label": "Rare-earth-free motor offers cost and performance edge",
+      "text": "An in-house developed ferrite-assisted synchronous reluctance motor eliminates dependence on imported rare-earth minerals from China; deployment begins in two-wheelers \"very soon,\" followed by three-wheelers, and is expected to enhance margins."
+     },
+     {
+      "label": "L5 three-wheeler also at a record",
+      "text": "~2,800 units billed (61% YoY growth), with VAHAN registrations up 74% YoY; network expansion focus is on Northern and Eastern regions where the largest share of EV industry volumes reside."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Vikas Singh",
+      "text": "At these existing volumes in terms of the latest growth month-on-month, we would expect breakeven to happen fairly soon. Not in a position to give you an exact timeline, but we are running ahead of plan and versus whatever we had planned in the past, we should reach breakeven numbers significantly ahead of time."
+     }
+    ]
+   },
+   {
+    "title": "Core Business: Growth Accelerates, Margins Wait",
+    "points": [
+     {
+      "label": "Revenue acceleration is real",
+      "text": "Core Business growth stepped up to 24% YoY in Q2 from 18% in Q1, with Energy Solutions at 36% (vs 21% in Q1), Automotive Engines at 37%, and Excel Controlinkage at 30%."
+     },
+     {
+      "label": "MHP genset strategy is working",
+      "text": "The medium-to-high horsepower portfolio (160–750 kVA) grew 35% in H1, outpacing the 28% overall Energy Solutions growth, with market share increasing as a result; the upper end has been expanded to 625 kVA and 650 kVA."
+     },
+     {
+      "label": "Industrial Solutions grew 9% like-for-like",
+      "text": "Reported revenue was flat YoY only because of the strategic exit from the farm equipment business, which faced intense competition and Chinese import pressure."
+     },
+     {
+      "label": "Excel Controlinkage is now a wholly owned subsidiary",
+      "text": "after the acquisition of the remaining 20% stake; 30% growth this quarter was driven by automation investment and professionalization of product development and business development, with a strategy to move up the value chain toward integrated engineering solutions."
+     },
+     {
+      "label": "Commodity inflation is the margin culprit",
+      "text": "Aluminium, iron, copper and PGM costs compressed Core EBITDA margin to 11.5% from 14.8% YoY; pricing actions have been initiated but the pass-through lag is 4–5 months in Energy and Industrial Solutions (impact expected Q3/Q4) and longer in Automotive (multi-year contracts with indexing, benefit expected Q4 FY27)."
+     },
+     {
+      "label": "H2 margins are expected to improve",
+      "text": "Management reiterated that H2 FY27 margins will be better than H1, and the GREAVES.NEXT steady-state target of 13–15% EBITDA margin remains the mid-to-long-term commitment."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Parag Satpute",
+      "text": "While our growth momentum remains strong, profitability continued to face pressure from rising input costs. The corrective actions we had initiated, started showing results, but continued cost inflation has offset some of these gains."
+     }
+    ]
+   },
+   {
+    "title": "Portfolio Reset & Exceptional Charges",
+    "points": [
+     {
+      "label": "Exceptional charges of ₹60 crores booked in Q2",
+      "text": "₹27 crores from accelerated depreciation and ₹33 crores of exceptional item, including accelerated amortization of intangibles, impairment of brands and goodwill, and a one-off IPO-related expense for GEML."
+     },
+     {
+      "label": "Farm equipment exit is complete",
+      "text": "The business was exited due to intense competition and Chinese import pressure; Industrial Solutions like-for-like growth of 9% reflects the underlying health after this rationalization."
+     },
+     {
+      "label": "Retail business returned to health",
+      "text": "After exiting a number of businesses, the retail segment is once again the cash-generating engine it used to be."
+     },
+     {
+      "label": "Management believes the clean-up is done",
+      "text": "All key portfolio decisions for this stage of the business plan have been addressed, and the focus now shifts to execution and market share growth."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Manish Poddar",
+      "text": "We sincerely believe there's nothing more at this stage for us to do. If there was any, we would have done it right now."
+     }
+    ]
+   },
+   {
+    "title": "New Products & International Expansion",
+    "points": [
+     {
+      "label": "Three new product milestones this quarter",
+      "text": "A 470 cc diesel engine launched for three-wheeler applications, a 750 HP Fire Fighting Engine launched in Industrial Solutions, and 160 cc gasoline engine prototypes unveiled for Industrial Solutions, with channel partners reported as \"very excited.\""
+     },
+     {
+      "label": "Firefighting engines are globally certified",
+      "text": "The product portfolio now carries FM/UL certification, and advanced discussions are underway with multiple global customers; this is expected to be a focus area for exports."
+     },
+     {
+      "label": "Middle East export engine is running",
+      "text": "The first batch of enhanced gensets developed for a key Middle East market was shipped; an entity has been set up in the region with a sales team and service capability being built."
+     },
+     {
+      "label": "Rare-earth-free motor is a strategic differentiator",
+      "text": "Developed in-house, it lowers dependence on Chinese rare-earth minerals, offers a cost advantage and higher performance versus traditional rare-earth motors, and will be deployed across two-wheeler and three-wheeler solutions over the next quarter or two."
+     },
+     {
+      "label": "Data center opportunity is on the radar but early",
+      "text": "Management is building capabilities both internally and through a strategic partnership to have a bigger play, but no confirmed strides have been made yet."
+     }
+    ]
+   },
+   {
+    "title": "GEML IPO & Capital Allocation",
+    "points": [
+     {
+      "label": "No definite IPO timeline",
+      "text": "The IPO committee is constantly scanning markets and the enterprise valuation trajectory; the company is well funded after the ₹331 crore rights issue and will choose the right time."
+     },
+     {
+      "label": "An analyst suggested a spinoff",
+      "text": "might be a better option than an IPO for valuation reasons; management responded that the IPO committee will decide on the how, when, what and how to execute it."
+     },
+     {
+      "label": "Capital allocation discipline remains",
+      "text": "Management continues to evaluate opportunities for partnerships and selective inorganic growth, focused on strategically relevant businesses that complement strengths and offer potential for sustainable returns."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Parag Satpute",
+      "text": "We are very conscious that long-term shareholder value is created not simply through growth, but through quality of the growth and the returns generated on the capital deployed."
+     }
+    ]
+   },
+   {
+    "title": "Guidance & Commitments",
+    "points": [],
+    "table": {
+     "cols": [
+      "Commitment",
+      "Specifics",
+      "Timeline"
+     ],
+     "rows": [
+      [
+       "Core Business EBITDA margin recovery",
+       "H2 FY27 margins better than H1; steady-state target of 13–15%",
+       "H2 FY27 / mid-to-long term"
+      ],
+      [
+       "Commodity price pass-through",
+       "Full company-wide benefit from pricing actions reflected in results",
+       "By Q4 FY27"
+      ],
+      [
+       "E-two-wheeler breakeven",
+       "Breakeven expected \"fairly soon\" and \"significantly ahead of time\" vs prior plans",
+       "No exact date; running ahead of plan"
+      ],
+      [
+       "E-two-wheeler loss per unit",
+       "Trajectory of sharp quarter-on-quarter reduction to continue",
+       "Ongoing, barring force majeure events"
+      ],
+      [
+       "Rare-earth-free motor deployment",
+       "Deployment in two-wheeler portfolio \"very soon\"; three-wheeler to follow",
+       "Next 1–2 quarters"
+      ],
+      [
+       "GEML funding sufficiency",
+       "Rights issue infusion sufficient; no further funding expected",
+       "Next 12–18 months"
+      ],
+      [
+       "Portfolio write-offs/amortizations",
+       "Management believes nothing more remains to be done",
+       "Completed in Q2 FY27"
+      ],
+      [
+       "MHP product range expansion",
+       "Continue doubling down on MHP; expanding high-horsepower range",
+       "Ongoing"
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "catalysts": {
+  "asof": "Dec 2026",
+  "items": [
+   {
+    "title": "Greaves.Next 16–18% growth target",
+    "text": "Management guides to 16–18% CAGR organic growth for the core businesses over the next few years, with M&A on top, backed by ₹500–700 cr of core capex over 4–5 years front-loaded into the first two years. With ₹500+ cr cash, nil debt and an AA- rating, the plan is funded without straining the balance sheet."
+   },
+   {
+    "title": "GEML e-2W volume ramp",
+    "text": "Ampere delivered a record Q2 FY27 with 37,000+ units, +114% YoY, H1 share up to 4.8% from 4.1%, and 160 new dealership LOIs taking the network to 600+. Management is gaining ~1–1.5% share every 3–4 quarters and targets double-digit national share within 4–8 quarters, against 4,80,000 units of Ranipet capacity."
+   },
+   {
+    "title": "GEML loss per unit collapse",
+    "text": "GEML's EBITDA loss per e-2W unit fell 70% in Q2 FY27 to under ₹6,300, with e-2W EBITDA margin improving from -24% to -7% and cash burn at a record low; breakeven is expected \"fairly soon\". Each quarter of improvement directly shrinks the group's biggest loss drag — GEML EBIT losses were ₹187.9 cr in FY26."
+   },
+   {
+    "title": "Energy Solutions and data centres",
+    "text": "Energy revenue grew 36% YoY in Q2 FY27 to ₹229 cr, with the MHP portfolio up 35% in H1 and genset share rising to ~4% from under 3%. Data centre demand potential exceeds ₹15,000 cr, and the company is evaluating entry into 1,000 kVA+ nodes with strategic partners."
+   },
+   {
+    "title": "Aftermarket retail scale-up",
+    "text": "Energy aftermarket grew 35% YoY in FY26, and ~350 retailers were onboarded by Q4 FY26 against a roadmap of 3,000 by FY27 in an asset-light, high-margin model. Portfolio pruning is complete, making Q1 FY27 the first clean quarter with aftermarket margins already improving."
+   },
+   {
+    "title": "Excel full ownership and recovery",
+    "text": "Greaves bought the remaining 20% of Excel Controlinkage in August 2026 for ₹112–113 cr, making it wholly owned; Excel grew 30% YoY in Q2 FY27 with 25%+ EBITDA margins and new Tata Motors international orders. Full capture of a ~₹260 cr revenue, ₹42 cr profit business adds directly to consolidated earnings."
+   },
+   {
+    "title": "Rare-earth-free motor deployment",
+    "text": "An in-house ferrite-assisted synchronous reluctance motor design is registered, with deployment starting in 2-wheelers and new product introductions in Q4 FY27, and it is going to go into 3-wheeler solutions over the next quarter or two. It cuts dependence on Chinese rare earths and carries a cost reduction expected to aid margins."
+   },
+   {
+    "title": "Firefighting and defence exports",
+    "text": "FM/UL-certified firefighting engine exports began in Q1 FY27, a European customer agreement was signed in Q3 FY26, and a 750 HP engine — the industry's highest capacity — launched in Q2 FY27. A defence repowering order was completed in Q1 FY27 with repeat business expected in coming years."
+   },
+   {
+    "title": "EV financing build-out",
+    "text": "Greaves Finance AUM scaled to over ₹521 crore, an increase from ₹445 crore in December, and turned PAT positive in FY26, adding Suzuki, Simple and Ultraviolette as OEM partners. It is already a top 3–4 financier for GEML with the ambition to become its primary financing partner, in a market projected to grow ~53% CAGR through 2030."
+   }
+  ]
+ },
+ "extras": {
+  "asOf": "20 Dec 2026",
+  "result": {
+   "q": "Q2 FY27",
+   "declared": "29 Oct 2026",
+   "cols": [
+    "Q2 FY27",
+    "Q1 FY27",
+    "Q2 FY26",
+    "QoQ",
+    "YoY"
+   ],
+   "rows": [
+    [
+     "Revenue",
+     "1,176",
+     "974",
+     "815",
+     "+20.7%",
+     "+44.2%"
+    ],
+    [
+     "EBITDA",
+     "73",
+     "56",
+     "52",
+     "+30.2%",
+     "+41.4%"
+    ],
+    [
+     "PBT",
+     "-16",
+     "27",
+     "27",
+     "-158.8%",
+     "-159.0%"
+    ],
+    [
+     "PAT",
+     "-30",
+     "6",
+     "6",
+     "-583.9%",
+     "-571.7%"
+    ],
+    [
+     "EBITDA margin",
+     "6.24%",
+     "5.78%",
+     "6.36%",
+     "+46 bps",
+     "-12 bps"
+    ],
+    [
+     "Net margin",
+     "-2.54%",
+     "0.63%",
+     "0.78%",
+     "-317 bps",
+     "-332 bps"
+    ],
+    [
+     "EPS ₹",
+     "0.20",
+     "1.11",
+     "1.12",
+     "-82.0%",
+     "-82.1%"
+    ]
+   ]
+  },
+  "promises": {
+   "counts": {
+    "Delivered": 11,
+    "On track": 10,
+    "Pending": 7,
+    "Partial": 6,
+    "Missed": 3
+   },
+   "items": [
+    {
+     "t": "GEML cash break-even - significantly ahead of plan",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call, Vikas Singh expected the e-two-wheeler cash burn to \"break even fairly soon\", significantly ahead of the previously planned horizon. In Q2 FY27 cash burn was at a record low single digit per month, with EBITDA loss per unit down 70% to less than INR 6,300."
+    },
+    {
+     "t": "International business share expansion",
+     "st": "On track",
+     "txt": "Management committed, per the Q1 FY27 PPT, to expanding beyond India with a focus on increasing the international business share. The share rose from 9% in FY25 to 13% in FY26, and held at 13% in Q1 FY27 and H1 FY27."
+    },
+    {
+     "t": "Energy Solutions to become dominant part of portfolio",
+     "st": "On track",
+     "txt": "Under GREAVES.NEXT, management committed to increasing Energy Solutions' share to make it a dominant part of the portfolio. Energy Solutions revenue was Rs. 742 crores, 28% of core revenue, in FY26, Rs. 203 crores (29%) in Q1 FY27 and Rs. 229 crores (30%) in Q2 FY27."
+    },
+    {
+     "t": "Crest Project completion - less than 1 year from March 2023",
+     "st": "Delivered",
+     "txt": "The FY23 annual report stated the Crest Project (Rs. 16 crore) and Various Projects (Rs. 8.20 crore) would be completed in \"less than 1 year\" as of March 31, 2023. Overdue CWIP had shrunk to Rs. 6.26 crore by March 31, 2026, and the Crest Project was no longer specifically mentioned."
+    },
+    {
+     "t": "GEML Sri Lanka entry - Q3 FY27",
+     "st": "Pending",
+     "txt": "Per the Q2 FY27 PPT, GEML plans entry into Sri Lanka in Q3 FY27. Q2 FY27 commentary noted an international footprint in Nepal and exports to Sri Lanka being evaluated; no Sri Lanka entry is confirmed in the record."
+    },
+    {
+     "t": "Rare-earth-free motor deployment - Q3/Q4 FY27",
+     "st": "Pending",
+     "txt": "At the Q2 FY27 call, management said rare-earth-free motor deployment would begin with the e-two-wheeler portfolio \"very soon\", followed by new product introductions in Q4 FY27. R&D had secured design registration for the motor, with deployment slated from Q3/Q4; it is not yet confirmed as started."
+    },
+    {
+     "t": "No more write-offs or accelerated depreciations",
+     "st": "Pending",
+     "txt": "At the Q2 FY27 call, management stated no more write-offs or accelerated depreciations are expected - \"whatever was to be amortized to accelerated depreciated has been done in Q2... There's nothing more at this stage\". Q2 FY27 exceptional items totalled INR 60.1 crores, including INR 27.3 crores of accelerated depreciation and amortization; no later quarter is available to verify the assurance."
+    },
+    {
+     "t": "Price increase benefits - full effect by Q4 FY27",
+     "st": "Pending",
+     "txt": "At the Q2 FY27 call, the CFO said price increases began in parts of the business in Q2 and would continue through the year, with the full company-wide benefit expected by Q4 FY27. In Q2 FY27 the core business EBITDA margin fell to 11.5% from 14.8% a year ago, with margin improvement \"slower than we had anticipated\"."
+    }
+   ]
+  },
+  "flags": {
+   "intro": "Greaves Cotton’s standalone audit opinions have been unqualified across all years reviewed, and the auditor rotation was a routine tenure completion. Three things deserve attention: a subsidiary wrote off ₹361.8 crore of government subsidy claims and refunded another ₹139.98 crore, over ₹200 crore in loans and equity has been funnelled into loss-making subsidiaries, and audit trail exceptions that first appeared in FY2023-24 have expanded in scope through FY2025-26.",
+   "items": [
+    {
+     "t": "A subsidiary wrote off ₹361.8 crore of subsidy claims and refunded ₹139.98 crore",
+     "lvl": "amber",
+     "txt": "Greaves Electric Mobility Limited (GEML) refunded ₹139.98 crore to the Ministry of Heavy Industries on 27 October 2023 after a notice proposed recovering ₹124.91 crore of demand incentives. On 2 August 2024, GEML undertook not to seek disbursement of subsidy claims from FY2020–FY2023 and wrote off ₹361.8 crore by utilising an existing provision. A separate customs demand of ₹56.44 crore on CKD kit classification remains under appeal, with a pre-deposit of ₹4.27 crore paid."
+    },
+    {
+     "t": "Over ₹200 crore in loans and equity has gone into loss-making subsidiaries",
+     "lvl": "amber",
+     "txt": "In FY2025-26, Greaves Cotton granted unsecured loans of ₹94.70 crore to GEML and ₹44 crore to Greaves Finance Ltd. In FY2024-25, it subscribed to rights issues of ₹50.53 crore in GEML and ₹63 crore in Greaves Finance. A step-down subsidiary, MLR Auto Ltd, had an overdue unsecured loan of ₹42.67 crore from erstwhile Directors as of 31 March 2025, and GEML arranged a ₹30 crore loan to repay it by 20 June 2025."
+    },
+    {
+     "t": "Audit trail and electronic-book-backup exceptions have persisted and expanded",
+     "lvl": "amber",
+     "txt": "The standalone auditor first reported in FY2023-24 that the audit trail was not enabled at the database level to log direct data changes. By FY2025-26, the exceptions covered the backup of electronic books not maintained daily on Indian servers and the audit trail not logging modifications by certain users, and the consolidated auditor reported the same issues across multiple subsidiaries."
+    },
+    {
+     "t": "Exceptional items recur annually and mask operating volatility",
+     "lvl": "amber",
+     "txt": "Exceptional items appeared every year from FY2019-20 through FY2025-26, including net expenses of ₹334.83 crore in FY2023-24. In FY2024-25, GEML wrote off ₹361.93 crore of demand incentive receivables through an existing provision, with no P&L charge. Inventory write-downs rose from ₹8.66 crore to ₹11.49 crore on a consolidated basis in FY2025-26."
+    },
+    {
+     "t": "Operating cash flow has persistently lagged profits",
+     "lvl": "amber",
+     "txt": "Cumulative consolidated CFO of ₹453 crore covered only 27% of cumulative EBITDA of ₹1,688 crore over the ten years to FY26. The Board recommended a dividend of ₹2 per share for FY26 (₹46.58 crore payout) despite consolidated PAT of only ₹35 crore, and paid the same dividend in FY25 when consolidated PAT was a loss of ₹6.28 crore and CFO was negative ₹22.52 crore."
+    },
+    {
+     "t": "Goodwill of ₹211.82 crore remains unimpaired despite loss-making subsidiaries",
+     "lvl": "amber",
+     "txt": "No impairment was identified on goodwill in FY23, FY24, FY25, or FY26, and sensitivity analysis found no probable scenario where recoverable amount would fall below carrying amount. The Electric Mobility segment reported negative PBIT margins of -34.55% in FY24, -34.29% in FY25, and -23.15% in FY26. In FY26, the Group recognised impairment of ₹3.51 crore on a smaller project and provided ₹12.47 crore against prepayments."
+    },
+    {
+     "t": "The group is anchored by a loss-making EV subsidiary being prepared for a dilutive IPO",
+     "lvl": "yellow",
+     "txt": "GEML reported a loss of ₹272.82 crore in FY26, deepening from ₹174.11 crore in FY25. Shareholders approved dilution of Greaves Cotton’s stake to 50% or below on 23 March 2025, and GEML filed a DRHP with SEBI on 23 December 2024. Meanwhile, the parent increased its stake in profitable Excel Controlinkage from 60% to 80% and injected ₹63 crore into loss-making Greaves Finance."
+    },
+    {
+     "t": "Auditor rotation was a routine tenure completion with no resignations",
+     "lvl": "green",
+     "txt": "Deloitte Haskins & Sells LLP completed its maximum two-term tenure and was replaced by Price Waterhouse Chartered Accountants LLP at the 106th AGM, with 99.99% of votes in favour. The CARO report confirms no statutory auditor resigned during FY2023-24 and FY2024-25."
+    }
+   ],
+   "watch": [
+    "GEML IPO. SEBI approval and launch of the IPO, which may reduce Greaves Cotton’s shareholding to 50% or below, as enabled by the shareholder resolution of 23 March 2025.",
+    "GEML loan repayment. Repayment of the ₹94.70 crore loan granted to GEML in FY2025-26, due within 12 months from the date of grant.",
+    "Customs demand. Resolution of the ₹56.44 crore customs demand on GEML, where an appeal was filed before the Appellate Tribunal on 15 May 2024.",
+    "Audit trail exceptions. Whether the audit trail and electronic-book-backup exceptions are resolved or recur in the FY2026-27 audit report."
+   ],
+   "bottom": "This is a disclosed and audited record with a clean standalone audit history and a routine auditor rotation. The risk sits in the electric-mobility subsidiary: it has written off ₹361.8 crore of subsidy claims, refunded ₹139.98 crore to the government, and continues to absorb parent loans and equity while preparing for an IPO that will dilute the parent’s stake. Watch the GEML IPO, the customs appeal, and whether the audit trail exceptions recur."
+  }
+ }
+}

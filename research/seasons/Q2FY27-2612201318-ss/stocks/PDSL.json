@@ -1,0 +1,438 @@
+{
+ "ticker": "PDSL",
+ "name": "PDS Ltd",
+ "concall": {
+  "name": "PDS Ltd",
+  "sector": "Services Others",
+  "quarter": "Q2 FY27",
+  "date": "",
+  "status": "Latest quarter",
+  "takeaways": [
+   {
+    "label": "Record revenue, cautious tone",
+    "text": "Q2 FY27 was the highest quarterly revenue in PDS history, yet management kept its cautious stance, citing a tough environment and the need to stay stringent on execution."
+   },
+   {
+    "label": "Americas is the growth engine",
+    "text": "The region grew 54% YoY as years of investment converted trial orders into meaningful volumes; 7 of the top 10 U.S. retailers have now opened accounts."
+   },
+   {
+    "label": "A landmark Sourcing-as-a-Service win",
+    "text": "A 5-year contract to manage $550 mn per year in sourcing volume for a large French retailer opens a new market and a new tier of client relationships."
+   },
+   {
+    "label": "Margins held, costs front-loaded",
+    "text": "Gross margin held at 20% despite cost pressures, but employee expenses jumped 17% QoQ because annual increments and incentives were preponed from Q3 to Q2."
+   }
+  ],
+  "watch": {
+   "label": "What to watch next quarter",
+   "text": "Whether the French retailer contract ramps smoothly, whether Ted Baker reaches a resolution within FY27, and whether the Q2 employee-cost bump truly settles down in Q3."
+  },
+  "sections": [
+   {
+    "title": "The Americas Build-Out",
+    "points": [
+     {
+      "label": "Investment phase is paying off",
+      "text": "The Americas grew 54% in Q2 and 44% in H1, the result of a 2–3 year effort to build a franchise; most key accounts targeted are now open and customers are moving beyond trial orders to meaningful volumes."
+     },
+     {
+      "label": "Broad-based, not single-account",
+      "text": "Growth is distributed: Krayons grew 21%, Zamira grew 86% (U.S. sales from $11.5M to $21.4M), PDS Asia Star grew 47%; Michael Yee helps open new doors and win Sourcing-as-a-Service contracts but is not the sole driver."
+     },
+     {
+      "label": "Top-10 retailer penetration",
+      "text": "7 of the top 10 U.S. retailers have opened accounts, including Kohl’s, Fashion Nova, Walmart, Target, and CVS."
+     },
+     {
+      "label": "Long-term scale ambition",
+      "text": "Management believes the U.S. could be 40–50% of PDS business in the next 4–5 years, though scaling each account takes 2–3 years; traction is strong as large retailers restructure and turn to third parties."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Pallak Seth",
+      "text": "The nimbleness and agility of the business model that whenever there's any disruption, it causes an opportunity for us. When things are stable, then it's like people stay where they are. But whenever there is distress, there's disruption, there's a flight to safety, a flight to risk diversification. So it helps our business to actually grow and thrive."
+     }
+    ]
+   },
+   {
+    "title": "Sourcing-as-a-Service & Order Book",
+    "points": [
+     {
+      "label": "French retailer landmark win",
+      "text": "A 5-year contract managing ~$550 mn in Sourcing-as-a-Service volume per year, commissioned just now; PDS is taking on sourcing for the second-largest retailer in France, a market where it previously had almost no business, and expects this to open doors with the next 10 retailers."
+     },
+     {
+      "label": "Order book visibility",
+      "text": "The order book stood at ₹5,670 crores as of October, up 13% YoY, providing visibility into Q3; management’s endeavor is not to let the order book go down in terms of buildup."
+     },
+     {
+      "label": "U.S. Sourcing-as-a-Service contract",
+      "text": "A separate Sourcing-as-a-Service contract from a U.S. customer was secured earlier in the financial year."
+     }
+    ]
+   },
+   {
+    "title": "Ted Baker: The Unresolved Drag",
+    "points": [
+     {
+      "label": "Revenue up, losses down, but not enough",
+      "text": "H1 FY27 revenue grew ~30% YoY and losses narrowed from ₹30 crores to ~₹11 crores, but management is not happy; cost structures warrant much more revenue than present levels."
+     },
+     {
+      "label": "Structural damage from partner losses",
+      "text": "The loss of retail franchisee partners in the U.K. (administration) and U.S. eliminated a large part of agency income that was previously expected, undermining the path to breakeven."
+     },
+     {
+      "label": "Gross margin volatility",
+      "text": "H1 gross margins improved to ~22% from 18% in H1 FY26, but declined sharply QoQ from 30% in Q1 to 22% in Q2."
+     },
+     {
+      "label": "Resolution timeline",
+      "text": "Management is exploring options with ABG support, including a strategic tie-up or partnership with third parties; if that does not fructify, further cost rationalization including relocation from Central London is on the table. Action is to be taken within FY27, and fixing it for next year is a high priority."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Pallak Seth",
+      "text": "Ted Baker New Lobster operation is one of the most challenging operations in PDS.... we'll have to take some action within this financial year and come to a solution that is workable for ABG and PDS, both as businesses.... this is one of the high priorities of the management at this stage."
+     }
+    ]
+   },
+   {
+    "title": "Manufacturing: Margin Reset Underway",
+    "points": [
+     {
+      "label": "Revenue flat, margins compressed",
+      "text": "H1 FY27 manufacturing revenue was almost flat YoY, and margins fell from ~8% to 2.8% this quarter; a change of management 2–3 quarters back caused loss of momentum during stabilization, and customer caution on Bangladesh order allocation added pressure."
+     },
+     {
+      "label": "Knit Gallery upgrade",
+      "text": "The India-based Knit Gallery is growing and profitable; management is shifting average selling price from $1.00–$1.20 to $1.50 by moving from value to value-plus/fashion customers, with good customer response so far."
+     },
+     {
+      "label": "Bangladesh partnership",
+      "text": "A July 2026 partnership with Indonesia’s Busana Group aims to bring high-earning-per-minute orders (HUGO BOSS, PVH, Uniqlo, Lululemon) and worker skill upgradation to the Bangladesh factory, which is currently flat but compliant and well-placed on compliance."
+     },
+     {
+      "label": "Recovery expectation",
+      "text": "Next few quarters are looking good; Knit Gallery growth is expected to drive overall Manufacturing segment growth, and the combined initiatives should bring manufacturing back to target profit margins."
+     }
+    ]
+   },
+   {
+    "title": "Costs, Cash Flow & Balance Sheet",
+    "points": [
+     {
+      "label": "Employee cost front-loaded",
+      "text": "Employee expenses rose 17% QoQ because annual increments and incentive payouts were preponed from October (Q3) to July (Q2); H1 employee expenses were up 17% YoY, including around 9% impact from forex movement due to the globally distributed workforce."
+     },
+     {
+      "label": "Employee cost outlook",
+      "text": "Management expects the Q2 bump to settle down in Q3 and aims to contain FY27 employee cost not to grow beyond FY26 levels, with some savings expected; overall increase not more than 5% to 7%."
+     },
+     {
+      "label": "Other expenses elevated",
+      "text": "Other expenses rose 33% QoQ driven by semi-variable costs (license and marketing fees) in line with top-line growth, costs of onboarding new SaaS businesses, and higher freight expenses from increased DDP and LDP business to the U.S. market; management sees potential for gradual reduction as operating leverage increases."
+     },
+     {
+      "label": "Net cash positive milestone",
+      "text": "PDS transitioned from a net debt position of ₹105 crores at March end to a net cash position of ₹154 crores at September end, reflecting progress in cash generation, working capital discipline, and capital efficiency."
+     },
+     {
+      "label": "Debt reduction",
+      "text": "One long-term facility of ₹35 crores was prepaid at the stand-alone India level in Q2; management is exploring prepayment of other long-term facilities and expects finance costs to come down in Q3 and Q4."
+     },
+     {
+      "label": "Minority interest elevated",
+      "text": "Minority interest was around 39% of PAT vs a historical 20% to 25%, driven by Ted Baker losses absorbed 100% by the platform, subdued manufacturing performance (mostly platform-owned), and North America and other new initiatives largely routed through the platform; management expects a gradual reversal to about 25% over 2–3 quarters."
+     }
+    ]
+   },
+   {
+    "title": "Portfolio Rationalization & New Initiatives",
+    "points": [
+     {
+      "label": "Investment spend declining",
+      "text": "H1 investment in new verticals was ₹34 crores vs ₹72 crores last year, a 53% reduction; management is on track toward a FY27 target of ~₹80 crores, down from ₹168 crores in FY24–25."
+     },
+     {
+      "label": "Businesses merged or exited",
+      "text": "DBS Lifestyle was divested, and Design Arc was internally merged into Poeticgem, as management merged or exited businesses where the path to scale and profitability was less clearly defined."
+     },
+     {
+      "label": "China subsidiary productivity",
+      "text": "The China subsidiary experienced a manyfold increase in turnover with almost the same team by leveraging cost-effective AI tools."
+     },
+     {
+      "label": "New initiatives run rate",
+      "text": "The annualized run rate of ~₹70 crores has headroom to come down toward a ₹40–50 crores maintainable level; Q3/Q4 new business expenses are not expected to go up beyond normal course, except for the newly commissioned French retailer Sourcing-as-a-Service contract."
+     }
+    ]
+   },
+   {
+    "title": "Guidance & Commitments",
+    "points": [],
+    "table": {
+     "cols": [
+      "Commitment",
+      "Specifics",
+      "Timeline"
+     ],
+     "rows": [
+      [
+       "Revenue growth",
+       "Aim to stay as close as possible to maintainable mid-teens growth",
+       "Ongoing"
+      ],
+      [
+       "EBITDA margin expansion",
+       "At least 50–70 bps improvement per year",
+       "Annual, near-term"
+      ],
+      [
+       "PAT margin expansion",
+       "Slightly more improvement than EBITDA margin; intermediate goal of closer to 3% PAT",
+       "2–3 years"
+      ],
+      [
+       "Employee cost containment",
+       "Contain FY27 employee cost not to grow beyond FY26 levels; overall increase not more than 5–7%",
+       "FY27"
+      ],
+      [
+       "Ted Baker resolution",
+       "Take action to reduce losses, sell, or restructure the business",
+       "Within FY27"
+      ],
+      [
+       "Minority interest normalization",
+       "Gradually inch back to ~25% from current ~39%",
+       "2–3 quarters"
+      ],
+      [
+       "Manufacturing profitability",
+       "Initiatives to bring manufacturing back to target profit margins",
+       "Next few quarters"
+      ],
+      [
+       "New initiatives investment",
+       "Bring annualized run rate down toward ₹40–50 crores from ~₹70 crores",
+       "No fixed date"
+      ],
+      [
+       "U.S. business scale",
+       "Reach 40–50% of PDS business",
+       "4–5 years"
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "catalysts": {
+  "asof": "Nov 2026",
+  "items": [
+   {
+    "title": "French retailer SaaS contract",
+    "text": "PDS signed a 5-year sourcing-as-a-service deal with France's second largest apparel retailer covering almost $550 million of annual sourcing volume, commissioned as of Q2 FY27, with year-one revenue of ~₹2,000 crores — none of it yet in H1 FY27 GMV of ₹11,366 crores. At the model's ~25% PBT-to-revenue economics and zero working capital, this alone adds meaningful profit from Q3 FY27, with a $330 million annual mandate pipeline from Q1 FY27 wins on top."
+   },
+   {
+    "title": "US account scale-up",
+    "text": "7 of the top 10 US retailers have opened PDS accounts (Walmart, Target, Kohl's, T.J. Maxx among them), and the US turned PBT-positive in Q4 FY26 with FY27 order book up ~30%. Americas revenue grew 54% YoY in Q2 FY27 to 23% of group sales, and the ~2-year account-to-volume cycle means Walmart ($20mn H1) and peers compound into FY28 without new capacity or much incremental cost."
+   },
+   {
+    "title": "New vertical investment reduction",
+    "text": "PDS cut new-vertical investment 53% YoY to ₹34 crores in H1 FY27 against a full-year target of ~₹80 crores and a recurring run-rate of ₹40–50 crores, with no new verticals planned for the next 12 months and DBS Lifestyle divested in August 2026. Every rupee not spent drops toward the 28% ROCE-ex-new-verticals gap versus the reported 22%, directly lifting group ROCE and free cash flow."
+   },
+   {
+    "title": "Europe account additions",
+    "text": "Europe grew 26% YoY in H1 FY27 to 34% of revenue, driven by a scaling Mango account in Spain, onboarding of Eastern European retailer CCC in Poland, and UK wallet-share gains with Primark, Tesco, Next and Sainsbury's. The Techno vertical, which lost ~$70 million of Gerry Weber business, already replaced the revenue within 12 months and is recouping 60–70% of the lost profit in FY26-27."
+   },
+   {
+    "title": "Busana manufacturing partnership",
+    "text": "PDS signed a strategic partnership in July 2026 with Indonesia's Busana Apparel Group (revenues over $500 million, customers including Hugo Boss, PVH, Uniqlo and Lululemon) to lift its factories from ~6.5% EBIT margin value-retail work toward fashion customers. Higher earning-per-minute orders should flow to the Bangladesh plants and the manufacturing segment, which is already profitable at ₹1,034 crores revenue with ~5.5% EBIT in FY26."
+   },
+   {
+    "title": "Ted Baker resolution",
+    "text": "Ted Baker losses narrowed to ~₹11 crores in H1 FY27 from ~₹30 crores, with ABG contributing $2–2.5 million monthly and a fix, restructure or sale decision expected within FY27. Management is exploring a strategic tie-up or retail franchise partner, so even partial break-even removes the last sizable drag from group PAT."
+   },
+   {
+    "title": "Procurement savings ramp",
+    "text": "The BCG-led PULSE programme targets ₹40–50 crores of annual savings in procurement plus a similar amount in opex, and management said it is well on track as of Q4 FY26, with the FY26 tranche's full benefit not yet captured in Q3. As the AI-led bidding platform becomes the default sourcing method across raw-material spend, the benefit should show up incrementally in the group's ~3.3% OPM."
+   },
+   {
+    "title": "UK-India FTA shift",
+    "text": "The UK-India FTA cuts the ~8–12% tariff on Indian apparel exports to the UK, and PDS's largest UK/Ireland customer is already deeply engaged on shifting supply, with Knit Gallery's 4 crore+ piece Tirupur capacity positioned for the move. This converts a policy change into immediate volume for India manufacturing, where PDS is an early mover ahead of FTA-led demand shifts."
+   }
+  ]
+ },
+ "extras": {
+  "asOf": "29 Nov 2026",
+  "result": {
+   "q": "Q2 FY27",
+   "declared": "05 Nov 2026",
+   "cols": [
+    "Q2 FY27",
+    "Q1 FY27",
+    "Q2 FY26",
+    "QoQ",
+    "YoY"
+   ],
+   "rows": [
+    [
+     "Revenue",
+     "4,432",
+     "3,444",
+     "3,419",
+     "+28.7%",
+     "+29.6%"
+    ],
+    [
+     "EBITDA",
+     "153",
+     "96",
+     "103",
+     "+59.3%",
+     "+48.7%"
+    ],
+    [
+     "PBT",
+     "84",
+     "34",
+     "56",
+     "+144.7%",
+     "+50.0%"
+    ],
+    [
+     "PAT",
+     "70",
+     "29",
+     "48",
+     "+144.4%",
+     "+44.2%"
+    ],
+    [
+     "EBITDA margin",
+     "3.45%",
+     "2.79%",
+     "3.01%",
+     "+66 bps",
+     "+44 bps"
+    ],
+    [
+     "Net margin",
+     "1.58%",
+     "0.83%",
+     "1.42%",
+     "+75 bps",
+     "+16 bps"
+    ],
+    [
+     "EPS ₹",
+     "3.01",
+     "1.33",
+     "2.13",
+     "+126.3%",
+     "+41.3%"
+    ]
+   ]
+  },
+  "promises": {
+   "counts": {
+    "Delivered": 11,
+    "On track": 6,
+    "Pending": 4,
+    "Partial": 10,
+    "Missed": 18
+   },
+   "items": [
+    {
+     "t": "Employee cost growth — no more than 5–7% in FY27",
+     "st": "Pending",
+     "txt": "At the Q2 FY27 call (Sep 2026), Sadik Sunasara said PDS aims not to grow employee costs beyond 5–7% in FY27. H1 FY27 employee expenses rose 17% YoY, including ~9% forex impact; the CFO noted savings depend on how Q3 and Q4 pan out, so the full-year outcome is not yet settled."
+    },
+    {
+     "t": "Ted Baker/ABG — restructuring conclusion in 4–6 weeks",
+     "st": "Missed",
+     "txt": "At the Q4 FY26 call, management expected conclusion on restructuring discussions with ABG in the next four to six weeks. Q1 FY27 showed active engagement on resolution, and by Q2 FY27 action was deferred to within FY27 — no conclusion within the 4–6 week window appears in our record."
+    },
+    {
+     "t": "Techno — recoup 60–70% of Gerry Weber profit loss within FY26–27",
+     "st": "On track",
+     "txt": "At the Q3 FY26 call, management expected Techno to recoup at least 60–70% of the profit lost from Gerry Weber within FY26–27. Techno Design swung from a ~$0.7 million H1 FY26 loss to ~$1.5 million H2 FY26 profit, but H1 FY27 showed revenue of $33.2 million, -13.3%, with PBT of -$1.9 million — recoupment still in progress."
+    },
+    {
+     "t": "Sourcing-as-a-service — French retailer contract, $300–400 million GMV in 2 years",
+     "st": "On track",
+     "txt": "At the Q1 FY27 call, Pallak Seth stated the French retailer sourcing-as-a-service contract has the option to reach $300–400 million GMV within the next 2 years; by Q2 FY27 it was framed as a 5-year contract managing almost $550 million of volume a year. H1 FY27 GMV of ₹11,366 cr includes no meaningful contribution from the ~₹2,000 cr year-one French retailer order — the contract is signed and ramping."
+    },
+    {
+     "t": "Ted Baker — FY27 PBT loss not to exceed $2–3 million",
+     "st": "On track",
+     "txt": "At the Q1 FY27 call, management stated Ted Baker full-year FY27 PBT loss \"should not exceed more than $2–$3 million\"; at Q2 FY27 action to fix the business was pledged within FY27. The H1 FY27 loss was reduced to close to ₹11 cr from ₹30 cr a year earlier, with Q1 FY27 PBT loss around $2 million — consistent with the full-year ceiling."
+    },
+    {
+     "t": "New-vertical investment — down to ~₹80 cr in FY27",
+     "st": "On track",
+     "txt": "At the Q4 FY26 call, management guided new-vertical investment down to about ₹80 cr in FY27, confirmed at Q1 FY27 and reiterated at Q2 FY27 with ₹34 cr spent in H1. H1 FY27 investment of ₹34 cr vs ₹72 cr in H1 FY26 is a 53% reduction, tracking the ~₹80 cr full-year target."
+    },
+    {
+     "t": "FY27 EBITDA margin — 50–75 bps improvement",
+     "st": "On track",
+     "txt": "At the Q4 FY26 call, management targeted EBITDA margin improvement of 50–75 bps in FY27, reiterated at Q2 FY27 as at least 50–70 bps every year. H1 FY27 EBITDA margin of 3.2% was up 77 bps YoY, already exceeding the target."
+    },
+    {
+     "t": "FY27 revenue growth — mid-single-digit (original), 10–15% visibility",
+     "st": "On track",
+     "txt": "At the Q4 FY26 call, management guided FY27 mid-single-digit revenue growth with close to 10%+ profit growth, after 10–15% visibility was flagged at Q3 FY26; at Q2 FY27 management declined to give a specific range, citing caution. H1 FY27 revenue of ₹7,876 cr grew 23% YoY, far above the mid-single-digit target."
+    }
+   ]
+  },
+  "flags": {
+   "intro": "PDS Ltd’s record is a study in scale and opacity: seven years of unqualified audit opinions sit alongside a ₹781 crore operating cash inflow that management has not reconciled, an audit trail that has been missing at the database level for the holding company since FY2024, and a FEMA round-tripping contravention compounded by the RBI in August 2025. The group runs through over 140 entities, goodwill is rising through acquisitions while impairment charges fall on a single loss-making vertical, and the promoter family controls the board while drawing all remuneration from subsidiaries.",
+   "items": [
+    {
+     "t": "Operating cash flow swung from negative ₹37 crore to ₹781 crore with no reconciliation",
+     "lvl": "amber",
+     "txt": "Consolidated cash from operations moved from an outflow of ₹36.55 crore in FY25 to an inflow of ₹781 crore in FY26, while consolidated profit after tax fell from ₹241 crore to ₹178 crore. Management provided no reconciliation for the 4.40× gap between cash flow and profit in the Q4 FY26 earnings call. Over the same four years, consolidated ROCE halved from 24.25% in FY23 to 11.59% in FY26."
+    },
+    {
+     "t": "Audit trail not enabled at the database level for the holding company and multiple subsidiaries from FY2024 onward",
+     "lvl": "amber",
+     "txt": "The accounting software’s audit trail feature was not switched on at the database level for the holding company in FY2024, FY2025, and FY2026. In FY2026, 110 subsidiaries with assets of ₹8,973.83 crore and revenues of ₹7,428.42 crore were audited by other firms, and 8 subsidiaries with assets of ₹45.87 crore were unaudited and certified by management. The standalone and consolidated audit opinions remained unqualified across all seven years."
+    },
+    {
+     "t": "Goodwill and investment carrying values are rising through acquisitions while impairment charges remain concentrated in the loss-making DBS Lifestyle vertical",
+     "lvl": "amber",
+     "txt": "Consolidated goodwill rose by ₹91 crore in FY26, driven by the acquisitions of Knit Gallery and GSCL. A one-time impairment charge of ~₹14 crore was taken on the DBS Lifestyle investment at the standalone level in FY26. The standalone auditor had flagged the DBS Lifestyle investment, carried at ₹21 crore, as a Key Audit Matter in FY24 because the subsidiary had incurred losses and its carrying value exceeded net worth."
+    },
+    {
+     "t": "Recurring procedural non-compliances with SEBI Listing Regulations have drawn exchange notices and penalties across multiple years, while a FEMA contravention for round-tripping was compounded by RBI in FY26",
+     "lvl": "amber",
+     "txt": "The RBI compounded a contravention of FEMA Regulation 5(1) involving a multi-layered investment structure that resulted in non-permitted round-tripping across multiple tranches between July 2016 and July 2019, via order dated August 28, 2025, upon payment of a compounding fee of ₹5,24,000. In FY2024-25, NSE and BSE each imposed a penalty of ₹5,900 for a ~16-minute delay in filing the half-yearly Related Party Transaction disclosure. In FY2023-24, BSE and NSE each fined the company ₹1,70,000 for a delay in filling a casual vacancy of an Independent Woman Director."
+    },
+    {
+     "t": "Mark-to-market gains and deferred tax assets boost reported profit",
+     "lvl": "yellow",
+     "txt": "Other income nearly doubled to ₹99.7 crore in FY2026, driven by ₹32.25 crore of non-cash mark-to-market gains on venture investments carried at fair value through profit or loss. The Group recognised a deferred tax asset of 32.91 crore in FY2026 on unused tax losses of 127.92 crore in overseas locations, carried forward indefinitely. A Pillar Two top-up tax expense of 27.8 crore was booked for operations in UAE and Hong Kong where effective rates are below 15%."
+    },
+    {
+     "t": "The group operates through a sprawling, high-churn web of over 140 entities, with continuous acquisitions, divestitures, and NCI trades generating persistent losses adjusted through equity",
+     "lvl": "yellow",
+     "txt": "The consolidated group comprised 142 components as of FY2024-25, up from 127 subsidiaries in FY2023-24 and 107 in FY2022-23. In FY2025-26, the group acquired additional stakes in 11 entities and divested stakes in 4 entities, with resulting net gains and losses adjusted directly in equity. The group acquired 60% of GSC Link Ltd on July 1, 2025, for 10.85 crore; the entity contributed a loss of 5.3 crore since acquisition."
+    }
+   ],
+   "watch": [
+    "Independent Director re-appointment vote. Shareholder vote on the re-appointment of Mr. Robert Sinclair and Mr. Nishant Parikh as Independent Directors at the 15th AGM, notice dated July 7, 2026.",
+    "Goodwill impairment testing. Next annual impairment test of consolidated goodwill as at 31 March 2027, particularly for CGUs containing the GSC Link acquisition which contributed a loss of 5.3 crore since acquisition in FY26.",
+    "DBS Lifestyle loan maturity. Maturity of loans to DBS Lifestyle India Private Limited and NexStyle Apparel Manufacturing Limited on March 31, 2027, and any further impairment on the DBS Lifestyle loan.",
+    "Deferred tax asset recovery. Recovery of the deferred tax asset of 32.91 crore recognised on unused tax losses of 127.92 crore in overseas subsidiaries as of FY2025-26.",
+    "Stamp-duty writ petition. Resolution of W.P.(C) No. 7509/2015 pending before the Delhi High Court, with no scheduled hearing date as of the FY2025-26 Annual Report."
+   ],
+   "bottom": "This is a disclosed and audited record where the audit trail has been absent at the database level for three years running, and the opacity sits in three places: a cash-flow swing management has not explained, an audit trail that has been absent at the database level for three years running, and a sprawling entity structure where losses are absorbed through equity rather than the income statement. Read the cash-flow reconciliation and the goodwill impairment assumptions with that in mind, and watch whether the DBS Lifestyle loans are repaid or impaired further by March 2027."
+  }
+ }
+}

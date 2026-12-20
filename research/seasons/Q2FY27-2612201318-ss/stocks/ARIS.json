@@ -1,0 +1,438 @@
+{
+ "ticker": "ARIS",
+ "name": "Arisinfra Solutions Ltd",
+ "concall": {
+  "name": "Arisinfra Solutions Ltd",
+  "sector": "Trading",
+  "quarter": "Q2 FY27",
+  "date": "",
+  "status": "Latest quarter",
+  "takeaways": [
+   {
+    "label": "Strong quarter, mix shift driving margin expansion",
+    "text": "Revenue grew 28% YoY to INR 308 crores, with EBITDA margin expanding 220 bps to 11.6% as higher-margin contract manufacturing and DaaS scaled to 66% of revenue."
+   },
+   {
+    "label": "Asset-light capacity engine is working",
+    "text": "Partner manufacturing capacity expanded from 0.91 to 1.17 crore tons in H1 while vendor deposits fell by INR 13 crores, demonstrating capital-efficient growth through non-fund-based support structures."
+   },
+   {
+    "label": "DaaS portfolio doubled, with disciplined project selection",
+    "text": "GDV under execution more than doubled to INR 2,750+ crores across 15 active projects; management emphasized it is picking and choosing projects, with 45–50% in quick-turn plotted development to manage cycle risk."
+   },
+   {
+    "label": "Working capital transformation is material",
+    "text": "Net working capital days improved to 54 days from 84 days YoY, with operating cash flow at 91% of EBITDA; management expects steady-state working capital of 60–70 days as growth accelerates."
+   }
+  ],
+  "watch": {
+   "label": "What to watch next quarter",
+   "text": "Whether H2 delivers the remainder of the 35–40% full-year growth guidance, the pace of vendor deposit conversion from fund-based to non-fund-based structures, and any capacity addition announcements from existing partners."
+  },
+  "sections": [
+   {
+    "title": "Business Mix Shift & Margin Expansion",
+    "points": [
+     {
+      "label": "Mix shift accelerating",
+      "text": "Contract manufacturing and DaaS together contributed 66% of Q2 revenue vs 53% in Q2 FY26, and 64% of H1 revenue with ~92% of segment EBITDA, demonstrating the deliberate pivot away from lower-value trading toward higher-margin businesses."
+     },
+     {
+      "label": "Contract manufacturing scale",
+      "text": "H1 FY27 revenue grew 72% YoY to INR 329 crores, reaching 55% of total H1 revenue; EBITDA margin of approximately 10.5% is expected to sustain and possibly improve as utilization rises and economies of scale kick in."
+     },
+     {
+      "label": "DaaS revenue model",
+      "text": "Gross fees typically 10–14% on GDV, recognized through a combination of fixed time-based fees, percentage on sales achieved, and construction milestones; projects range from 6 to 30 months to fully exit the pipeline."
+     },
+     {
+      "label": "Margin trajectory",
+      "text": "Q2 EBITDA margin of 11.6% was driven by the mix shift; management guided 11.5–12% for FY27 and 12–13% by FY30, with contract manufacturing and DaaS anticipated to reach close to 75% of sales."
+     },
+     {
+      "label": "Seasonal resilience",
+      "text": "Q2 delivered growth in revenue, profitability, and margins on both sequential and YoY basis despite the seasonal moderation typically associated with the monsoon period."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Srinivasan Gopalan",
+      "text": "See, it's a huge market. We have not even scratched the surface."
+     }
+    ]
+   },
+   {
+    "title": "Capacity Expansion & Vendor Deposit Strategy",
+    "points": [
+     {
+      "label": "Capacity grew without capital strain",
+      "text": "Partner manufacturing capacity expanded from 0.91 to 1.17 crore tons during H1, covering aggregates, RMC, and asphalt across 4 markets with 11 partners, while total vendor deposits fell from about INR 200 crores to about INR 162 crores."
+     },
+     {
+      "label": "Non-fund-based conversion underway",
+      "text": "The company is converting fund-based deposits to non-fund-based arrangements by placing FDs with banks, allowing partners to borrow against those FDs; this reduces open-risk deposits while earning interest on the FDs, converting deposits into earning assets."
+     },
+     {
+      "label": "Capacity utilization headroom",
+      "text": "Current utilization at 42–45% provides good headroom for at least 6–9 months without needing to increase capacity; based on newly secured capacity, headroom extends to 1–2 years, as confirmed by management."
+     },
+     {
+      "label": "No minimum offtake guarantees",
+      "text": "Management will not use minimum offtake guarantees with partners; incremental capacity will come from existing partners, not just one but all of them."
+     },
+     {
+      "label": "Capacity runs ahead of demand",
+      "text": "The company intends to keep capacity ahead of demand, with many conversations happening to increase capacity in the next few quarters; however, management declined to guide on absolute capacity increase numbers."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Ronak Morbia",
+      "text": "We convert the deposits, we convert the open list deposits into earning assets because now we earn interest on the FDs as well."
+     }
+    ]
+   },
+   {
+    "title": "DaaS Portfolio & Project Selection Discipline",
+    "points": [
+     {
+      "label": "Portfolio doubled in H1",
+      "text": "GDV under execution more than doubled to INR 2,750+ crores, with active projects increasing from 10 to 15; DaaS projects also create demand for materials and contract manufacturing, strengthening the wider ecosystem."
+     },
+     {
+      "label": "Project mix managed for cycle resilience",
+      "text": "Plotted development represents 45–50% of the portfolio with quick execution and less cyclicality; apartments are limited to 10–14 storey towers with 13–18 month turnaround; commercial real estate at ~20% often involves projects picked up halfway to complete and provide liquidity."
+     },
+     {
+      "label": "No capital invested in DaaS",
+      "text": "The model is a pure service-fee arrangement; the company arranges finance from various sources and does not invest any capital, contrary to an analyst's recollection of earlier presentations."
+     },
+     {
+      "label": "Selective project intake",
+      "text": "A dedicated team evaluates which projects to take; until DaaS turnover reaches INR 1,000 crores, the company has a long leeway to be very cautious, taking short-term projects to minimize cycle impact."
+     },
+     {
+      "label": "Technology deployment",
+      "text": "A predictive tool called PHI (Project Health Index) has been deployed as a beta version with a few customers, preempting project position vs budgets to flag yellow, orange, or red zones for time, cost, and profitability."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Srinivasan Gopalan",
+      "text": "Entering into a real estate is very easy. Exiting is what you need to see when you really enter into it. And we have been extremely careful as far as these are concerned."
+     }
+    ]
+   },
+   {
+    "title": "Working Capital & Cash Flow",
+    "points": [
+     {
+      "label": "Working capital transformation",
+      "text": "Net working capital days improved to 54 days from 84 days compared to last September, driven by better payables while receivables remained almost flat; operating cash flow for H1 27 stood at INR 60 crores, or 91% of EBITDA."
+     },
+     {
+      "label": "Steady-state expectation",
+      "text": "Management expects normalized working capital to settle between 60–70 days at steady state with faster growth."
+     },
+     {
+      "label": "Growth funding",
+      "text": "Primary funding need will be material purchases, funded through working capital lines and internal approvals; approximately INR 290–300 crores total requirement is needed to reach the given growth guidance, and no new equity raise is needed for it."
+     },
+     {
+      "label": "No new investments planned",
+      "text": "Beyond the INR 60 crores already invested this year, no new investments are planned in the next financial year."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Ronak Morbia",
+      "text": "The number one thing that can be uncertain and that needs to be planned for is the working capital and the cash flow."
+     }
+    ]
+   },
+   {
+    "title": "Demand Environment & Growth Drivers",
+    "points": [
+     {
+      "label": "Infra demand tailwind",
+      "text": "Management views infrastructure development as the backbone of the country, with current market share not even at 1%; demand for materials is only expected to improve."
+     },
+     {
+      "label": "Contract manufacturing growth path",
+      "text": "Growth will come from both increasing wallet share with existing customers and adding new customers, as demonstrated over the last two years; the INR 1,900–2,000 crore materials target is viewed as much less than the opportunity."
+     },
+     {
+      "label": "Long-term demand contracts",
+      "text": "A second long-term contract worth around INR 500–600 crores over five years is in place, in addition to the previously announced INR 800 crore contract with a large EPC contractor."
+     },
+     {
+      "label": "Raw material price pass-through",
+      "text": "Price changes are passed on almost in real time because the model involves sourcing from manufacturers and selling to customers for limited time periods and limited quantities; purchase orders typically run from a couple of weeks to about a month, providing indirect protection against price swings."
+     },
+     {
+      "label": "DaaS market depth",
+      "text": "Management described the DaaS market as huge with significant demand; the company is in a position to pick and choose projects where it can add significant value, with a team dedicated solely to evaluating which projects to take."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Srinivasan Gopalan",
+      "text": "So, we manage the money, material, and management, all the three M's, which are primarily required for real estate. So, there is, honestly, there is no competition there."
+     }
+    ]
+   },
+   {
+    "title": "Guidance & Commitments",
+    "points": [],
+    "table": {
+     "cols": [
+      "Commitment",
+      "Specifics",
+      "Timeline"
+     ],
+     "rows": [
+      [
+       "FY27 revenue growth",
+       "35–40% YoY; H2 to deliver the remainder after 32% H1 growth",
+       "FY27"
+      ],
+      [
+       "FY27 EBITDA margin",
+       "11.5–12%",
+       "FY27"
+      ],
+      [
+       "FY28 revenue growth",
+       "30–35% YoY",
+       "FY28"
+      ],
+      [
+       "FY30 revenue target",
+       "INR 3,000 crores, with DaaS at ~10% of revenue",
+       "FY30"
+      ],
+      [
+       "FY30 EBITDA margin",
+       "12–13%",
+       "FY30"
+      ],
+      [
+       "DaaS GDV target",
+       "Grow from ~INR 2,800 crores to ~INR 6,000 crores",
+       "By FY30"
+      ],
+      [
+       "Working capital range",
+       "50–55 days near-term; 60–70 days at steady state with faster growth",
+       "Ongoing"
+      ],
+      [
+       "Capacity utilization headroom",
+       "42–45% current utilization; sufficient for 6–9 months without additions",
+       "Next 6–9 months"
+      ],
+      [
+       "Vendor deposit conversion",
+       "Increasingly convert fund-based to non-fund-based deposits",
+       "Next few quarters"
+      ],
+      [
+       "Equity funding",
+       "No new equity raise needed for given guidance",
+       "Through FY28"
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "catalysts": {
+  "asof": "Dec 2026",
+  "items": [
+   {
+    "title": "Group FY30 revenue guide",
+    "text": "Management targets ~₹3,000 cr of revenue by FY30, with contract manufacturing at ~₹2,000 cr and DaaS at ~10% of the total. Against FY26 revenue of ₹1,068 cr, that implies roughly 2.5x growth over four years, driven by the levers below."
+   },
+   {
+    "title": "Contract manufacturing utilisation ramp",
+    "text": "Exclusive reserved capacity grew to 1.17 crore MT across 23 partner plants at 30 Sep 2026 (from 0.9 crore MT in FY26), while utilisation was only 42–45% in Q2 FY27. Management targets 75–80% peak utilisation in FY27, implying roughly ₹700–800 cr of annual CM revenue on current tie-ups versus ₹498.9 cr in FY26."
+   },
+   {
+    "title": "DaaS order book scaling",
+    "text": "The DaaS gross development value order book grew 117% since March 2026 to ₹2,817 cr at 31 Oct 2026, with active projects up from 10 to 15, including new mandates from Transcon UNO (₹400 cr GDV) and O2 Spaces' Morning Mist (₹280 cr GDV). Management sees a path from ~₹2,800 cr to ~₹6,000 cr GDV to reach ~₹300 cr of DaaS top line, at ~59% EBITDA margins in Q2 FY27."
+   },
+   {
+    "title": "Asphalt JV ramp (JS Infra Core)",
+    "text": "The 70:30 JS Infra Core JV, subsidiary since 31 January 2026, lifted asphalt revenue to ₹73 cr in H1 FY27 (₹146 cr annualised) with customers up from 28 to 38, and Q3/Q4 FY27 expected meaningfully higher post-monsoon. A postal ballot seeks approval for corporate guarantees up to ₹500 cr to the JV, funding further scale in an execution niche where 18–20% net profit is \"very much possible\"."
+   },
+   {
+    "title": "Capacite multi-year procurement contract",
+    "text": "An MoU signed 13 April 2026 locks ₹800 cr of construction material procurement by Capacité Infraprojects over five years onto the ARIS platform, formalising a relationship with over ₹600 cr already transacted. Management cites total revenue predictability of more than ₹6,000 cr over five years from the current asset base plus this contract plus services, and says more large contractors have inquired since."
+   },
+   {
+    "title": "Buildmex-Infra stake to 92%",
+    "text": "The Board approved buying a further 16% of Buildmex-Infra for ₹60 crore, completed on or before 30 September 2026, with trade deposits expected to reduce by a corresponding ₹60 crore so cash is not drawn down. BIPL's turnover grew roughly tenfold in two years to ₹179 cr in FY26, so Aris captures more of that growth directly."
+   },
+   {
+    "title": "ArisUnitern amalgamation",
+    "text": "The scheme merging the DaaS subsidiary into Arisinfra cleared NCLT admission on 7 October 2026, with shareholder and creditor meetings set for 25 November 2026. It eliminates the 26.25% minority interest, making 100% of AUSPL's PAT accrue to Arisinfra shareholders with EPS accretion from the first year."
+   },
+   {
+    "title": "Finishes and House of W partnership",
+    "text": "The July 2025 supply chain partnership with The House of W unlocks approximately ₹300+ crore of annual sanitaryware fulfilment capacity, supporting the ₹750+ crore order book and pipeline including Transcon, Wadhwa and Village Wave. Finishes and services already run at 15–20% of revenue, targeted to sustain that share at 40% growth."
+   }
+  ]
+ },
+ "extras": {
+  "asOf": "20 Dec 2026",
+  "result": {
+   "q": "Q2 FY27",
+   "declared": "03 Nov 2026",
+   "cols": [
+    "Q2 FY27",
+    "Q1 FY27",
+    "Q2 FY26",
+    "QoQ",
+    "YoY"
+   ],
+   "rows": [
+    [
+     "Revenue",
+     "308",
+     "291",
+     "241",
+     "+5.8%",
+     "+27.6%"
+    ],
+    [
+     "EBITDA",
+     "36",
+     "31",
+     "23",
+     "+16.7%",
+     "+58.1%"
+    ],
+    [
+     "PBT",
+     "30",
+     "27",
+     "19",
+     "+13.2%",
+     "+60.9%"
+    ],
+    [
+     "PAT",
+     "23",
+     "20",
+     "15",
+     "+14.0%",
+     "+49.6%"
+    ],
+    [
+     "EBITDA margin",
+     "11.58%",
+     "10.51%",
+     "9.35%",
+     "+107 bps",
+     "+223 bps"
+    ],
+    [
+     "Net margin",
+     "7.42%",
+     "6.89%",
+     "6.33%",
+     "+53 bps",
+     "+109 bps"
+    ],
+    [
+     "EPS ₹",
+     "2.53",
+     "2.05",
+     "2.07",
+     "+23.4%",
+     "+22.2%"
+    ]
+   ]
+  },
+  "promises": {
+   "counts": {
+    "Delivered": 13,
+    "On track": 16,
+    "Pending": 1,
+    "Partial": 2,
+    "Missed": 1
+   },
+   "items": [
+    {
+     "t": "FY30 DaaS revenue — ~₹300 cr requiring GDV of ~₹6,000 cr",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call, management indicated the FY30 DaaS revenue target of ~₹300 cr requires GDV to move to around ₹6,000 cr, against current ~₹2,800 cr. DaaS GDV was ₹2,817 cr at 31 Oct 2026, with H1 FY27 DaaS revenue of ₹55.2 cr."
+    },
+    {
+     "t": "DaaS GDV pipeline — ₹2,750–2,800 cr executed over 6–30 months",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call, management said the current DaaS GDV pipeline of ~₹2,750–2,800 cr would be fully executed over six to 30 months. DaaS GDV under execution stood at ₹2,750 cr+ at Q2 FY27 and ₹2,817 cr at 31 Oct, across 15 active projects."
+    },
+    {
+     "t": "Revenue mix — CM and DaaS to reach 75% by FY30",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call/PPT, management guided CM and DaaS to reach 75% of revenue by FY30, with CM at 65%, DaaS at 10% and B2B supply at 25%. CM + DaaS share was 66% in Q2 FY27 and 64% of H1 FY27 revenue."
+    },
+    {
+     "t": "FY30 PAT — ~₹225 cr (~39% CAGR)",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call/PPT, management guided FY30 PAT of ~₹225 cr, up ~270% from ₹60 cr in FY26 at ~39% CAGR, with ~7.5% PAT margin. H1 FY27 PAT was ₹42.9 cr, up 110% YoY, with Q2 FY27 margin at 7.4%."
+    },
+    {
+     "t": "FY30 EBITDA margin — 12–13%",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call/PPT, management guided FY30 EBITDA margin of 12–13%, up 260–360 bps from 9.4% in FY26. H1 FY27 margin was 11.1% and Q2 FY27 margin 11.6%."
+    },
+    {
+     "t": "FY30 revenue — ~₹3,000 cr (~29% CAGR)",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call/PPT, management issued its first multi-year outlook: FY30 revenue of ~₹3,000 cr, up ~180% from ₹1,068 cr in FY26 at ~29% CAGR. H1 FY27 revenue was ₹598.5 cr, up 32% YoY, and management reaffirmed confidence in the 29% CAGR."
+    },
+    {
+     "t": "FY27 PAT — ~₹100 cr",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call/PPT, management guided FY27 PAT of ~₹100 cr consolidated, up 66% from ₹60 cr in FY26; at Q4 FY26 it had declined to commit a number, saying it would \"compound the PAT in terms of revenue\". H1 FY27 PAT was ₹42.9 cr, 43% of guidance."
+    },
+    {
+     "t": "Q2 FY27 DaaS platform — Buildmex-Infra IPO investment completion",
+     "st": "Delivered",
+     "txt": "In the offer document, investment in subsidiary Buildmex-Infra for working capital was due FY2026–FY2027, with revised object cost of ₹48.000 cr → ₹47.999 cr. As of Q2 FY27, the object is reported as Completed."
+    }
+   ]
+  },
+  "flags": {
+   "intro": "Arisinfra Solutions’ FY26 record is punctured by a going-concern warning in the consolidated audit, a 39% revenue surge built on contract manufacturing that now supplies nearly half the top line, and cumulative operating cash flow that remains ₹159 crore in the red over five years. The standalone audit is unqualified, but the auditor repeats an exception on daily electronic book backups not being kept on servers physically located in India, and the company is asking shareholders to double inter-corporate loan and guarantee limits to ₹2,000 crore while a tax search on a subsidiary and a promoter’s residence stays unresolved.",
+   "items": [
+    {
+     "t": "Revenue jumped 39%, but contract manufacturing grew 27x in three years to 47% of sales and ₹40–42 crore of receivables are stuck beyond 180 days",
+     "lvl": "amber",
+     "txt": "Revenue from operations rose from ₹767.7 crore in FY25 to ₹1,067.5 crore in FY26. Contract manufacturing revenue grew 95% year-on-year to ₹498.9 crore, representing 47% of total revenue, up from 33% in FY25 and scaling from ₹18.4 crore in FY23, a 27x increase in three years. Receivable days stood at 140 in FY26, and management booked an expected credit loss provision of approximately ₹5 crore in Q4 FY26 while acknowledging that “180-plus number, the stuck receivables, now are in the range of about INR 40 crores, INR 42 crores”."
+    },
+    {
+     "t": "Cumulative operating cash flow is negative ₹159 crore against cumulative operating profit of ₹160 crore over five years, and CWIP sits at 864% of net PP&E",
+     "lvl": "amber",
+     "txt": "Cumulative CFO from FY22 to FY26 was negative ₹159 crore against cumulative EBITDA of ₹160 crore, yielding a cumulative CFO/EBITDA ratio of -0.99x. FY26 CFO swung to ₹142 crore from negative ₹21.28 crore in FY25. CWIP stood at ₹57.91 crore as of FY26, representing 864% of net PP&E of ₹6.70 crore. Short-term borrowings were ₹54.78 crore, 78% of total borrowings of ₹70.27 crore, with zero long-term borrowings."
+    },
+    {
+     "t": "Recourse bill discounting peaked at ₹791 crore in FY25 before being wound down, and large non-interest-bearing trade deposits sit off the balance sheet",
+     "lvl": "amber",
+     "txt": "As at 31 March 2025, the Group had outstanding recourse bill discounting of ₹790.96 crore, secured against trade receivables. By 31 March 2026, the outstanding had fallen to ₹24.79 crore. Management discloses that trade deposits of approximately ₹200–250 crore are “not interest-bearing” and are “long-term refundable deposits linked to multi-year Capacity contracts”. Pre-IPO debentures of ₹67.39 crore due on 9 April 2025 were rolled over to 14 April 2026 and redeemed on 26 June 2025 from IPO proceeds."
+    }
+   ],
+   "watch": [
+    "SEBI and BSE enforcement disclosure. Disclosure of all pending adjudication, recovery, prosecution, and enforcement actions against the company, its promoters, and directors, as required by the exchange observation letters dated 17–20 July 2026 on the Scheme of Amalgamation.",
+    "Shareholder vote on ₹2,000 crore limits and Buildmex-Infra RPT. Vote on the enhanced Section 185 and Section 186 limits and the ₹450 crore Buildmex-Infra material RPT limit at the 5th AGM on 31 July 2026.",
+    "Auditor appointment vote. Shareholder vote on the appointment of M S K C & Associates LLP at the 5th AGM on 31 July 2026.",
+    "Remuneration resolutions. Vote on special resolutions for revised promoter-director remuneration and Non-Executive Director pay at the 5th AGM on 31 July 2026.",
+    "Going-concern reassessment. The material uncertainty identified in the FY26 consolidated audit report, dated 8 May 2026, will be reassessed in the next annual audit for the year ending 31 March 2027.",
+    "Stuck receivables recovery. Recovery of the ₹40–42 crore in receivables over 180 days during FY27, as management expects “a significant amount of recovery in this financial year”."
+   ],
+   "bottom": "This is a record where the consolidated auditor has formally flagged doubt about the group’s survival, and the standalone audit, while unqualified, carries a recurring exception on the location of electronic book backups. The revenue growth is real but its quality is untested, nearly half now comes from contract manufacturing that scaled 27x in three years, and management’s own disclosure puts stuck receivables at ₹40–42 crore against a ₹5 crore provision. The cash-flow history is deeply negative on a cumulative basis, and the company is simultaneously asking shareholders to approve a doubling of inter-corporate loan and guarantee limits to ₹2,000 crore while a tax search on a subsidiary and a promoter’s residence remains unresolved. Watch the enforcement disclosures demanded by SEBI and BSE, the outcome of the 31 July 2026 shareholder votes, and whether the going-concern uncertainty is lifted or hardened in the next audit."
+  }
+ }
+}

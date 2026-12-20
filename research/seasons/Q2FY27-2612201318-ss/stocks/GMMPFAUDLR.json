@@ -1,0 +1,515 @@
+{
+ "ticker": "GMMPFAUDLR",
+ "name": "GMM Pfaudler Ltd",
+ "concall": {
+  "name": "GMM Pfaudler Ltd",
+  "sector": "Glass lining Equipment",
+  "quarter": "Q2 FY27",
+  "date": "",
+  "status": "Latest quarter",
+  "takeaways": [
+   {
+    "label": "Record order intake, Europe still a drag",
+    "text": "Q2 order inflow hit an all-time high of INR 1,200 crores, yet reported EBITDA margin was just 10.3% because European entities lost INR 43 crores in H1."
+   },
+   {
+    "label": "The backlog is getting healthier",
+    "text": "The INR 2,446 crore record backlog was built when markets were softer; newer orders are expected to carry better profitability, setting up a margin recovery as they convert."
+   },
+   {
+    "label": "Restructuring benefits are back-end loaded",
+    "text": "Germany is expected to at least break even in H2 FY27, with fuller benefits arriving in FY28; Swiss and top-management cost savings are also in motion, but the real payoff is next year."
+   },
+   {
+    "label": "Non-traditional segments are reshaping the mix",
+    "text": "Heavy Engineering, Process Systems, and Mixing Technologies are growing fast on defence, nuclear, thermal power, and peptides, reducing dependency on the subdued chemical sector."
+   }
+  ],
+  "watch": {
+   "label": "What to watch next quarter",
+   "text": "Whether Germany actually breaks even, the pace of sequential margin improvement, and any quantified restructuring roadmap at the promised Investor Day."
+  },
+  "sections": [
+   {
+    "title": "European Restructuring: The Margin Overhang",
+    "points": [
+     {
+      "label": "The core problem",
+      "text": "Europe's chemical industry is going through a major reset with plant closures and low investment in new large-scale capacity, making the relatively high-cost base of GMM Pfaudler's European operations difficult to sustain at current business volumes."
+     },
+     {
+      "label": "H1 FY27 impact",
+      "text": "Loss-making European entities reported an EBITDA loss of approximately INR 43 crores, dragging reported group EBITDA margin to 10.2%; excluding these entities, the core 80% of the business operated at 14%–15% EBITDA margin."
+     },
+     {
+      "label": "Germany",
+      "text": "Workforce reduction of 40+ employees completed last year with costs fully accounted for; no real benefit seen in Q1 or Q2 FY27, some benefit expected in Q3, more in Q4, and \"a lot more in Q1 of next year.\" The entity is expected to at least break even in H2 FY27 and be profitable next year."
+     },
+     {
+      "label": "Switzerland",
+      "text": "Restructuring of 8–10 people out of approximately 30 is under implementation; the entity is described as \"super expensive,\" so even small headcount reductions yield significant cost benefit. Benefits expected next financial year; no material additional restructuring costs expected."
+     },
+     {
+      "label": "UK",
+      "text": "Restructuring completed two years ago; the UK entity is now profit-making."
+     },
+     {
+      "label": "Structural shift to low-cost manufacturing",
+      "text": "Manufacturing activities are progressively shifting to Poland, with a facility expansion expected to come online end of FY27 or start of FY28; over time, Europe is expected to have a rationalized operating model with India and Poland as low-cost manufacturing hubs while retaining strategic technology and business capabilities in Western Europe."
+     },
+     {
+      "label": "Top management reorganization",
+      "text": "The position of CEO International has been eliminated and a new Group CFO (Ankit Nayyar) is in place; these cost savings have already played through H1, with some residual benefit in H2 and none next year for the CEO International role."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Gelhaus",
+      "text": "The transformational structural exercise aimed at addressing the underlying issues in our operations rather than providing short-term relief."
+     }
+    ]
+   },
+   {
+    "title": "Order Intake & Backlog: Record Highs, Improving Quality",
+    "points": [
+     {
+      "label": "Highest-ever quarterly order inflow",
+      "text": "Q2 FY27 order intake crossed INR 1,000 crores for consecutive quarters and reached INR 1,200 crores, driven by India order intake of INR 483 crores (also a record, more than double sequentially) because of large orders in the Heavy Engineering business and broad-based contributions from all four divisions."
+     },
+     {
+      "label": "Backlog quality is improving",
+      "text": "The backlog currently being executed was booked when markets were softer and demand slower; the newer backlog in hand today is expected to be more profitable, setting up a margin tailwind as it converts."
+     },
+     {
+      "label": "Record backlog visibility",
+      "text": "The INR 2,446 crore backlog provides good visibility for H2 FY27 and carries momentum into FY28."
+     },
+     {
+      "label": "Factory utilization",
+      "text": "The Indian factory is full and Heavy Engineering is booked out till Q2 of next year; higher volumes are expected to improve benefits from the Shikhar cost-reduction program through operating leverage."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Tarak Patel",
+      "text": "The backlog that we are eating into right now obviously came at a time when the markets were obviously a lot softer, demand was slower, and hopefully going forward, the backlog that we have in our hands today is obviously more profitable."
+     }
+    ]
+   },
+   {
+    "title": "Segment Performance",
+    "points": [
+     {
+      "label": "Non-traditional mix shift",
+      "text": "The share of non-traditional sectors (PPT, HET, PST) will keep growing, and dependency on chemicals and pharma will keep reducing. Five years ago, 80%–90% of business came from chemical pharma and glass-lined; today the company describes itself as a \"global diversified engineering company.\""
+     }
+    ],
+    "table": {
+     "cols": [
+      "Division",
+      "Revenue Trend",
+      "Order Intake Trend",
+      "Commentary"
+     ],
+     "rows": [
+      [
+       "Heavy Engineering (HET)",
+       "▲ Up 38% YoY, 24% QoQ",
+       "▲ Up 254% YoY, 248% QoQ",
+       "Large Africa order spanning oil & gas, petrochemicals, fertilizer; nuclear work with NPCIL and Megha Engineering; breakthrough into thermal power with LP and HP heater orders."
+      ],
+      [
+       "Process Systems (PST)",
+       "▲ Up 57% YoY, 8% QoQ",
+       "—",
+       "Strong growth driven by mixing business in critical minerals, rare earths, and data centre/AI applications."
+      ],
+      [
+       "PPT (Mixing Technologies)",
+       "▲ Up 34% YoY, 30% QoQ",
+       "▲ Up 85% YoY, flat QoQ",
+       "Growth from rare earths and minerals for data centres and AI."
+      ],
+      [
+       "Corrosion Resistant Technologies (CRT)",
+       "▬ Flat YoY, up 7% QoQ",
+       "▲ Up 15% YoY, 11% QoQ",
+       "Chemicals remain subdued with only spurts in specialty and agrochemicals; pharma/CDMO is the main driver globally. China order intake in glass-lined improved unexpectedly, and the China factory will now be full. India glass-lined demand driven by Hyderabad pharma companies continuing to add capacity."
+      ]
+     ]
+    }
+   },
+   {
+    "title": "End-Market Opportunities",
+    "points": [
+     {
+      "label": "Peptides",
+      "text": "Described as a \"once-in-a-generation drug\"; current visible demand is \"only the tip of the iceberg.\" European companies are expected to take 4–5 years to add peptide capacity, giving India and China a speed advantage. The company is well-positioned with installations already running in India with global majors."
+     },
+     {
+      "label": "Defence in Europe",
+      "text": "Europe has not built a TNT plant since the 1980s; the company's products and technology are going into NATO-sponsored projects for TNT and nitrocellulose, with inquiries expected to continue over the next few quarters. The US could be another future opportunity as stocks deplete, though management noted this as a possibility they may focus on."
+     },
+     {
+      "label": "Nuclear",
+      "text": "Five new nuclear reactors are planned in India; L&T and other Indian companies have been approved, and private participation is expected eventually. The company is bullish and wants to grow market share."
+     },
+     {
+      "label": "Thermal power",
+      "text": "Breakthrough orders received for LP heaters and HP heaters; nuclear and thermal power will remain an important part of the growth story for HET."
+     },
+     {
+      "label": "Semiconductors (US)",
+      "text": "Edlon has high-purity systems for fab and semiconductor chemicals; a new head of Edlon with 26 years of industry experience has been hired, and a new facility has opened in the US. Management is assessing whether Edlon can double or triple in 2–3 years, go global, and bring technologies to India for semiconductor growth."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Tarak Patel",
+      "text": "I think what we are seeing is only the tip of the iceberg.... Every person over the age of 45, man or woman coming in, they are going to be on GLP-1s or peptides."
+     }
+    ]
+   },
+   {
+    "title": "Margins & Profitability",
+    "points": [
+     {
+      "label": "Reported vs. core margins",
+      "text": "Q2 reported EBITDA margin was 10.3%, weighed down by European losses; excluding loss-making entities, the core 80% of the business delivered 14%–15% EBITDA margin."
+     },
+     {
+      "label": "Gross margin trajectory",
+      "text": "Gross margins reduced in Q2 because of loss-making entities, but EBITDA margins still improved sequentially on operating leverage from top-line growth. Management expects gross margins to improve over H2 and return to levels delivered over the last few years, and is confident they will come back to levels seen in the past."
+     },
+     {
+      "label": "Sequential improvement path",
+      "text": "Q1 to Q2 showed sequential margin improvement; the objective is to keep growing margins quarter-on-quarter, with H2 expected to be \"definitely stronger\" on better operating leverage, better costs, and economies of scale."
+     },
+     {
+      "label": "Core business floor",
+      "text": "A 15% core business EBITDA margin is \"definitely achievable\" even in a down cycle, per management."
+     },
+     {
+      "label": "Finance costs",
+      "text": "INR 116 crores of net debt repaid in H1; interest cost expected to be lower than last year, with some other initiatives being pushed to close faster than planned."
+     },
+     {
+      "label": "Tax rate",
+      "text": "ETR was 49% in FY26; some improvement expected in FY27, with the endeavour to reach 30% or lower. Tax restructuring initiatives are already showing results, with Q2 tax rate lower than Q1."
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Tarak Patel",
+      "text": "It is not far off to say as a company, a 15% core business EBITDA margin is not something that is crazy. This is definitely achievable."
+     }
+    ]
+   },
+   {
+    "title": "Transformation Program & FY28 Outlook",
+    "points": [
+     {
+      "label": "Five workstreams for FY28",
+      "text": "(1) Four global technology divisions fully established with clear ownership; (2) reduced European drag as restructuring benefits show in group margins; (3) group initiatives gaining traction with cost efficiencies and greater use of low-cost manufacturing sites; (4) stronger earnings conversion from lower financing costs and simpler legal/tax structure; (5) strong order book carrying momentum into FY28."
+     },
+     {
+      "label": "New organizational structure",
+      "text": "The four global technology divisions (announced after Q1) are now in place and already helping improve from gross margin to EBITDA."
+     },
+     {
+      "label": "Refinancing and debt reduction",
+      "text": "A group-wide refinancing program is progressing; lower finance costs and reduced FX volatility are expected to support improved earnings and greater predictability."
+     },
+     {
+      "label": "Tax and legal entity simplification",
+      "text": "On track with timelines; will help streamline intercompany transactions, improve tax efficiencies, and support better capital allocation."
+     },
+     {
+      "label": "Investor Day",
+      "text": "Planned \"shortly in the coming months\"; will provide a clear plan with a breakdown of savings from restructuring, operating leverage, and other items. Management declined to confirm specific FY28 margin expectations, asking investors to \"wait a couple of months.\""
+     }
+    ],
+    "quotes": [
+     {
+      "who": "Gelhaus",
+      "text": "We expect FY 2028 to be an important year for the benefits of our transformation program."
+     }
+    ]
+   },
+   {
+    "title": "Guidance & Commitments",
+    "points": [],
+    "table": {
+     "cols": [
+      "Commitment",
+      "Specifics",
+      "Timeline"
+     ],
+     "rows": [
+      [
+       "Revenue growth",
+       "Double-digit YoY growth",
+       "FY27"
+      ],
+      [
+       "Reported EBITDA margin",
+       "About 10%–11%, including loss-making entities",
+       "FY27"
+      ],
+      [
+       "Adjusted EBITDA margin (core 80%)",
+       "14%–15%",
+       "FY27"
+      ],
+      [
+       "Germany breakeven",
+       "At least we will not lose money",
+       "H2 FY27"
+      ],
+      [
+       "Germany profitability",
+       "In a position to make money",
+       "FY28"
+      ],
+      [
+       "Swiss restructuring benefits",
+       "Benefits to accrue",
+       "FY28"
+      ],
+      [
+       "Tax rate",
+       "30% or lower",
+       "FY28"
+      ],
+      [
+       "Poland facility expansion",
+       "Extra capacity online",
+       "End FY27 / start FY28"
+      ],
+      [
+       "Investor Day",
+       "Clear plan with savings breakdown",
+       "\"Coming months\""
+      ],
+      [
+       "Core business EBITDA margin floor",
+       "15% achievable even in a down cycle",
+       "Ongoing"
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "catalysts": {
+  "asof": "Nov 2026",
+  "items": [
+   {
+    "title": "FY27 group growth guide",
+    "text": "Management guides double-digit revenue growth for FY27 with reported EBITDA margin of 10–11% (14–15% excluding loss-making European entities), and expects FY28 to deliver stronger growth, higher margins and lower finance costs. With revenue already growing ~16% TTM on a ₹3,816 cr base, the guide implies earnings compounding as margins catch up."
+   },
+   {
+    "title": "Record order intake into FY28",
+    "text": "Q2 FY27 order intake hit a record ₹1,198 crores, up 36% YoY, lifting the backlog to a record ₹2,446 crores (+14% YoY), with the current book largely 10–12 month execution projects rather than multi-year ones. A backlog up ~28% since Q1 FY26 converts into revenue through H2 FY27 and sets up FY28."
+   },
+   {
+    "title": "Germany restructuring savings",
+    "text": "The German headcount agreement covering ~30% of the wage bill was signed in Q4 FY26 with an additional INR 9 crore cost, with annual savings of ₹45 crores in the international business starting next year. Germany is expected to break even within a few quarters and turn profitable next year, no major further restructuring costs ahead."
+   },
+   {
+    "title": "India peptides and CDMO capex",
+    "text": "Close to ₹150 crores of peptide-systems orders came from Indian customers in the last ~6 months, including two large Hyderabad orders, on top of turnkey solid phase peptide synthesis offerings. Management sees large CDMO/peptide capex coming in India — Divi's, MSN and Sai Life keep adding capacity — with orders converting faster than 12 months ago."
+   },
+   {
+    "title": "European defence acid-recovery systems",
+    "text": "A ~$30 million Bulgaria order was won for nitric/sulfuric acid recovery plants under a NATO-sponsored TNT project — Europe's first such plant since the 1980s — with more inquiries expected over coming quarters and talks with other European companies and Indian players. FY26 Systems order intake of ₹865 crores ran ~2x Systems revenue, pointing to the growth already locked in."
+   },
+   {
+    "title": "Heavy engineering booked out",
+    "text": "HET Q2 FY27 order intake of ₹201 crores was up 254% YoY, with a large Africa order, a thermal power breakthrough on LP/HP heaters, EIL approval for Duplex and air-cooled heat exchangers, and the shop booked out till Q2 next year. The current site can lift revenue from ~₹300 crores toward ₹600–700 crores without significant investment over the next 2–3 years."
+   },
+   {
+    "title": "Edlon semiconductor high-purity systems",
+    "text": "Edlon, which supplies high-purity systems to Micron, Intel and other fabs, has grown to ~$25 million from $8–9 million and opened a new US facility to serve the AI-driven fab build-out. A new head hired in Q2 FY27 targets doubling or tripling the business and bringing the technology to India's semiconductor build."
+   },
+   {
+    "title": "Poland low-cost hub ramp",
+    "text": "The Poland plant, running at full utilization with 80% of output serving booked-out Swiss and French subsidiaries, is expected to triple revenue to ~$5 million in its first year and double again to ~$10 million within two to three years. Expansion capacity comes onstream around end-FY27/start-FY28, cutting costs across the European business."
+   },
+   {
+    "title": "Tax and debt cleanup lifting PAT conversion",
+    "text": "The group is simplifying ~24–25 legal entities to cut the effective tax rate to 30% or lower within 18–24 months versus ~49% last year, targeting FY28 for the ballpark, while ₹116 crores of net debt was repaid in H1 FY27 and a group refinancing lands within 12–18 months. Lower interest cost and tax rate flow straight through EBIT-to-PAT conversion from FY28."
+   }
+  ]
+ },
+ "extras": {
+  "asOf": "29 Nov 2026",
+  "result": {
+   "q": "Q2 FY27",
+   "declared": "04 Nov 2026",
+   "cols": [
+    "Q2 FY27",
+    "Q1 FY27",
+    "Q2 FY26",
+    "QoQ",
+    "YoY"
+   ],
+   "rows": [
+    [
+     "Revenue",
+     "1,065",
+     "925",
+     "902",
+     "+15.1%",
+     "+18.0%"
+    ],
+    [
+     "EBITDA",
+     "110",
+     "94",
+     "122",
+     "+17.6%",
+     "-9.4%"
+    ],
+    [
+     "PBT",
+     "50",
+     "40",
+     "62",
+     "+25.1%",
+     "-18.5%"
+    ],
+    [
+     "PAT",
+     "35",
+     "22",
+     "38",
+     "+59.0%",
+     "-6.8%"
+    ],
+    [
+     "EBITDA margin",
+     "10.35%",
+     "10.14%",
+     "13.47%",
+     "+21 bps",
+     "-312 bps"
+    ],
+    [
+     "Net margin",
+     "3.30%",
+     "2.39%",
+     "4.18%",
+     "+91 bps",
+     "-88 bps"
+    ],
+    [
+     "EPS ₹",
+     "7.40",
+     "5.32",
+     "8.86",
+     "+39.1%",
+     "-16.5%"
+    ]
+   ]
+  },
+  "promises": {
+   "counts": {
+    "Delivered": 22,
+    "On track": 7,
+    "Pending": 0,
+    "Partial": 10,
+    "Missed": 11
+   },
+   "items": [
+    {
+     "t": "FY27 revenue double-digit growth; EBITDA margin 10–11%",
+     "st": "On track",
+     "txt": "At the Q2 FY27 call, management guided FY27 revenue growth of double-digit, supported by momentum across divisions, with EBITDA margin of 10–11% and adjusted EBITDA margin of 14–15% excluding loss-making European entities. H1 FY27 revenue was ₹1,989 crores, up 17% YoY, with EBITDA margin of 10.2%; Q2 revenue was up 18% YoY with margin of 10.3%."
+    },
+    {
+     "t": "Germany restructuring savings — ₹15–17 cr FY27, ₹25 cr full-year, ₹40+ cr total",
+     "st": "On track",
+     "txt": "At the Q3 FY26 call, Alexander Poempner guided Germany restructuring savings of ₹15–17 crores as full-year FY27 saving from Phase I, ₹25 crores from further phases, and \"in total, we have above INR 40 crores savings impact\"; at Q4 FY26 this was revised upward to ₹45 crores of annual cost savings. In Q2 FY27 management said no real benefit was seen in H1 FY27 so far, with some benefit in Q3, more in Q4 and a lot more in Q1 FY28."
+    },
+    {
+     "t": "FY26 EBITDA margin 12.5–13%",
+     "st": "Missed",
+     "txt": "At the Q3 FY26 call, Tarak Patel guided that during FY26 the company would maintain an EBITDA margin of 12.5% to 13%. FY26 EBITDA margin came in at 11.4%, below the guided range."
+    },
+    {
+     "t": "Net debt to EBITDA below 1 — even after SEMCO",
+     "st": "Delivered",
+     "txt": "At the Q1 FY26 call, Alexander Poempner reiterated guidance that net debt to EBITDA should be below 1 and \"we will remain below 1\", even after SEMCO; the long-term leverage guidance below 1 was repeated at Q2 FY26. Net debt to EBITDA was 0.7 in Q1 FY26, 0.4x net debt to adjusted EBITDA in FY26, and 0.6x at Q2 FY27."
+    },
+    {
+     "t": "SEMCO acquisition close — \"next week\"",
+     "st": "Delivered",
+     "txt": "At the Q1 FY26 call, Tarak Patel said the SEMCO acquisition was expected to close \"next week\" from the August 7, 2025 call. The acquisition was completed and consolidated in Q2 FY26, within the guided timeframe."
+    },
+    {
+     "t": "Group transformation program under Greg Gelhaus — in place over next 12 months",
+     "st": "On track",
+     "txt": "At the Q4 FY25 call, Tarak Patel said Greg Gelhaus would run a formal group transformation program to be put in place over the next year. Gelhaus, with the company for about a year, has run this global transformation program and was appointed Group CEO in Q1 FY27 to lead it; by Q2 FY27 four global divisions were fully established, with benefits expected from FY28 onwards."
+    },
+    {
+     "t": "UK Leven closure on track for Q2 FY26",
+     "st": "Delivered",
+     "txt": "At the Q4 FY25 call, Tarak Patel guided that the UK facility in Leven closure was on track for Q2 FY26, with the FY25 annual report noting closure completed by Q2 FY26. In Q1 FY26 the glass lined facility in Leven, Scotland was closed, and by Q3 FY26 the UK shutdown was completely done."
+    },
+    {
+     "t": "Group 15% margin aim across businesses",
+     "st": "On track",
+     "txt": "At the Q3 FY25 call, Tarak Patel said \"as a group, our aim is to have a 15% margin profile across the businesses\"; the Q1 FY26 and Q1 FY27 calls reiterated the ~15% level as the minimum focus target, and at Q3 FY26 a mid-term 16–18% target was reiterated before being reset to 15% minimum at Q4 FY26. FY26 EBITDA margin was 11.4%; Q2 FY27 reported margin was 10.3%, but excluding loss-making entities it was 15.9%."
+    }
+   ]
+  },
+  "flags": {
+   "intro": "GMM Pfaudler’s record carries operating cash flow that has covered reported profit in each of the last six fiscal years. Three things deserve attention: promoter-family remuneration has escalated against repeated public-institution dissent, goodwill has grown through serial acquisitions whose purchase-price allocations are repeatedly restated upward, and reported profit continues to depend on management’s classification choices, exceptional items have appeared in every one of the last six years.",
+   "items": [
+    {
+     "t": "Promoter-family pay has escalated sharply while public institutions repeatedly dissent",
+     "lvl": "amber",
+     "txt": "Mr. Tarak Patel’s total remuneration as Managing Director rose from ₹4.23 crore in FY20 to ₹7.41 crore in FY25. His son-in-law, Mr. Gregory Gelhaus, was appointed Group CEO effective May 21, 2026 at ₹17.08 crore total remuneration before shareholder approval was obtained, and ratification is now being sought. At the FY23 AGM, public institutions voted 42.89% against Mr. Tarak Patel’s remuneration resolution and 34.17% against commission to Non-Executive Directors."
+    },
+    {
+     "t": "Goodwill has grown through serial acquisitions with provisional allocations repeatedly restated upward",
+     "lvl": "amber",
+     "txt": "Consolidated goodwill stood at ₹229.64 crore as at March 31, 2026, and the auditor identified its impairment assessment as a Key Audit Matter. The FY24 MixPro acquisition’s final fair values were restated to ₹40.71 crore from the provisional ₹20.95 crore, increasing goodwill to ₹14.33 crore. Impairment testing at March 31, 2026 used a WACC of 9.41%–13.18% and terminal growth of 2%, and found no indication of impairment."
+    },
+    {
+     "t": "Exceptional items recur annually across six years, and an unprovided ₹444.50 crore deferred tax liability signals profit depends on management’s choices",
+     "lvl": "amber",
+     "txt": "Exceptional items appeared in each of the last six fiscal years, from FY21 acquisition costs of ₹33.52 crore to FY26 German workforce reduction of ₹52.62 crore plus Indian labour code liability of ₹12.69 crore. The Group has not recognised any deferred tax liability on undistributed subsidiary profits of ₹444.50 crore as at 31 March 2024, because management determined the profit will not be distributed in the foreseeable future. FY24 consolidated PAT was restated downward from ₹174.10 crore to ₹170.66 crore after finalisation of the MixPro purchase price allocation."
+    },
+    {
+     "t": "A sprawling offshore subsidiary network was built through a multi-layered Luxembourg SPV involving promoter entities",
+     "lvl": "yellow",
+     "txt": "The group acquired a 54% majority stake in the Pfaudler overseas business through a Luxembourg SPV, GMM International S.à.r.l., on August 20, 2020, at a consideration of ₹201.56 crore. The SPV was structured with promoter-family entity Millars Concrete Technologies investing USD 13.208 million for a 26% stake, while the company and its subsidiary Mavag AG invested USD 27.432 million. Management stated in the Q4 FY26 call that GMM Inox (Poland) is a 51% owned entity and that “currently… it is not our interest to increase it to 100%”."
+    },
+    {
+     "t": "Operating cash flow consistently exceeds profit, but capital allocation is constrained by high debt and a cash-trapped subsidiary structure",
+     "lvl": "yellow",
+     "txt": "Consolidated CFO exceeded PAT in each of the last six fiscal years, with FY26 CFO of ₹389 crore covering PAT of ₹52 crore by 7.50 times. Consolidated free cash flow was ₹367 crore in FY26, and management stated the FCF-to-EBITDA ratio “remained slightly above 90%”. Consolidated borrowings stood at ₹1,041 crore with lease liabilities of ₹206 crore and cash of ₹688 crore as of FY26, while the interest coverage ratio fell to 1.83x."
+    },
+    {
+     "t": "Promoter-family members hold remunerated group roles and the company bears their cost via subsidiaries, while intercompany loans create acknowledged tax and FX exposure",
+     "lvl": "yellow",
+     "txt": "Mr. Gregory Gelhaus, son-in-law of Promoter Ashok Patel and brother-in-law of MD Tarak Patel, was appointed Group CEO effective May 21, 2026, subject to shareholder ratification. Managing Director Tarak Patel received sitting fees of CHF 32,500 from subsidiary Mavag AG in FY2023 and FY2022, and CHF 35,000 in FY2020. Management acknowledged in the Q4 FY2026 call that an intercompany loan between the German and Luxembourg entities creates FX exposure that “could result then or impact the result and this also triggers or could trigger some additional tax expenses”."
+    },
+    {
+     "t": "Deloitte completed its maximum two-term tenure and was replaced by S R B C & CO with near-unanimous approval, with no auditor resignations across the review period",
+     "lvl": "green",
+     "txt": "Deloitte Haskins & Sells served as statutory auditor through FY2024-25, completing a second five-year term that ended at the 62nd AGM in August 2025. S R B C & CO LLP was appointed for a five-year term from August 2025 to the 67th AGM in 2030, with 99.99% shareholder approval. No statutory auditor resigned during any year from FY2020-21 through FY2024-25."
+    }
+   ],
+   "watch": [
+    "Intercompany loan restructuring. Management stated on the Q4 FY2026 call that cleaning up the loan between the German and Luxembourg entities “will take me a while”.",
+    "Group CEO ratification. Shareholder vote on Mr. Gregory Gelhaus’s appointment as Group CEO, a related-party transaction under Section 188, at the AGM following the FY2025-26 Annual Report.",
+    "Provisional purchase price allocation. Finalisation of the SEMCO and GMM Inox acquisition accounting, due within one year from their FY26 acquisition dates.",
+    "LTI payout to Mr. Gelhaus. Up to CHF 500,000 payable in August 2027, subject to FY26 and FY27 KPI achievement."
+   ],
+   "bottom": "This is a disclosed and audited record with genuine cash generation, operating cash flow has covered profit in each of the last six fiscal years, and the auditor transition was orderly. The risk sits in governance: promoter-family remuneration has escalated against sustained public-institution dissent, goodwill from serial acquisitions keeps being restated upward without impairment, and reported profit remains shaped by management’s classification of exceptional items and an unprovided ₹444.50 crore deferred tax liability. Watch the shareholder vote on the Group CEO appointment, the purchase-price allocation finalisation, and whether the tax restructuring unlocks the trapped subsidiary cash."
+  }
+ }
+}
