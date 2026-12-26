@@ -4100,7 +4100,7 @@ function renderOtherDetail(g, keys) {
       const sub = [a.type, a.holder, a.platform].filter(x => x && String(x).trim()).map(x => esc(String(x))).join(' · ');
       const u = a.units !== null && a.units !== undefined ? [n(a.units, 3) + ' units', a.avg ? 'avg ' + n(a.avg, 2) : '', a.cmp ? 'CMP ' + n(a.cmp, 2) : ''].filter(Boolean).join(' · ') : '';
       const pl = a.pnl !== null && a.invested ? `Invested ${fmtCr(a.invested)} · <span class="${a.pnl >= 0 ? 'gain-pos' : 'gain-neg'}">${a.pnl >= 0 ? '+' : ''}${fmtCr(a.pnl)} (${(a.pnl / a.invested * 100).toFixed(1)}%)</span>` : '';
-      const ul = a.kind === 'ulip' ? [a.fundType + (a.fundType === 'Balanced' ? ' · ' + Math.round(a.equityPct) + '% equity' : ''), a.navDate ? 'NAV as of ' + fmtDate(a.navDate) : 'NAV updates by itself each morning', a.sfin ? 'SFIN ' + a.sfin : ''].filter(Boolean).map(esc).join(' · ') : '';
+      const ul = a.kind === 'ulip' ? [a.fundType + (a.fundType === 'Balanced' ? ' · ' + Math.round(a.equityPct) + '% equity' : ''), a.navDate ? 'NAV as of ' + fmtDate(a.navDate) : 'NAV will be looked up in the next few days', a.sfin ? 'SFIN ' + a.sfin : ''].filter(Boolean).map(esc).join(' · ') : '';
       return `<div class="rowx"><div><div class="a">${esc(a.name)}</div><div class="b">${[sub, u, ul, pl, isHome(a) ? 'Home you live in · outside corpus' : ''].filter(Boolean).join('<br>')}</div></div><div class="c">${a.value ? fmtCr(a.value) : '₹0'}</div></div>`;
     }).join('')}</div>`).join('') : '');
 }
@@ -4270,7 +4270,7 @@ function renderUlipCheck(d) {
 function askUlip() {
   UP_WHO = null;
   showModal(`<h3>🛡 Add / update a ULIP</h3>
-    <p class="muted" style="font-size:12px">Upload the ULIP statement (PDF) or a screenshot of the fund value page in the insurer's app. A new statement replaces that policy's fund list; NAVs then update by themselves every morning.</p>
+    <p class="muted" style="font-size:12px">Upload the ULIP statement (PDF) or a screenshot of the fund value page in the insurer's app. A new statement replaces that policy's fund list; NAVs then update by themselves about every 15 days.</p>
     <label class="up-field"><span>Choose the file</span> (PDF, JPG or PNG, max 8 MB)<input type="file" id="ul-file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*"></label>
     <label class="up-field">Or type the details <span class="muted">(optional, or add a note to the file)</span><textarea id="ul-note" rows="3" maxlength="200" style="width:100%;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text);margin-top:6px;resize:vertical" placeholder="e.g. HDFC Click 2 Wealth, 1 lakh a year since March 2019, fund value 9.2 lakh in the Equity Plus fund"></textarea></label>
     <div class="up-field" id="up-who-wrap"><b style="color:var(--text)">Whose ULIP is this?</b>
