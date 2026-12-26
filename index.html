@@ -4725,6 +4725,15 @@ function btbWait(x) {   // the words follow the price: above or below the zone (
   return 'Price is inside its zone; waiting for the evening check to confirm';
 }
 const btbWaitLine = x => x.b === 'pullback' ? `<div class="b" style="font-weight:700">⏳ ${btbWait(x)}</div>` : '';
+/* 26 Dec 2026: 📍 "Near its 40-week average" — the Saturday scan adds "· 40W zone a–b" to the reason of a 👀 stock whose
+   uptrend is intact and whose price is back at its 40-week average. Shown only while the price is still there
+   (4% below to 5% above the average) and the stock is in 👀 Building up. A note, not a zone to add in. */
+function btbNear40(x, cmp){
+  const m = /· 40W zone ([\d.]+)–([\d.]+)/.exec(String((x && x.why) || "")); if(!m || x.b !== "watch") return null;
+  const lo = +m[1], hi = +m[2]; return lo > 0 && hi > lo && cmp > lo * 0.96 && cmp <= hi ? [lo, hi] : null;
+}
+const btbWhy = x => String((x && x.why) || "").replace(/ · 40W zone .*$/, "");
+const btbNearTag = x => { const n = btbNear40(x, x.cmp); return n ? `<div class="b" style="font-weight:700">📍 Near its 40-week average · ${btbInr(n[0])}–${btbInr(n[1])} · uptrend intact, but it does not pass the checklist yet</div>` : ''; };
 function btbStatus(x) {
   const z = btbZone(x);
   if (x.b === 'enter') return { t: `In zone ${z}`.trim(), c: BTB_BOX.enter.c };
@@ -4817,7 +4826,7 @@ function btbTopHTML(all) {
     const tag = x.b === 'watch' ? `Almost ready (${x.sc}/9) · ${st.t}` : st.t;
     const stop = (x.b === 'enter' || x.b === 'pullback') && x.stop > 0 && x.cmp > 0 && x.stop < x.cmp ? ` · ↘️ checklist stop below ${btbInr(x.stop)} (${((1 - x.stop / x.cmp) * 100).toFixed(1)}% away)` : '';
     return `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}<span class="new-tag" style="background:${x.b === 'enter' ? B.c : BTB_BOX.watch.c}">${esc(tag)}</span></div>
-      <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${stop}${x.why ? ' · ' + esc(x.why) : ''}</div>${btbWaitLine(x)}${btbNews(x)}</div>
+      <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${stop}${btbWhy(x) ? ' · ' + esc(btbWhy(x)) : ''}</div>${btbWaitLine(x)}${btbNearTag(x)}${btbNews(x)}</div>
       <div class="c">${x.al.toFixed(1)}% → ${x.sug}%<small>suggested ${x.band}${x.gapAmt >= 500 ? ' · about ' + fmtINR(Math.round(x.gapAmt / 100) * 100) + ' to reach it' : ''}</small></div></div>`;
   };
   const rowFull = x => { const st = btbStatus(x);
@@ -4871,7 +4880,7 @@ function btbRow(x, mine) {
     : x.b === 'avoid' ? `${x.al.toFixed(1)}%<small>of your stocks · framework limit ${BTB_REPAIR_PCT}%</small>`
     : `${x.al.toFixed(1)}%<small>of your stocks${x.band ? ' · suggested ' + x.band : ''}</small>`;
   return `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}${tag}</div>
-    <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${where}${x.why ? ' · ' + esc(x.why) : ''}${x.sec ? ' · ' + esc(x.sec) : ''}</div>${low}${btbNews(x)}</div><div class="c">${right}</div></div>`;
+    <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${where}${btbWhy(x) ? ' · ' + esc(btbWhy(x)) : ''}${x.sec ? ' · ' + esc(x.sec) : ''}</div>${btbNearTag(x)}${low}${btbNews(x)}</div><div class="c">${right}</div></div>`;
 }
 function btbBoxes(list, mine) {
   return BTB_ORDER.map(b => { const g = list.filter(x => x.b === b); if (!g.length) return ''; const B = BTB_BOX[b];
