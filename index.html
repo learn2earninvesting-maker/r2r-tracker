@@ -4550,6 +4550,7 @@ function e40HTML(d) {
 //    Today's % change vs the previous close, from the daily ~5:15 pm run (EMA Alerts tab → "Day Change %" → Ema40.gs ?act=ema40 → moves[]),
 //    the same figure as the Telegram "Your shares today". Shares only: ETFs, gold bonds and gold ETFs are left out. Follows the
 //    family View (whole family, or one member). ₹ = how much that holding's value moved today. Hidden until the backend sends moves[].
+//    30 Dec 2026: during market hours the backend sends LIVE moves (hourly price vs the last close) with movesAt = time of the prices.
 const MV_TOP = 5;
 function e40DayTxt(asOf) {
   const t = new Date(), ymd = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
@@ -4569,13 +4570,14 @@ function mvRows(d) {
 }
 function mvHTML(d) {
   const m = mvRows(d); if (!m || !m.n) return '';
+  const live = E40D.movesAt ? asOfText(E40D.movesAt, true) : '';   // '' = closing figures
   const inr2 = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
   const sg = (n, f) => (n > 0 ? '+' : n < 0 ? '−' : '') + f(Math.abs(n));
-  const row = x => `<div class="rowx"><div><div class="a">${esc(x.sym)}${tvA(x.sym)}</div><div class="b"><span class="oy">Close </span>${inr2(x.px)}</div></div>
+  const row = x => `<div class="rowx"><div><div class="a">${esc(x.sym)}${tvA(x.sym)}</div><div class="b"><span class="oy">${live ? 'Price' : 'Close'} </span>${inr2(x.px)}</div></div>
     <div class="c">${sg(x.chg, v => v.toFixed(2) + '%')}${x.rs ? `<small>${sg(Math.round(x.rs), fmtINR)}<span class="oy"> on yours</span></small>` : ''}</div></div>`;
   const col = (k, ic, t, list, none) => `<div class="mv-col ${k}"><h5>${ic} ${t}</h5>${list.length ? list.map(row).join('') : `<div class="mv-none">${none}</div>`}</div>`;
-  return `<div class="mv"><div class="mv-grid">${col('up', '📈', 'Top gainers', m.up, 'None of your shares closed higher.')}${col('dn', '📉', 'Top losers', m.dn, 'None of your shares closed lower.')}</div>
-    <div class="mv-foot">Your ${m.n} share${m.n === 1 ? '' : 's'} · ${e40DayTxt(E40D.asOf)}'s close vs the previous close · ₹ under the % = how much your holding moved · ETFs and gold left out · updated after market close · for education only</div></div>`;
+  return `<div class="mv"><div class="mv-grid">${col('up', '📈', 'Top gainers', m.up, live ? 'None of your shares is up so far.' : 'None of your shares closed higher.')}${col('dn', '📉', 'Top losers', m.dn, live ? 'None of your shares is down so far.' : 'None of your shares closed lower.')}</div>
+    <div class="mv-foot">Your ${m.n} share${m.n === 1 ? '' : 's'} · ${live ? `prices as of <b>${live}</b> vs the close on ${e40DayTxt(E40D.asOf)}` : `${e40DayTxt(E40D.asOf)}'s close vs the previous close`} · ₹ under the % = how much your holding moved · ETFs and gold left out · ${live ? 'updates every hour, final after market close' : 'updated after market close'} · for education only</div></div>`;
 }
 
 // ── Home tile: top-up candidates — the client's own R2R watchlist stocks that the daily run put in
