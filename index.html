@@ -880,6 +880,7 @@
   .btb .new-tag { display:inline-block;font-size:9px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--bx-c);border-radius:99px;padding:1px 6px;margin-left:4px;vertical-align:1px; }
   .btb a.tv { color:var(--bx-c); }
   .btb-go { display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:#1E6B3F;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer; }
+  .btb-one { display:inline-flex;align-items:center;min-height:34px;margin-top:7px;padding:6px 16px;border:0;border-radius:999px;background:#0F766E;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer; }
   .btb .btb-foot { margin-top:8px;font-size:10px;color:var(--text2);line-height:1.4; }
   :root[data-theme="dark"] .btb .bx { background:rgba(255,255,255,.05); } :root[data-theme="dark"] .btb .bx-h, :root[data-theme="dark"] .btb .c { filter:brightness(1.6); }
   .brr.frs { background:#E2EAFB; } .brr.frs h4, .brr.frs .c { color:#2B59C3; } .brr.frs .rowx { border-top-color:rgba(43,89,195,.2); } .brr.frs .brr-go, .brr.frs .new-tag { background:#2B59C3; }
@@ -2275,7 +2276,7 @@ function tgHlNote(kind, syms) {
   const wrap = document.getElementById('tg-wrap'), bar = document.getElementById('tg-top'); if (!wrap || !syms.length) return;
   const old = document.getElementById('tg-hl-note'); if (old) old.remove();
   const d = document.createElement('div'); d.id = 'tg-hl-note'; d.className = 'tg-hl-note' + (kind === 'rep' ? ' rep' : '');
-  d.innerHTML = (kind === 'rep' ? '⚠️ Needs repair — highlighted in red, target set to ' + BTB_REPAIR_PCT + '%: ' : '⬆️ Room to top up — highlighted in green: ') + syms.map(esc).join(', ');
+  d.innerHTML = (kind === 'rep' ? '⚠️ Needs repair — highlighted in red, target set to ' + BTB_REPAIR_PCT + '%: ' : kind === 'full' ? 'Passes the checklist, no top-up room — highlighted in green: ' : '⬆️ Room to top up — highlighted in green: ') + syms.map(esc).join(', ');
   (bar || wrap).before(d);
 }
 function tgFreeze() {
@@ -4828,35 +4829,37 @@ function btbTopHTML(all) {
     const tag = x.b === 'watch' ? `Almost ready (${x.sc}/9) · ${st.t}` : st.t;
     const stop = (x.b === 'enter' || x.b === 'pullback') && x.stop > 0 && x.cmp > 0 && x.stop < x.cmp ? ` · ↘️ checklist stop below ${btbInr(x.stop)} (${((1 - x.stop / x.cmp) * 100).toFixed(1)}% away)` : '';
     return `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}<span class="new-tag" style="background:${x.b === 'enter' ? B.c : BTB_BOX.watch.c}">${esc(tag)}</span></div>
-      <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${stop}${btbWhy(x) ? ' · ' + esc(btbWhy(x)) : ''}</div>${btbWaitLine(x)}${btbNearTag(x)}${btbNews(x)}</div>
+      <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${stop}${btbWhy(x) ? ' · ' + esc(btbWhy(x)) : ''}</div>${btbWaitLine(x)}${btbNearTag(x)}${btbNews(x)}<button type="button" class="btb-one" data-code="${esc(x.code)}" onclick="btbTopPlan(this.dataset.code)">Plan →</button></div>
       <div class="c">${x.al.toFixed(1)}% → ${x.sug}%<small>suggested ${x.band}${x.gapAmt >= 500 ? ' · about ' + fmtINR(Math.round(x.gapAmt / 100) * 100) + ' to reach it' : ''}</small></div></div>`;
   };
   const rowFull = x => { const st = btbStatus(x);
     return `<div class="rowx"><div><div class="a">${esc(x.n || x.code)}${tvA(x.code)}${x.star ? ' <span style="font-size:11px">' + tgStarsTxt(x.star) + '</span>' : ''}<span class="new-tag" style="background:${st.c}">${esc(st.t)}</span><span class="new-tag" style="background:#5B6472">${esc(btbTopWhyNot(x).replace(/^Yours · /, ''))}</span></div>
-      <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${x.why ? ' · ' + esc(x.why) : ''}</div>${btbWaitLine(x)}${btbNews(x)}</div>
+      <div class="b">${x.cmp ? 'Close ' + btbInr(x.cmp) : ''}${x.why ? ' · ' + esc(x.why) : ''}</div>${btbWaitLine(x)}${btbNews(x)}<button type="button" class="btb-one" data-code="${esc(x.code)}" onclick="btbTopPlan(this.dataset.code)">Plan →</button></div>
       <div class="c">${x.al.toFixed(1)}%<small>of your stocks${x.band ? ' · suggested ' + x.band : ''}</small></div></div>`; };
   const fullHTML = full.length ? `<div class="bx-l" style="margin-top:10px">Yours and passing the checklist, but no top-up room (the grey tag says why):</div>${full.map(rowFull).join('')}` : '';
   return `<div class="btb"><h4 style="color:${B.c}">${B.ic} ${B.t}</h4>
     <div class="btb-sub">${list.length} with room to top up${full.length ? ' · ' + full.length + ' passing but no room' : ''} · ${nIn} in the zone now${nWait ? ' · ' + nWait + ' waiting for it' : ''}${list.length - nIn - nWait ? ' · ' + (list.length - nIn - nWait) + ' almost ready' : ''} · ${btbAsOf()}</div>
     <div class="bx" style="--bx-c:${B.c};--bx-bg:${B.bg}"><div class="bx-l">${B.line}</div>${list.length ? list.map(row).join('') : '<div class="rowx"><div class="b">None of your stocks has top-up room under the rules right now.</div></div>'}${fullHTML}</div>
-    ${list.length ? `<button type="button" class="btb-go" style="background:${B.c}" onclick="btbTopPlan()">Plan top-ups →</button>` : ''}
+    ${list.length ? `<button type="button" class="btb-go" style="background:${B.c}" onclick="btbTopPlan()">Plan all top-ups →</button>` : ''}
     <div class="btb-foot">A stock you hold shows here only when all of these are true: rated ${TOP_MIN_STAR}★ or more; under the % its star rating suggests by at least ${TOP_MIN_GAP} point; passes the R2R checklist (in its zone or waiting for it) or is almost ready (${TOP_ALMOST}/9, one point short); not ${Math.abs(BELOW40_PCT)}% or more below its 40-week average; and, in a falling (Bear) market, only if in its zone now. Stocks in ✋ Let it cool and ⚠️ Needs repair never show. Gap = the middle of the star band minus today's share of the family's stocks (Indian stocks, ETFs left out); about ₹ = that gap in money at today's total. ${BTB_FOOT}</div></div>`;
 }
 // ⬆️ → the stock allocation page: in-zone stocks get their star-suggested % as the target (a target already set is kept);
 // every stock on the tile is marked with its status. A calculator, not a call.
-function btbTopPlan() {
-  const list = btbTopRows(LAST_MODEL) || []; if (!list.length) return;
+// With a code (the button under one stock) only that stock is marked; one with no top-up room is marked but gets no target.
+function btbTopPlan(code) {
+  const list = code ? (btbBoxRows(LAST_MODEL, 'topup') || []).filter(x => x.code === code) : btbTopRows(LAST_MODEL) || []; if (!list.length) return;
   switchTab('rebalance');
   setTimeout(() => {
     const t = tgMine(); let first = null;
+    document.querySelectorAll('#tg-wrap tr.tg-top, #tg-wrap tr.tg-rep').forEach(tr => tr.classList.remove('tg-top', 'tg-rep', 'tg-flash'));   // marks from an earlier tap
     list.forEach(x => {
       const i = TG_ROWS.findIndex(r => r.sym === x.sym); if (i < 0) return;
-      if (x.b === 'enter' && t[x.sym] == null) { const el = document.getElementById('tg-in' + i); if (el) el.value = x.sug; tgSet(i, String(x.sug)); }
+      if (!x.full && x.b === 'enter' && t[x.sym] == null) { const el = document.getElementById('tg-in' + i); if (el) el.value = x.sug; tgSet(i, String(x.sug)); }
       const tr = document.getElementById('tg-r' + i);
-      if (tr) { tr.classList.add('tg-top', 'tg-flash'); const lab = '⬆️ ' + (x.b === 'enter' ? 'In zone · top-up room' : x.b === 'pullback' ? 'Waiting for its zone' : 'Almost ready'), sc = tr.querySelector('.tg-stk');
+      if (tr) { tr.classList.add('tg-top', 'tg-flash'); const lab = x.full ? 'No top-up room · ' + btbTopWhyNot(x).replace(/^Yours · /, '') : '⬆️ ' + (x.b === 'enter' ? 'In zone · top-up room' : x.b === 'pullback' ? 'Waiting for its zone' : 'Almost ready'), sc = tr.querySelector('.tg-stk');
         tr.dataset.top = lab; if (sc) sc.dataset.top = lab; if (!first) first = tr; }   // the label is read from the Stock cell itself
     });
-    tgHlNote('top', list.map(x => x.sym).filter(s => TG_ROWS.some(r => r.sym === s)));
+    tgHlNote(list[0].full ? 'full' : 'top', list.map(x => x.sym).filter(s => TG_ROWS.some(r => r.sym === s)));
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, 150);
 }
